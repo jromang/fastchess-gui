@@ -257,9 +257,9 @@
       "type": "library",
       "bom-ref": "app:chess-library",
       "name": "chess-library",
-      "version": "0.9.11",
+      "version": "0.9.12",
       "description": "app/third_party/chess.hpp; the project tags no release.",
-      "purl": "pkg:github/disservin/chess-library@0.9.11",
+      "purl": "pkg:github/disservin/chess-library@0.9.12",
       "licenses": [{ "license": { "id": "MIT" } }],
       "externalReferences": [{ "type": "vcs", "url": "https://github.com/Disservin/chess-library.git" }]
     },
