@@ -1,15 +1,20 @@
 #include <core/config/config.hpp>
 #include <core/globals/globals.hpp>
+#include <core/logger/logger.hpp>
 #include <engine/uci_engine.hpp>
 #include <types/engine_config.hpp>
 
+#include <algorithm>
 #include <chrono>
+#include <filesystem>
 #include <string>
 #include <string_view>
 #include <thread>
 #include <vector>
 
-#ifndef _WIN64
+#ifdef _WIN64
+#    include <windows.h>
+#else
 #    include <signal.h>
 #endif
 
@@ -519,5 +524,151 @@ TEST_SUITE("Uci Engine Communication Tests") {
         }
         CHECK(process.writeInput("stop\n").code == engine::process::Status::ERR);
         CHECK(process.writeInput("quit\n").code == engine::process::Status::ERR);
+    }
+
+#ifdef _WIN64
+    TEST_CASE("Start an engine whose path contains a space") {
+        const auto dir         = std::filesystem::temp_directory_path() / "fastchess test";
+        const auto engine_path = dir / "dummy engine.exe";
+        const auto overwrite   = std::filesystem::copy_options::overwrite_existing;
+        std::filesystem::create_directories(dir);
+        std::filesystem::copy_file(std::string(path), engine_path, overwrite);
+        // unquoted, "dummy engine.exe" would start dummy.exe with the argument "engine.exe"
+        std::filesystem::copy_file(std::string(path), dir / "dummy.exe", overwrite);
+
+        {
+            engine::process::Process process;
+            std::vector<engine::process::Line> output;
+
+            process.setRealtimeLogging(false);
+
+            REQUIRE(process.init("", engine_path.string(), "", "dummy").code == engine::process::Status::OK);
+            REQUIRE(process.writeInput("uci\n").code == engine::process::Status::OK);
+            REQUIRE(process.readOutput(output, "uciok", std::chrono::milliseconds(5000)).code ==
+                    engine::process::Status::OK);
+
+            // the dummy engine prints its arguments: a path split at its spaces would show up as arguments
+            for (const auto& line : output) CHECK(line.line.rfind("argv[", 0) != 0);
+
+            CHECK(process.writeInput("quit\n").code == engine::process::Status::OK);
+        }
+
+        std::error_code ec;
+        std::filesystem::remove_all(dir, ec);
+    }
+
+    TEST_CASE("Processes started by an engine end with it") {
+        HANDLE child = NULL;
+
+        {
+            engine::process::Process process;
+            std::vector<engine::process::Line> output;
+
+            process.setRealtimeLogging(false);
+
+            REQUIRE(process.init(".", std::string(path), "", "dummy").code == engine::process::Status::OK);
+            REQUIRE(process.writeInput("start_child\n").code == engine::process::Status::OK);
+            REQUIRE(process.readOutput(output, "child", std::chrono::milliseconds(5000)).code ==
+                    engine::process::Status::OK);
+            REQUIRE(output.back().line != "child failed");
+
+            // opened while the child is alive, so the handle cannot belong to a later process with the same pid
+            const DWORD child_pid = std::stoul(output.back().line.substr(6));
+            child                 = OpenProcess(SYNCHRONIZE, FALSE, child_pid);
+            REQUIRE(child != NULL);
+            REQUIRE(WaitForSingleObject(child, 0) == WAIT_TIMEOUT);
+
+            // the engine exits, the child it started keeps sleeping
+            CHECK(process.writeInput("quit\n").code == engine::process::Status::OK);
+        }
+
+        CHECK(WaitForSingleObject(child, 5000) == WAIT_OBJECT_0);
+        CloseHandle(child);
+    }
+
+    TEST_CASE("Engines do not show system error dialogs") {
+        const UINT error_mode = GetErrorMode();
+
+        engine::process::Process process;
+        std::vector<engine::process::Line> output;
+
+        process.setRealtimeLogging(false);
+
+        REQUIRE(process.init(".", std::string(path), "", "dummy").code == engine::process::Status::OK);
+        REQUIRE(process.writeInput("error_mode\n").code == engine::process::Status::OK);
+        REQUIRE(process.readOutput(output, "error_mode", std::chrono::milliseconds(5000)).code ==
+                engine::process::Status::OK);
+
+        const auto engine_mode = static_cast<UINT>(std::stoul(output.back().line.substr(11)));
+        CHECK((engine_mode & SEM_FAILCRITICALERRORS) != 0);
+        CHECK((engine_mode & SEM_NOGPFAULTERRORBOX) != 0);
+
+        // the error mode of fastchess itself is unchanged
+        CHECK(GetErrorMode() == error_mode);
+
+        CHECK(process.writeInput("quit\n").code == engine::process::Status::OK);
+    }
+#endif
+
+    TEST_CASE("Read the last output of an engine that exits at once") {
+        // stderr is only read when logging is enabled
+        const bool should_log = Logger::should_log_;
+        Logger::should_log_   = true;
+
+        std::vector<engine::process::Line> output;
+
+        {
+            engine::process::Process process;
+            process.setRealtimeLogging(false);
+
+            REQUIRE(process.init(".", std::string(path), "", "dummy").code == engine::process::Status::OK);
+            REQUIRE(process.writeInput("exit_with_output\n").code == engine::process::Status::OK);
+
+            // the engine is gone before its output is read
+            const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+            while (process.alive().code == engine::process::Status::OK && std::chrono::steady_clock::now() < deadline) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            }
+
+            const auto res = process.readOutput(output, "bestmove", std::chrono::milliseconds(5000));
+            CHECK(res.code == engine::process::Status::ERR);
+        }
+
+        Logger::should_log_ = should_log;
+
+        const auto contains = [&](const std::string& line) {
+            return std::any_of(output.begin(), output.end(), [&](const auto& l) { return l.line == line; });
+        };
+
+        CHECK(contains("info string before exit"));
+        CHECK(contains("last line without newline"));
+        CHECK(contains("error output before exit"));
+    }
+
+    TEST_CASE("Lines written after the searchword in the same write are kept for the next read") {
+        engine::process::Process process;
+        std::vector<engine::process::Line> output;
+
+        process.setRealtimeLogging(false);
+
+        REQUIRE(process.init(".", std::string(path), "", "dummy").code == engine::process::Status::OK);
+        REQUIRE(process.writeInput("bestmove_and_more\n").code == engine::process::Status::OK);
+
+        auto res = process.readOutput(output, "bestmove", std::chrono::milliseconds(5000));
+
+        CHECK(res.code == engine::process::Status::OK);
+        REQUIRE(output.size() == 1);
+        CHECK(output[0].line == "bestmove e2e4");
+
+        // nothing is written, the engine already sent readyok
+        process.setupRead();
+        res = process.readOutput(output, "readyok", std::chrono::milliseconds(1000));
+
+        CHECK(res.code == engine::process::Status::OK);
+        REQUIRE(output.size() == 2);
+        CHECK(output[0].line == "info string after bestmove");
+        CHECK(output[1].line == "readyok");
+
+        CHECK(process.writeInput("quit\n").code == engine::process::Status::OK);
     }
 }

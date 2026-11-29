@@ -251,7 +251,7 @@ new one filled with the version, the system and the end of the log, to read and 
 
 ## Relationship with fastchess
 
-This is a fork of fastchess. The command line tool, its Makefile and its 167 tests are untouched in behaviour.
+This is a fork of fastchess. The command line tool, its Makefile and its 182 tests are untouched in behaviour.
 The GUI only adds hooks that do nothing until an observer is installed (the command line tool never installs
 one):
 

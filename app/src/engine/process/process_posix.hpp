@@ -30,6 +30,7 @@
 #    include <core/logger/logger.hpp>
 #    include <core/threading/thread_vector.hpp>
 #    include <engine/process/interrupt.hpp>
+#    include <engine/process/line_buffer.hpp>
 #    include <engine/process/pipe.hpp>
 #    include <engine/process/signal.hpp>
 #    include <types/exception.hpp>
@@ -70,10 +71,11 @@ class Stream {
 
     Stream(int fd, bool realtime_logging, Standard type, const std::string& log_name)
         : fd_(fd), realtime_logging_(realtime_logging), log_name_(log_name), type_(type) {
-        line_buffer_.clear();
-        line_buffer_.reserve(300);
+        line_.reserve(300);
     }
 
+    // Reads what is in the pipe and takes its complete lines, up to the first one starting with searchword (OK);
+    // the lines after it stay for the next read. NONE when it was not found.
     Result readLine(std::vector<Line>& lines, std::string_view searchword,
                     const IProcess::LineCallback* callback = nullptr) {
         const ssize_t bytes_read = read(fd_, buffer_.data(), buffer_.size());
@@ -84,71 +86,55 @@ class Stream {
 
         if (bytes_read == 0) {
             // fastchess-gui: a last line without its end of line is what an engine wrote before it ended.
+            (void)takeLines(lines, "", callback);
             flushPartial(lines, callback);
             return Result::Error("EOF");
         }
 
-        std::string_view data(buffer_.data(), static_cast<size_t>(bytes_read));
-        size_t start = 0;
+        lines_.append({buffer_.data(), static_cast<size_t>(bytes_read)});
 
-        while (start < data.size()) {
-            const size_t nl = data.find('\n', start);
-
-            if (nl == std::string_view::npos) {
-                line_buffer_.append(data.substr(start));
-                break;
-            }
-
-            line_buffer_.append(data.substr(start, nl - start));
-
-            if (!line_buffer_.empty()) {
-                const auto ts = Logger::should_log_ ? time::datetime_precise() : "";
-
-                lines.emplace_back(Line{line_buffer_, ts, type_});
-
-                if (realtime_logging_) {
-                    Logger::readFromEngine(line_buffer_, ts, log_name_, type_ == Standard::ERR);
-                }
-
-                if (callback && *callback) (*callback)(line_buffer_);
-
-                if (!searchword.empty() && line_buffer_.rfind(searchword, 0) == 0) {
-                    line_buffer_.clear();
-                    return Result::OK();
-                }
-            }
-
-            line_buffer_.clear();
-            start = nl + 1;
-        }
-
-        return Result{Status::NONE, ""};
+        return takeLines(lines, searchword, callback) ? Result::OK() : Result{Status::NONE, ""};
     }
 
-    void setup() { line_buffer_.clear(); }
+    // Takes the complete lines already read, up to the first one starting with searchword. Returns true if it was
+    // found, the lines after it stay for the next call.
+    [[nodiscard]] bool takeLines(std::vector<Line>& lines, std::string_view searchword,
+                                 const IProcess::LineCallback* callback = nullptr) {
+        while (lines_.next(line_)) {
+            addLine(lines, callback);
 
-    bool hasPartial() const { return !line_buffer_.empty(); }
-
-    void flushPartial(std::vector<Line>& lines, const IProcess::LineCallback* callback = nullptr) {
-        if (line_buffer_.empty()) return;
-
-        auto ts = time::datetime_precise();
-        lines.emplace_back(Line{line_buffer_, ts, type_});
-
-        if (realtime_logging_) {
-            Logger::readFromEngine(line_buffer_, ts, log_name_, type_ == Standard::ERR);
+            if (!searchword.empty() && line_.rfind(searchword, 0) == 0) return true;
         }
 
-        if (callback && *callback) (*callback)(line_buffer_);
+        return false;
+    }
 
-        line_buffer_.clear();
+    // An incomplete line is dropped, complete lines read after the last searchword are kept.
+    void setup() { lines_.dropPartial(); }
+
+    void flushPartial(std::vector<Line>& lines, const IProcess::LineCallback* callback = nullptr) {
+        if (lines_.takePartial(line_)) addLine(lines, callback);
     }
 
    private:
+    void addLine(std::vector<Line>& lines, const IProcess::LineCallback* callback) const {
+        const auto ts = Logger::should_log_ ? time::datetime_precise() : "";
+
+        lines.emplace_back(Line{line_, ts, type_});
+
+        if (realtime_logging_) {
+            Logger::readFromEngine(line_, ts, log_name_, type_ == Standard::ERR);
+        }
+
+        if (callback && *callback) (*callback)(line_);
+    }
+
     int fd_;
     bool realtime_logging_;
 
-    std::string line_buffer_;
+    LineBuffer lines_{"\n"};
+    // the line taken out of lines_ last, avoids reallocations
+    std::string line_;
     std::string log_name_;
     Standard type_;
 
@@ -295,6 +281,12 @@ class Process : public IProcess {
         if (err_open_) {
             STDERR_IDX       = fds_count++;
             fds[*STDERR_IDX] = create_pollfd(err_pipe_.read_end(), POLLIN | POLLERR | POLLHUP);
+        }
+
+        // Lines read after the searchword of the previous read come first.
+        if (sg_out_.takeLines(lines, searchword, &line_callback_)) {
+            drainErr(lines, false);
+            return Result::OK();
         }
 
         // Continue reading output lines until the line

@@ -25,7 +25,7 @@ THIS FILE IS AUTO GENERATED DO NOT CHANGE MANUALLY.
 
 Source: https://github.com/Disservin/chess-library
 
-VERSION: 0.9.11
+VERSION: 0.9.12
 */
 
 #ifndef CHESS_HPP
@@ -3512,14 +3512,16 @@ class Board {
     }
 
     // A castling right needs a single king of that color, on its back rank.
+    [[nodiscard]] static bool isFileLetter(char c) noexcept {
+        return (c >= 'a' && c <= 'h') || (c >= 'A' && c <= 'H');
+    }
+
     [[nodiscard]] bool hasCastlingKing(Color color) const {
         const auto kings = pieces(PieceType::KING, color);
         return kings.count() == 1 && Square::back_rank(Square(kings.lsb()), color);
     }
 
     bool applyCastlingRight(Color color, CastlingRights::Side side, File fallback) {
-        if (!hasCastlingKing(color)) return false;
-
         File file = fallback;
 
         if (!hasRookOnFile(color, fallback)) {
@@ -3550,8 +3552,11 @@ class Board {
         for (char i : castling) {
             if (i == '-') break;
 
+            const auto color      = isupper(static_cast<unsigned char>(i)) ? Color::WHITE : Color::BLACK;
             const auto king_side  = CastlingRights::Side::KING_SIDE;
             const auto queen_side = CastlingRights::Side::QUEEN_SIDE;
+
+            if (!hasCastlingKing(color)) continue;
 
             if (!chess960_) {
                 if (i == 'K') {
@@ -3570,9 +3575,6 @@ class Board {
             }
 
             // chess960 castling detection
-            const auto color = isupper(static_cast<unsigned char>(i)) ? Color::WHITE : Color::BLACK;
-            if (!hasCastlingKing(color)) continue;
-
             const auto king_sq = kingSq(color);
 
             if (i == 'K' || i == 'k') {
@@ -3582,7 +3584,7 @@ class Board {
                 auto file = findRookOnSide(color, queen_side);
                 if (file != File::NO_FILE) cr_.setCastlingRight(color, queen_side, file);
             } else {
-                if (!((i >= 'a' && i <= 'h') || (i >= 'A' && i <= 'H'))) continue;
+                if (!isFileLetter(i)) continue;
                 const auto file = File(std::string_view(&i, 1));
                 if (!hasRookOnFile(color, file)) continue;
                 const auto side = CastlingRights::closestSide(file, king_sq.file());
@@ -3595,7 +3597,7 @@ class Board {
         for (char i : castling) {
             if (i == '-') break;
 
-            const auto color      = isupper(i) ? Color::WHITE : Color::BLACK;
+            const auto color      = isupper(static_cast<unsigned char>(i)) ? Color::WHITE : Color::BLACK;
             const auto king_sq    = kingSq(color);
             const auto king_side  = CastlingRights::Side::KING_SIDE;
             const auto queen_side = CastlingRights::Side::QUEEN_SIDE;
@@ -3614,8 +3616,9 @@ class Board {
                 continue;
             }
 
+            if (!isFileLetter(i)) continue;
             const auto file = File(std::string_view(&i, 1));
-            if (file == File::NO_FILE || file == king_sq.file()) continue;
+            if (file == king_sq.file()) continue;
 
             if (!hasRookOnFile(color, file)) continue;
 
@@ -3646,13 +3649,29 @@ class Board {
 
         if (move_right != "w" && move_right != "b") return false;
 
-        const auto half_move_opt = detail::parseStringViewToInt(half_move).value_or(0);
-        hfm_                     = half_move_opt;
+        // Parses a move counter and clamps it to [lo, hi]. A number too large for an int still clamps
+        // (to lo if negative, hi otherwise); anything that is not a number gives the fallback.
+        const auto parse_counter = [](std::string_view sv, int fallback, int lo, int hi) {
+            if (const auto parsed = detail::parseStringViewToInt(sv)) return std::clamp(*parsed, lo, hi);
 
-        // A full move number below 1 (0 is common) counts as 1, and one too large for the ply counter is capped,
-        // so that the ply counter cannot wrap around.
-        const auto full_move_opt = std::clamp(detail::parseStringViewToInt(full_move).value_or(1), 1, 32768);
-        plies_                   = static_cast<std::uint16_t>(full_move_opt * 2 - 2);
+            const bool negative = !sv.empty() && sv.front() == '-';
+            if (!sv.empty() && (sv.front() == '-' || sv.front() == '+')) sv.remove_prefix(1);
+
+            const bool all_digits = !sv.empty() && std::all_of(sv.begin(), sv.end(), [](char c) {
+                return std::isdigit(static_cast<unsigned char>(c));
+            });
+
+            if (!all_digits) return fallback;
+            return negative ? lo : hi;
+        };
+
+        // The half move clock is stored in 8 bits.
+        hfm_ = static_cast<std::uint8_t>(parse_counter(half_move, 0, 0, 255));
+
+        // A full move number below 1 (0 is common) counts as 1. The cap keeps the ply counter (16 bits) below
+        // 32768, which leaves room for more than 32000 further plies before it would wrap.
+        const auto full_move_number = parse_counter(full_move, 1, 1, 16384);
+        plies_                      = static_cast<std::uint16_t>(full_move_number * 2 - 2);
 
         if (en_passant != "-") {
             if (!Square::is_valid_string_sq(en_passant)) {
@@ -3672,35 +3691,32 @@ class Board {
         }
 
         // eight ranks of eight squares, from the eighth rank down
-        auto square = 56;
-        auto file   = 0;
+        int rank = 7;
+        int file = 0;
         for (char curr : position) {
             if (curr >= '1' && curr <= '8') {
-                square += (curr - '0');
-                file += (curr - '0');
+                file += curr - '0';
                 if (file > 8) return false;
             } else if (curr == '/') {
-                if (file != 8 || square < 16) return false;
-                square -= 16;
+                if (file != 8 || --rank < 0) return false;
                 file = 0;
             } else {
-                auto p = Piece(std::string_view(&curr, 1));
-                if (p == Piece::NONE || file >= 8 || !Square::is_valid_sq(square) || at(square) != Piece::NONE)
-                    return false;
+                const auto p = Piece(std::string_view(&curr, 1));
+                if (p == Piece::NONE || file >= 8) return false;
+
+                const auto sq = Square(rank * 8 + file++);
 
                 if constexpr (ctor) {
-                    placePieceInternal(p, Square(square));
+                    placePieceInternal(p, sq);
                 } else {
-                    placePiece(p, square);
+                    placePiece(p, sq);
                 }
 
-                key_ ^= Zobrist::piece(p, Square(square));
-                ++square;
-                ++file;
+                key_ ^= Zobrist::piece(p, sq);
             }
         }
 
-        if (square != 8 || file != 8) return false;
+        if (rank != 0 || file != 8) return false;
 
         if (require_kings &&
             (pieces(PieceType::KING, Color::WHITE) == 0ull || pieces(PieceType::KING, Color::BLACK) == 0ull)) {
@@ -3709,11 +3725,12 @@ class Board {
 
         parse_castling(castling);
 
-        // the en passant square is checked against the king of the side to move
-        if (ep_sq_ != Square::NO_SQ && (!((ep_sq_.rank() == Rank::RANK_3 && stm_ == Color::BLACK) ||
-                                          (ep_sq_.rank() == Rank::RANK_6 && stm_ == Color::WHITE)) ||
-                                        pieces(PieceType::KING, stm_).empty())) {
-            ep_sq_ = Square::NO_SQ;
+        if (ep_sq_ != Square::NO_SQ) {
+            const bool ep_rank_ok = (ep_sq_.rank() == Rank::RANK_3 && stm_ == Color::BLACK) ||
+                                    (ep_sq_.rank() == Rank::RANK_6 && stm_ == Color::WHITE);
+
+            // the en passant check needs a king of the side to move
+            if (!ep_rank_ok || pieces(PieceType::KING, stm_).empty()) ep_sq_ = Square::NO_SQ;
         }
 
         if (ep_sq_ != Square::NO_SQ) {
@@ -5209,7 +5226,7 @@ class StreamBuffer {
         preserveComment();
         buffer_index_ = 0;
 
-        // A chunk made only of escape lines leaves nothing to parse: read on.
+        // a chunk made only of escape lines leaves nothing to parse, read on
         do {
             stream_.read(buffer_.data(), N * N);
             bytes_read_ = dropEscapeLines(stream_.gcount());
@@ -5243,8 +5260,9 @@ class StreamBuffer {
     }
 
    private:
-    // PGN standard 6: a line whose first character is '%' is an escape line, to be ignored. Removes them, with
-    // their newline, from the `n` bytes just read; a line may run over several chunks. Returns the bytes kept.
+    // PGN standard 6: a line whose first character is '%' is an escape line and is ignored.
+    // Removes such lines, with their newline, from the n bytes just read. A line may span several chunks.
+    // Returns the number of bytes kept.
     std::streamsize dropEscapeLines(std::streamsize n) {
         if (n <= 0) return n;
         if (!in_escape_line_ && std::memchr(buffer_.data(), '%', static_cast<std::size_t>(n)) == nullptr) {
@@ -5255,19 +5273,10 @@ class StreamBuffer {
         std::streamsize kept = 0;
         for (std::streamsize i = 0; i < n; ++i) {
             const auto c = buffer_[i];
-            if (in_escape_line_) {
-                if (c == '\n') {
-                    in_escape_line_ = false;
-                    line_start_     = true;
-                }
-                continue;
-            }
-            if (line_start_ && c == '%') {
-                in_escape_line_ = true;
-                continue;
-            }
+            in_escape_line_ = in_escape_line_ || (line_start_ && c == '%');
             line_start_     = c == '\n';
-            buffer_[kept++] = c;
+            if (!in_escape_line_) buffer_[kept++] = c;
+            if (line_start_) in_escape_line_ = false;
         }
         return kept;
     }

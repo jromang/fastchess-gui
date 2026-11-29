@@ -76,8 +76,8 @@ TEST_SUITE("Chess Library Input") {
         CHECK(chess::Board("4k3/8/8/8/8/8/8/4K3 w - - 0 0").fullMoveNumber() == 1);
         CHECK(chess::Board("4k3/8/8/8/8/8/8/4K3 b - - 0 0").fullMoveNumber() == 1);
         CHECK(chess::Board("4k3/8/8/8/8/8/8/4K3 w - - 0 -3").fullMoveNumber() == 1);
-        CHECK(chess::Board("4k3/8/8/8/8/8/8/4K3 b - - 0 40000").fullMoveNumber() == 32768);
-        CHECK(chess::Board("4k3/8/8/8/8/8/8/4K3 b - - 0 2147483647").fullMoveNumber() == 32768);
+        CHECK(chess::Board("4k3/8/8/8/8/8/8/4K3 b - - 0 40000").fullMoveNumber() == 16384);
+        CHECK(chess::Board("4k3/8/8/8/8/8/8/4K3 b - - 0 2147483647").fullMoveNumber() == 16384);
         CHECK(chess::Board("4k3/8/8/8/8/8/8/4K3 b - - 0 57").fullMoveNumber() == 57);
     }
 }

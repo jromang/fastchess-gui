@@ -69,7 +69,7 @@ class Runner final : public fastchess::BaseTournament {
 - One runner at a time, as now (fastchess keeps its configuration and stop flag in globals).
 
 Fork change: one line, `saveJson()` returns when `config_name` is empty, so fastchess writes no `config.json`
-next to the tournament files (#8). The upstream tests (167 with fastchess 1.8.3) still pass.
+next to the tournament files (#8). The upstream tests (182 with fastchess 1.8.3 and the fixes merged after it, 25 November 2026) still pass.
 
 Things to respect when building the runner's `config::Tournament`:
 

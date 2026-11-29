@@ -19,6 +19,7 @@
 #    include <core/logger/logger.hpp>
 #    include <core/threading/thread_vector.hpp>
 #    include <engine/process/anon_pipe.hpp>
+#    include <engine/process/line_buffer.hpp>
 
 namespace fastchess {
 
@@ -53,8 +54,8 @@ class Process : public IProcess {
         args_     = args;
         log_name_ = log_name;
 
-        current_line_.reserve(300);
-        err_line_.clear();
+        out_lines_.clear();
+        err_lines_.clear();
         pi_ = PROCESS_INFORMATION{};
 
         SECURITY_ATTRIBUTES saAttr;
@@ -181,7 +182,8 @@ class Process : public IProcess {
 
         if (exitCode == STILL_ACTIVE) {
             LOG_TRACE_THREAD("Force terminating process with pid: {}", pi_.hProcess);
-            TerminateProcess(pi_.hProcess, 1);
+            // the job takes the processes the engine started with it
+            if (!job_ || !TerminateJobObject(job_, 1)) TerminateProcess(pi_.hProcess, 1);
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
             GetExitCodeProcess(pi_.hProcess, &exitCode);
         } else {
@@ -195,12 +197,16 @@ class Process : public IProcess {
             job_ = NULL;
         }
 
+        if (pi_.hProcess) CloseHandle(pi_.hProcess);
+        pi_ = PROCESS_INFORMATION{};
+
         is_initialized_ = false;
     }
 
     // fastchess-gui: the error output's line being read is kept: it is not an answer to what is read next, and a
     // read often ends (on the line awaited) before the error output's line is complete.
-    void setupRead() override { current_line_.clear(); }
+    // An incomplete line is dropped, complete lines read after the last searchword are kept.
+    void setupRead() override { out_lines_.dropPartial(); }
 
     // Read stdout until the line matches last_word or timeout is reached
     // 0 means no timeout
@@ -224,13 +230,24 @@ class Process : public IProcess {
             return Result::Error("failed to create event for overlapped I/O");
         }
 
+        // Lines read after the searchword of the previous read come first.
+        if (takeLines(out_lines_, lines, last_word, false)) return Result::OK();
+
         // Every return goes through here: the reads still pending are cancelled, and what they read meanwhile kept.
         // What waits on the error output is read too: it was written before the line awaited (which may be the last
         // of a game), or before the engine ended (its last words: an assertion, a crash report).
         const auto finish = [&](Result result) {
             DWORD bytes = 0;
-            if (out.cancel(bytes) && bytes > 0) (void)readBytes(buffer, bytes, lines, "", current_line_, false);
-            if (err.cancel(bytes) && bytes > 0) (void)readBytes(err_buffer_, bytes, lines, "", err_line_, true);
+            // After the line awaited, what follows it stays for the next read.
+            if (out.cancel(bytes) && bytes > 0) out_lines_.append({buffer.data(), static_cast<size_t>(bytes)});
+            if (result.code != Status::OK) {
+                (void)takeLines(out_lines_, lines, "", false);
+                // The engine ended: a last line without a newline is still part of its output.
+                if (result.code == Status::ERR && !alive() && out_lines_.takePartial(line_)) {
+                    addLine(lines, line_, false);
+                }
+            }
+            if (err.cancel(bytes) && bytes > 0) (void)readBytes(err_buffer_, bytes, lines, "", err_lines_, true);
             if (result.code != Status::TIMEOUT) drainErr(err, lines, result.code != Status::OK && !alive());
             return result;
         };
@@ -263,7 +280,7 @@ class Process : public IProcess {
                         if (!alive()) return finish(Result::Error("process terminated"));
                         continue;
                     }
-                    if (readBytes(buffer, bytesRead, lines, last_word, current_line_, false)) {
+                    if (readBytes(buffer, bytesRead, lines, last_word, out_lines_, false)) {
                         return finish(Result::OK());
                     }
                     continue;
@@ -276,7 +293,7 @@ class Process : public IProcess {
                     // Closed by the engine, or the engine ended: its output tells which.
                     endErr(lines);
                 } else if (started == PipeRead::Started::Done) {
-                    (void)readBytes(err_buffer_, bytesRead, lines, "", err_line_, true);
+                    (void)readBytes(err_buffer_, bytesRead, lines, "", err_lines_, true);
                     continue;
                 }
             }
@@ -306,7 +323,7 @@ class Process : public IProcess {
                     if (!alive()) return finish(Result::Error("process terminated"));
                     continue;
                 }
-                if (readBytes(buffer, bytesRead, lines, last_word, current_line_, false)) {
+                if (readBytes(buffer, bytesRead, lines, last_word, out_lines_, false)) {
                     return finish(Result::OK());
                 }
                 continue;
@@ -314,7 +331,7 @@ class Process : public IProcess {
 
             if (err_index != MAXDWORD && waitResult == WAIT_OBJECT_0 + err_index) {
                 if (err.complete(bytesRead)) {
-                    (void)readBytes(err_buffer_, bytesRead, lines, "", err_line_, true);
+                    (void)readBytes(err_buffer_, bytesRead, lines, "", err_lines_, true);
                 } else {
                     endErr(lines);
                 }
@@ -434,64 +451,39 @@ class Process : public IProcess {
             if (started == PipeRead::Started::Pending) {
                 // The bytes are there, the read ends at once.
                 if (WaitForSingleObject(err.event(), 100) != WAIT_OBJECT_0) {
-                    if (err.cancel(bytes) && bytes > 0) (void)readBytes(err_buffer_, bytes, lines, "", err_line_, true);
+                    if (err.cancel(bytes) && bytes > 0)
+                        (void)readBytes(err_buffer_, bytes, lines, "", err_lines_, true);
                     return;
                 }
                 if (!err.complete(bytes)) return endErr(lines);
             }
-            (void)readBytes(err_buffer_, bytes, lines, "", err_line_, true);
+            (void)readBytes(err_buffer_, bytes, lines, "", err_lines_, true);
         }
     }
 
     // fastchess-gui: the error output ended; a last line without its end of line is what the engine wrote last.
     void endErr(std::vector<Line>& lines) {
         err_open_ = false;
-        if (!err_line_.empty()) {
-            addLine(lines, err_line_, true);
-            err_line_.clear();
-        }
+        if (err_lines_.takePartial(line_)) addLine(lines, line_, true);
     }
 
-    // `line`: the line being read from this pipe, `err`: whether it is the error output.
+    // Adds what was read to `pending`, the buffer of this pipe, and takes its complete lines out, up to the first one
+    // starting with searchword: true if it was found, the lines after it stay for the next read. `err`: whether it is
+    // the error output.
     [[nodiscard]] bool readBytes(const std::array<char, buffer_size>& buffer, DWORD bytes_read,
-                                 std::vector<Line>& lines, std::string_view searchword, std::string& line, bool err) {
+                                 std::vector<Line>& lines, std::string_view searchword, LineBuffer& pending, bool err) {
         assert(bytes_read <= buffer.size());
 
-        std::string_view data(buffer.data(), static_cast<size_t>(bytes_read));
-        size_t start = 0;
+        pending.append({buffer.data(), static_cast<size_t>(bytes_read)});
+        return takeLines(pending, lines, searchword, err);
+    }
 
-        while (start < data.size()) {
-            const size_t pos = data.find_first_of("\r\n", start);
+    // Takes the complete lines of `pending` out, up to the first one starting with searchword: true if it was found.
+    [[nodiscard]] bool takeLines(LineBuffer& pending, std::vector<Line>& lines, std::string_view searchword, bool err) {
+        while (pending.next(line_)) {
+            addLine(lines, line_, err);
 
-            if (pos == std::string_view::npos) {
-                line.append(data.substr(start));
-                break;
-            }
-
-            assert(pos >= start);
-            assert(pos < data.size());
-
-            line.append(data.substr(start, pos - start));
-
-            if (!line.empty()) {
-                addLine(lines, line, err);
-
-                if (!searchword.empty() && line.rfind(searchword, 0) == 0) {
-                    line.clear();
-                    return true;
-                }
-
-                line.clear();
-            }
-
-            // Treat "\r\n" as one delimiter.
-            if (data[pos] == '\r' && pos + 1 < data.size() && data[pos + 1] == '\n') {
-                start = pos + 2;
-            } else {
-                start = pos + 1;
-            }
-
-            assert(start <= data.size());
+            if (!searchword.empty() && line_.rfind(searchword, 0) == 0) return true;
         }
 
         return false;
@@ -509,6 +501,15 @@ class Process : public IProcess {
         const DWORD flags =
             CREATE_NEW_PROCESS_GROUP | CREATE_SUSPENDED | (GetConsoleWindow() == nullptr ? CREATE_NO_WINDOW : 0);
 
+        // The engine inherits the error mode: with these flags, an engine that is missing a DLL or crashes exits at
+        // once, instead of waiting for someone to close a system error dialog. The error mode of fastchess itself is
+        // restored right after; the lock keeps engines started at the same time from restoring it too early.
+        static std::mutex error_mode_mutex;
+        std::lock_guard<std::mutex> lock(error_mode_mutex);
+
+        const UINT error_mode = GetErrorMode();
+        SetErrorMode(error_mode | SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
+
         const auto success = CreateProcessA(      //
             nullptr,                              //
             const_cast<char*>(cmd.c_str()),       //
@@ -522,16 +523,35 @@ class Process : public IProcess {
             &pi_                                  //
         );
 
+        SetErrorMode(error_mode);
+
         is_initialized_ = true;
 
-        if (success) {
-            assignJob();
-            ResumeThread(pi_.hThread);
-            CloseHandle(pi_.hThread);
-            pi_.hThread = NULL;
+        if (!success) return false;
+
+        assignJob();
+
+        const bool resumed = ResumeThread(pi_.hThread) != static_cast<DWORD>(-1);
+
+        // only needed to resume the process
+        CloseHandle(pi_.hThread);
+        pi_.hThread = NULL;
+
+        if (!resumed) {
+            // a process that never runs would only show up as a timeout later
+            if (!job_ || !TerminateJobObject(job_, 1)) TerminateProcess(pi_.hProcess, 1);
+            WaitForSingleObject(pi_.hProcess, 1000);
+
+            if (job_) CloseHandle(job_);
+            job_ = NULL;
+
+            CloseHandle(pi_.hProcess);
+            pi_.hProcess = NULL;
+
+            return false;
         }
 
-        return success;
+        return true;
     }
 
     // fastchess-gui: the engine and every process it starts go in a job of their own, ended when the job's handle is
@@ -570,10 +590,12 @@ class Process : public IProcess {
     std::string args_;
     // The name in the log file
     std::string log_name_;
-    // The current line read from the engine, avoids reallocations
-    std::string current_line_;
-    // fastchess-gui: the same for the error output, and whether it is read and has not ended
-    std::string err_line_;
+    // What was read from the engine and not taken out yet, its standard output and its error output
+    LineBuffer out_lines_{"\r\n"};
+    LineBuffer err_lines_{"\r\n"};
+    // the line taken out of a LineBuffer last, avoids reallocations
+    std::string line_;
+    // fastchess-gui: whether the error output is read and has not ended
     bool err_open_ = false;
 
     // True if the process has been initialized
