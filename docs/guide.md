@@ -994,9 +994,10 @@ optionally both engines agreeing), a maximum number of moves, and Syzygy tableba
   before it are written; a resume carries on; when the file cannot be written (locked, moved), the games wait and the
   tournament goes on, with a warning in the overview. A crash or a power cut while games are appended never writes
   them twice: the resume checks the file and completes a write cut short, and never removes anything from it.
-- Extra fields in the move comments (nodes, seldepth, nps, pv, tbhits, and the decision time `dt=`: when the engine
-  settled on the move it played; `wdl=W/D/L` is always written for the engines that report it), on by default since
-  the charts of the *Games* tab read them (pv makes the PGN noticeably larger).
+- Extra fields in the move comments (nodes, seldepth, nps, pv, tbhits, `wdl=W/D/L` for the engines that report it,
+  and the decision time `dt=`: when the engine settled on the move it played), on by default since the charts of the
+  *Games* tab read them (pv makes the PGN noticeably larger). With all of them off, a move's comment holds its score,
+  depth and time only.
 - *Restart an engine that crashes*, and *Stop the tournament when an engine cannot start* (off by default: see [An
   engine that cannot start](#an-engine-that-cannot-start)).
 - Keeping the engine log of every game (it is always kept for the games that end badly).

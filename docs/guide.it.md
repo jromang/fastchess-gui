@@ -1104,7 +1104,7 @@ Patta (da un numero di mossa, per N mosse consecutive, sotto una valutazione), a
 una valutazione, facoltativamente con entrambi i motori d'accordo), un numero massimo di mosse, e tablebase Syzygy.
 
 ### PGN e varie
-<!-- en: pgn-and-misc 6762bab8 -->
+<!-- en: pgn-and-misc ddcc7fe4 -->
 
 - Nome dell'evento: il suo tooltip nomina i due file PGN in cui viene scritta ogni partita.
 - *Aggiungi anche ogni partita a*: un tuo file PGN a cui ogni torneo aggiunge le sue partite, come `-pgnout` di
@@ -1114,10 +1114,10 @@ una valutazione, facoltativamente con entrambi i motori d'accordo), un numero ma
   (bloccato, spostato), le partite attendono e il torneo prosegue, con un avviso nella panoramica. Un crash o
   un'interruzione di corrente mentre le partite vengono aggiunte non le scrive mai due volte: la ripresa controlla il
   file e completa una scrittura interrotta, e non vi toglie mai nulla.
-- Campi aggiuntivi nei commenti delle mosse (nodes, seldepth, nps, pv, tbhits, e il tempo di decisione `dt=`: quando il
-  motore si è fissato sulla mossa che ha giocato; `wdl=W/D/L` viene sempre scritto per i motori che lo forniscono),
-  attivi per impostazione predefinita perché i grafici della scheda *Partite* li leggono (pv rende il PGN
-  sensibilmente più grande).
+- Campi aggiuntivi nei commenti delle mosse (nodes, seldepth, nps, pv, tbhits, `wdl=W/D/L` per i motori che lo
+  forniscono, e il tempo di decisione `dt=`: quando il motore si è fissato sulla mossa che ha giocato), attivi per
+  impostazione predefinita perché i grafici della scheda *Partite* li leggono (pv rende il PGN sensibilmente più
+  grande). Con tutti disattivati, il commento di una mossa tiene solo la sua valutazione, la profondità e il tempo.
 - *Riavvia un motore che va in crash*, e *Ferma il torneo quando un motore non parte* (disattivato per impostazione
   predefinita: vedi [Un motore che non parte](#un-motore-che-non-parte)).
 - Conservare il log del motore di ogni partita (viene sempre conservato per le partite finite male).

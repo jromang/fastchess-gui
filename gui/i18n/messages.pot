@@ -6068,7 +6068,7 @@ msgstr ""
 msgid "draws"
 msgstr ""
 
-msgid "dt=: when, during its search, the engine settled on the move it played. The Games tab draws these fields, move by move, for both engines."
+msgid "dt=: when, during its search, the engine settled on the move it played. The Games tab draws these fields, move by move, for both engines. With none ticked, a move's comment keeps its score, depth and time only."
 msgstr ""
 
 msgid "duplicate"

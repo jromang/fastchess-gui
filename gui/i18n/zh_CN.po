@@ -6035,8 +6035,8 @@ msgstr "和棋 {}/{}/{} cp"
 msgid "draws"
 msgstr "和棋"
 
-msgid "dt=: when, during its search, the engine settled on the move it played. The Games tab draws these fields, move by move, for both engines."
-msgstr "dt=：引擎在搜索过程中确定最终走出的着法的时刻。“对局”页会为双方引擎逐步绘出这些字段。"
+msgid "dt=: when, during its search, the engine settled on the move it played. The Games tab draws these fields, move by move, for both engines. With none ticked, a move's comment keeps its score, depth and time only."
+msgstr "dt=：引擎在搜索过程中确定最终走出的着法的时刻。“对局”页会为双方引擎逐步绘出这些字段。一个都不勾选时，着法的注释只保留评分、深度和用时。"
 
 msgid "duplicate"
 msgstr "重复"

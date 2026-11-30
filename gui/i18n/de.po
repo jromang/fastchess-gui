@@ -6068,8 +6068,8 @@ msgstr "Remis {}/{}/{} cp"
 msgid "draws"
 msgstr "Remisen"
 
-msgid "dt=: when, during its search, the engine settled on the move it played. The Games tab draws these fields, move by move, for both engines."
-msgstr "dt=: wann sich die Engine während ihrer Suche auf den gespielten Zug festgelegt hat. Der Tab Partien zeichnet diese Felder Zug für Zug für beide Engines."
+msgid "dt=: when, during its search, the engine settled on the move it played. The Games tab draws these fields, move by move, for both engines. With none ticked, a move's comment keeps its score, depth and time only."
+msgstr "dt=: wann sich die Engine während ihrer Suche auf den gespielten Zug festgelegt hat. Der Tab Partien zeichnet diese Felder Zug für Zug für beide Engines. Ist keines angekreuzt, enthält der Kommentar eines Zuges nur seine Bewertung, Tiefe und Zeit."
 
 msgid "duplicate"
 msgstr "Duplikat"

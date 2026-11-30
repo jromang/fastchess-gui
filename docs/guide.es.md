@@ -1109,7 +1109,7 @@ consecutivas por encima de una puntuación, opcionalmente con ambos motores de a
 tablas Syzygy.
 
 ### PGN y otros
-<!-- en: pgn-and-misc 6762bab8 -->
+<!-- en: pgn-and-misc ddcc7fe4 -->
 
 - Nombre del evento: su descripción emergente nombra los dos archivos PGN en los que se escribe cada partida.
 - *Añadir también cada partida a*: un archivo PGN tuyo al que cada torneo añade sus partidas, como `-pgnout` de
@@ -1119,10 +1119,10 @@ tablas Syzygy.
   escribir el archivo (bloqueado, movido), las partidas esperan y el torneo continúa, con un aviso en la vista
   general. Un fallo del programa o un corte de luz mientras se añaden partidas nunca las escribe dos veces: la
   reanudación comprueba el archivo y completa una escritura interrumpida, y nunca quita nada de él.
-- Campos adicionales en los comentarios de las jugadas (nodes, seldepth, nps, pv, tbhits, y el tiempo de decisión
-  `dt=`: cuándo se decidió el motor por la jugada que hizo; `wdl=W/D/L` siempre se escribe para los motores que lo
-  comunican), activados por defecto ya que los gráficos de la pestaña *Partidas* los leen (pv hace el PGN
-  notablemente más grande).
+- Campos adicionales en los comentarios de las jugadas (nodes, seldepth, nps, pv, tbhits, `wdl=W/D/L` para los motores
+  que lo comunican, y el tiempo de decisión `dt=`: cuándo se decidió el motor por la jugada que hizo), activados por
+  defecto ya que los gráficos de la pestaña *Partidas* los leen (pv hace el PGN notablemente más grande). Con todos
+  desactivados, el comentario de una jugada solo guarda su evaluación, su profundidad y su tiempo.
 - *Reiniciar un motor que se cuelga*, y *Detener el torneo cuando un motor no arranca* (desactivado por defecto:
   consulta [Un motor que no arranca](#un-motor-que-no-arranca)).
 - Guardar el registro del motor de cada partida (siempre se guarda para las partidas que terminan mal).

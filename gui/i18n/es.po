@@ -6068,8 +6068,8 @@ msgstr "tablas {}/{}/{} cp"
 msgid "draws"
 msgstr "tablas"
 
-msgid "dt=: when, during its search, the engine settled on the move it played. The Games tab draws these fields, move by move, for both engines."
-msgstr "dt=: cuándo, durante su búsqueda, el motor se decidió por la jugada que hizo. La pestaña Partidas dibuja estos campos, jugada a jugada, para ambos motores."
+msgid "dt=: when, during its search, the engine settled on the move it played. The Games tab draws these fields, move by move, for both engines. With none ticked, a move's comment keeps its score, depth and time only."
+msgstr "dt=: cuándo, durante su búsqueda, el motor se decidió por la jugada que hizo. La pestaña Partidas dibuja estos campos, jugada a jugada, para ambos motores. Sin ninguno marcado, el comentario de una jugada solo guarda su evaluación, su profundidad y su tiempo."
 
 msgid "duplicate"
 msgstr "duplicado"

@@ -1135,7 +1135,7 @@ Remis (ab einer Zugnummer, für N aufeinanderfolgende Züge, unter einer Bewertu
 über einer Bewertung, optional mit Zustimmung beider Engines), eine Höchstzahl von Zügen und Syzygy-Tablebases.
 
 ### PGN und Sonstiges
-<!-- en: pgn-and-misc 6762bab8 -->
+<!-- en: pgn-and-misc ddcc7fe4 -->
 
 - Name der Veranstaltung: Sein Tooltip nennt die beiden PGN-Dateien, in die jede Partie geschrieben wird.
 - *Jede Partie zusätzlich anhängen an*: eine eigene PGN-Datei, an die jedes Turnier seine Partien anhängt, wie
@@ -1145,9 +1145,10 @@ Remis (ab einer Zugnummer, für N aufeinanderfolgende Züge, unter einer Bewertu
   sich die Datei nicht schreiben (gesperrt, verschoben), warten die Partien, und das Turnier geht weiter, mit einer
   Warnung in der Übersicht. Ein Absturz oder ein Stromausfall während des Anhängens schreibt Partien nie doppelt: Das
   Fortsetzen prüft die Datei und vervollständigt einen abgebrochenen Schreibvorgang, und es entfernt nie etwas aus ihr.
-- Zusätzliche Felder in den Zugkommentaren (nodes, seldepth, nps, pv, tbhits und die Entscheidungszeit `dt=`: wann
-  sich die Engine auf den gespielten Zug festgelegt hat; `wdl=W/D/L` wird für die Engines, die es melden, immer
-  geschrieben), standardmäßig an, da die Diagramme des Tabs *Partien* sie lesen (pv macht das PGN merklich größer).
+- Zusätzliche Felder in den Zugkommentaren (nodes, seldepth, nps, pv, tbhits, `wdl=W/D/L` für die Engines, die es
+  melden, und die Entscheidungszeit `dt=`: wann sich die Engine auf den gespielten Zug festgelegt hat), standardmäßig
+  an, da die Diagramme des Tabs *Partien* sie lesen (pv macht das PGN merklich größer). Sind alle aus, enthält der
+  Kommentar eines Zuges nur seine Bewertung, Tiefe und Zeit.
 - *Eine abgestürzte Engine neu starten* und *Das Turnier anhalten, wenn eine Engine nicht startet* (standardmäßig aus:
   siehe [Wenn eine Engine nicht starten kann](#wenn-eine-engine-nicht-starten-kann)).
 - Das Engine-Log jeder Partie behalten (für die Partien, die schlecht enden, wird es immer behalten).

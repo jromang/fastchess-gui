@@ -1087,7 +1087,7 @@ consecutivos acima de uma pontuação, opcionalmente com os dois engines de acor
 tablebases Syzygy.
 
 ### PGN e outros
-<!-- en: pgn-and-misc 6762bab8 -->
+<!-- en: pgn-and-misc ddcc7fe4 -->
 
 - Nome do evento: a dica dele nomeia os dois arquivos PGN em que cada partida é gravada.
 - *Também adicionar cada partida a*: um arquivo PGN seu ao qual todo torneio adiciona as suas partidas, como o
@@ -1097,9 +1097,10 @@ tablebases Syzygy.
   pode ser gravado (bloqueado, movido), as partidas esperam e o torneio continua, com um aviso na visão geral. Um
   crash ou uma queda de energia enquanto partidas são adicionadas nunca as grava duas vezes: a retomada verifica o
   arquivo e completa uma gravação interrompida, e nunca remove nada dele.
-- Campos extras nos comentários dos lances (nodes, seldepth, nps, pv, tbhits, e o tempo de decisão `dt=`: quando o
-  engine se fixou no lance que jogou; `wdl=W/D/L` é sempre gravado para os engines que o informam), ligados por
-  padrão, já que os gráficos da aba *Partidas* os leem (pv deixa o PGN visivelmente maior).
+- Campos extras nos comentários dos lances (nodes, seldepth, nps, pv, tbhits, `wdl=W/D/L` para os engines que o
+  informam, e o tempo de decisão `dt=`: quando o engine se fixou no lance que jogou), ligados por padrão, já que os
+  gráficos da aba *Partidas* os leem (pv deixa o PGN visivelmente maior). Com todos desligados, o comentário de um
+  lance guarda só a avaliação, a profundidade e o tempo.
 - *Reiniciar um engine que der crash*, e *Parar o torneio quando um engine não inicia* (desligado por padrão: veja
   [Um engine que não consegue iniciar](#um-engine-que-não-consegue-iniciar)).
 - Manter o log do engine de cada partida (ele sempre é mantido para as partidas que terminam mal).

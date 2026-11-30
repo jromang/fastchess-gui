@@ -1424,10 +1424,13 @@ void App::setupPgn() {
     ImGui::SameLine();
     changed |= ImGui::Checkbox("tbhits", &setup_.pgn_tbhits);
     ImGui::SameLine();
+    changed |= ImGui::Checkbox("wdl", &setup_.pgn_wdl);
+    ImGui::SameLine();
     changed |= ImGui::Checkbox(TR("decision time"), &setup_.pgn_decision);
     ui::help(
         TR("dt=: when, during its search, the engine settled on the move it played. The Games tab draws these "
-           "fields, move by move, for both engines."));
+           "fields, move by move, for both engines. With none ticked, a move's comment keeps its score, depth and "
+           "time only."));
 
     ImGui::Spacing();
     changed |= ImGui::Checkbox(TR("Restart an engine that crashes"), &setup_.recover);

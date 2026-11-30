@@ -6068,8 +6068,8 @@ msgstr "patta {}/{}/{} cp"
 msgid "draws"
 msgstr "patte"
 
-msgid "dt=: when, during its search, the engine settled on the move it played. The Games tab draws these fields, move by move, for both engines."
-msgstr "dt=: quando, durante la ricerca, il motore si è fissato sulla mossa che ha giocato. La scheda Partite traccia questi campi, mossa per mossa, per entrambi i motori."
+msgid "dt=: when, during its search, the engine settled on the move it played. The Games tab draws these fields, move by move, for both engines. With none ticked, a move's comment keeps its score, depth and time only."
+msgstr "dt=: quando, durante la ricerca, il motore si è fissato sulla mossa che ha giocato. La scheda Partite traccia questi campi, mossa per mossa, per entrambi i motori. Senza nessuno spuntato, il commento di una mossa tiene solo la sua valutazione, la profondità e il tempo."
 
 msgid "duplicate"
 msgstr "duplicato"

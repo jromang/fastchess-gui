@@ -1127,7 +1127,7 @@ Nulle (à partir d'un numéro de coup, pendant N coups consécutifs, sous un sco
 au-dessus d'un score, avec l'accord des deux moteurs si l'on veut), un nombre maximum de coups, et les tables Syzygy.
 
 ### PGN et divers
-<!-- en: pgn-and-misc 6762bab8 -->
+<!-- en: pgn-and-misc ddcc7fe4 -->
 
 - Nom de l'événement : son infobulle nomme les deux fichiers PGN dans lesquels chaque partie est écrite.
 - *Ajouter aussi chaque partie à* : un fichier PGN à toi auquel chaque tournoi ajoute ses parties, comme `-pgnout` de
@@ -1137,10 +1137,10 @@ au-dessus d'un score, avec l'accord des deux moteurs si l'on veut), un nombre ma
   fichier ne peut pas être écrit (verrouillé, déplacé), les parties attendent et le tournoi continue, avec un
   avertissement dans la vue d'ensemble. Un plantage ou une coupure de courant pendant l'ajout de parties ne les écrit
   jamais deux fois : la reprise vérifie le fichier et complète une écriture interrompue, et n'en retire jamais rien.
-- Champs en plus dans les commentaires des coups (nodes, seldepth, nps, pv, tbhits, et le temps de décision `dt=` : le
-  moment où le moteur s'est fixé sur le coup qu'il a joué ; `wdl=W/D/L` est toujours écrit pour les moteurs qui le
-  donnent), activés par défaut puisque les graphiques de l'onglet *Parties* les lisent (pv rend le PGN nettement plus
-  gros).
+- Champs en plus dans les commentaires des coups (nodes, seldepth, nps, pv, tbhits, `wdl=W/D/L` pour les moteurs qui
+  le donnent, et le temps de décision `dt=` : le moment où le moteur s'est fixé sur le coup qu'il a joué), activés par
+  défaut puisque les graphiques de l'onglet *Parties* les lisent (pv rend le PGN nettement plus gros). Tous décochés,
+  le commentaire d'un coup ne garde que son évaluation, sa profondeur et son temps.
 - *Relancer un moteur qui plante*, et *Arrêter le tournoi quand un moteur ne démarre pas* (désactivé par défaut : voir
   [Un moteur qui ne démarre pas](#un-moteur-qui-ne-démarre-pas)).
 - Garder le journal moteur de chaque partie (il est toujours gardé pour les parties qui finissent mal).

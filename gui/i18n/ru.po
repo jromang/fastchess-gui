@@ -6101,8 +6101,8 @@ msgstr "ничья {}/{}/{} cp"
 msgid "draws"
 msgstr "ничьи"
 
-msgid "dt=: when, during its search, the engine settled on the move it played. The Games tab draws these fields, move by move, for both engines."
-msgstr "dt=: момент поиска, когда движок остановился на сыгранном ходе. Вкладка «Партии» строит графики этих полей ход за ходом для обоих движков."
+msgid "dt=: when, during its search, the engine settled on the move it played. The Games tab draws these fields, move by move, for both engines. With none ticked, a move's comment keeps its score, depth and time only."
+msgstr "dt=: момент поиска, когда движок остановился на сыгранном ходе. Вкладка «Партии» строит графики этих полей ход за ходом для обоих движков. Если ни одно не отмечено, в комментарии к ходу остаются только оценка, глубина и время."
 
 msgid "duplicate"
 msgstr "дубликат"

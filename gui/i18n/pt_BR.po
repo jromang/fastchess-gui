@@ -6068,8 +6068,8 @@ msgstr "empate {}/{}/{} cp"
 msgid "draws"
 msgstr "empates"
 
-msgid "dt=: when, during its search, the engine settled on the move it played. The Games tab draws these fields, move by move, for both engines."
-msgstr "dt=: quando, durante a busca, o engine se fixou no lance que jogou. A aba Partidas traça esses campos, lance a lance, para os dois engines."
+msgid "dt=: when, during its search, the engine settled on the move it played. The Games tab draws these fields, move by move, for both engines. With none ticked, a move's comment keeps its score, depth and time only."
+msgstr "dt=: quando, durante a busca, o engine se fixou no lance que jogou. A aba Partidas traça esses campos, lance a lance, para os dois engines. Sem nenhum marcado, o comentário de um lance guarda só a avaliação, a profundidade e o tempo."
 
 msgid "duplicate"
 msgstr "duplicada"

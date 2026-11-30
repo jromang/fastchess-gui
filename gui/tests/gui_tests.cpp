@@ -855,6 +855,22 @@ TEST_CASE("the setup becomes a sanitized fastchess configuration") {
     CHECK(run.tournament.pgn.track_pv);
     CHECK(run.tournament.pgn.track_tbhits);
     CHECK(run.tournament.pgn.track_decision);
+    CHECK(run.tournament.pgn.track_wdl);
+    // Every one of them off: a move's comment keeps its score, depth and time only (wdl= too can be left out).
+    {
+        auto bare           = setup;
+        bare.pgn_nodes      = false;
+        bare.pgn_seldepth   = false;
+        bare.pgn_nps        = false;
+        bare.pgn_pv         = false;
+        bare.pgn_tbhits     = false;
+        bare.pgn_decision   = false;
+        bare.pgn_wdl        = false;
+        const auto bare_run = buildRun(bare, engines, topology, dir);
+        CHECK_FALSE(bare_run.tournament.pgn.track_pv);
+        CHECK_FALSE(bare_run.tournament.pgn.track_wdl);
+        CHECK_FALSE(bare_run.tournament.pgn.track_decision);
+    }
     CHECK(run.tournament.rounds == 51);
     CHECK(run.tournament.games == 2);
     CHECK(run.tournament.startup_time == ENGINE_STARTUP_TIME);

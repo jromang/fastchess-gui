@@ -6068,8 +6068,8 @@ msgstr "nulle {}/{}/{} cp"
 msgid "draws"
 msgstr "nulles"
 
-msgid "dt=: when, during its search, the engine settled on the move it played. The Games tab draws these fields, move by move, for both engines."
-msgstr "dt= : le moment où, pendant sa recherche, le moteur s'est fixé sur le coup qu'il a joué. L'onglet Parties trace ces champs, coup par coup, pour les deux moteurs."
+msgid "dt=: when, during its search, the engine settled on the move it played. The Games tab draws these fields, move by move, for both engines. With none ticked, a move's comment keeps its score, depth and time only."
+msgstr "dt= : le moment où, pendant sa recherche, le moteur s'est fixé sur le coup qu'il a joué. L'onglet Parties trace ces champs, coup par coup, pour les deux moteurs. Aucun coché, le commentaire d'un coup ne garde que son évaluation, sa profondeur et son temps."
 
 msgid "duplicate"
 msgstr "doublon"

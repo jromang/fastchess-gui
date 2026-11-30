@@ -335,6 +335,15 @@ TEST_CASE("the PGN fields the charts read: on by default, and on for a setup sav
 
     // Turned off since the revision: kept off.
     CHECK(fields(saved(nlohmann::json(old))) == off);
+
+    // wdl=, written for the engines that report it, on unless turned off; a setup saved before it was a choice has it
+    // on, as it was always written then.
+    CHECK(MatchSetup{}.pgn_wdl);
+    CHECK(saved(j).pgn_wdl);
+    CHECK(saved(older).pgn_wdl);
+    MatchSetup no_wdl;
+    no_wdl.pgn_wdl = false;
+    CHECK_FALSE(saved(nlohmann::json(no_wdl)).pgn_wdl);
 }
 
 TEST_CASE("the PGN fields: the profile's setup, queue and templates are upgraded, a setup file for --run is not") {
