@@ -915,6 +915,7 @@ void App::drawSettings() {
     ImGui::Spacing();
     ImGui::Separator();
     drawMachineBudget(label);
+    drawOutsideCores(label);
 
     // The remote machines (view_machines.cpp).
     ImGui::Spacing();

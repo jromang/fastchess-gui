@@ -903,6 +903,8 @@ class App {
     [[nodiscard]] tour::Allowance allowanceFor(const tour::TournamentSpec& spec, double weight) const;
     // Settings: the machine's budget.
     void drawMachineBudget(float label);
+    // Settings: the cores of the engines outside tournaments.
+    void drawOutsideCores(float label);
     // The processors the engines may use (cores.hpp, #181): the choices this machine has as radio buttons, what the
     // choice gives under them, and with Chosen… the list and the map of the cores. True when `kind` or `list` changed.
     bool drawCoreChoice(const char* id, std::string& kind, std::string& list);
