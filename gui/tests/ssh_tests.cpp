@@ -1873,7 +1873,8 @@ TEST_CASE("Tunnel: one-byte packets on a relayed connection the web server does 
     // Once the sockets between the tunnel and the web server were full, the relayed connection was read no more, and
     // libssh2 kept its one-byte packets until it held more than the budget for it: 10 MiB of memory, past what the
     // session may hold. The sockets are filled first, in large packets: as much as a first viewer's upload took
-    // before it was let go, its budget and a little more left out.
+    // before it was let go, its budget and a quarter of the rest left out. The kernel does not give each connection
+    // the same buffers: on a CI runner, the second connection took 7% less than the first.
     net::TcpListener silent;  // takes the connections, never reads them
     REQUIRE(silent.listen(WEB_PORT).empty());
     std::atomic_bool finished{false};
@@ -1885,7 +1886,7 @@ TEST_CASE("Tunnel: one-byte packets on a relayed connection the web server does 
         const auto measured = forward(server, 200, 1 << 20, &window);
         upload(server, 200, measured, window, 0, 32768, std::size_t(64) << 20, closed, first);
         const auto offender = forward(server, 201, 1 << 20, &window);
-        const auto fill     = first > BUDGET + (64 << 10) ? first - BUDGET - (64 << 10) : 0;
+        const auto fill     = first > BUDGET ? (first - BUDGET) / 4 * 3 : 0;
         upload(server, 201, offender, window, 0, 32768, fill, closed, filled);
         upload(server, 201, offender, window, filled, 1, 3000000, closed, sent);
         closedMeanwhile(server, closed);
