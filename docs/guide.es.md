@@ -804,7 +804,7 @@ puede deshacer una jugada, y el motor juega a plena fuerza salvo que su tarjeta 
 `UCI_Elo`, o `Skill Level`, si los tiene).
 
 ## Suites de tests
-<!-- en: test-suites 42c2b2ba -->
+<!-- en: test-suites 2127eb6d -->
 
 La página **Suites** ejecuta una suite de tests EPD: posiciones con su mejor jugada (`bm`), las jugadas que hay que
 evitar (`am`) o, para la Strategic Test Suite, los puntos de varias jugadas (`c0 "f5=10, Be5+=2"`).
@@ -817,7 +817,8 @@ evitar (`am`) o, para la Strategic Test Suite, los puntos de varias jugadas (`c0
   detiene en cuanto una solución ha seguido siendo la primera jugada del motor durante esa cantidad de medias jugadas
   más de profundidad (0 = cada búsqueda usa todo su tiempo).
 - **Concurrencia automática**: con un tiempo, los núcleos físicos − 1 divididos entre los hilos de los motores; con
-  nodos o una profundidad, todos los hilos de hardware.
+  nodos o una profundidad, todos los hilos de hardware. Cuando **Ajustes** › *Núcleos fuera de los torneos* elige
+  núcleos, los motores de la suite se atienen a ellos, y la cuenta es uno por núcleo elegido, o por hilo.
 
 Una posición está resuelta cuando la jugada final del motor es una solución: una de `bm`, ninguna de `am` o, si solo
 hay puntos, la que más tiene. Su tiempo de solución es el momento en que el motor se decidió por esa jugada. La

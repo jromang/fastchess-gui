@@ -802,7 +802,7 @@ nome utente, e solo il motore conta nel budget dei core. Non si può ritirare un
 a meno che la sua scheda non ne imposti una minore (`UCI_LimitStrength` e `UCI_Elo`, o `Skill Level`, se li ha).
 
 ## Suite di test
-<!-- en: test-suites 42c2b2ba -->
+<!-- en: test-suites 2127eb6d -->
 
 La pagina **Suite** esegue una suite di test EPD: posizioni con la loro mossa migliore (`bm`), le mosse da evitare
 (`am`), o, per la Strategic Test Suite, i punti di più mosse (`c0 "f5=10, Be5+=2"`).
@@ -814,8 +814,9 @@ La pagina **Suite** esegue una suite di test EPD: posizioni con la loro mossa mi
 - **Tempo**, **Nodi** o **Profondità** per posizione. *Trovata da (semimosse)*: una ricerca si ferma quando una
   soluzione è rimasta la prima mossa del motore per altrettante semimosse di profondità in più (0 = ogni ricerca usa
   tutto il suo tempo).
-- **Parallelismo automatico**: con un tempo, core fisici − 1 divisi per i thread dei motori; con nodi o una
-  profondità, ogni thread hardware.
+- **Parallelismo automatico**: con un tempo, core fisici − 1 divisi per i thread dei motori; con nodi o una profondità,
+  ogni thread hardware. Quando **Impostazioni** › *Core fuori dai tornei* sceglie dei core, i motori della suite vi si
+  attengono, e il conto è uno per core scelto, o per thread.
 
 Una posizione è risolta quando la mossa finale del motore è una soluzione: una delle `bm`, nessuna delle `am`, o, con
 soli punti, la mossa con il punteggio più alto. Il suo tempo di soluzione è il momento in cui il motore si è fissato su

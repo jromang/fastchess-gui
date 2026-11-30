@@ -727,8 +727,9 @@ for the Strategic Test Suite, the points of several moves (`c0 "f5=10, Be5+=2"`)
   every one (0 = each engine's own).
 - **Time**, **Nodes** or **Depth** per position. *Found for (plies)*: a search stops once a solution has stayed
   the engine's first move for that many more plies of depth (0 = every search takes its whole time).
-- **Automatic concurrency**: with a time, physical cores − 1 divided by the engines' threads; with nodes or a
-  depth, every hardware thread.
+- **Automatic concurrency**: with a time, physical cores − 1 divided by the engines' threads; with nodes or a depth,
+  every hardware thread. When **Settings** › *Cores outside tournaments* chooses some cores, the suite's engines keep to
+  them, and the count is one per core chosen, or per thread.
 
 A position is solved when the engine's final move is a solution: one of `bm`, none of `am`, or, with points only,
 the move with the most. Its time to solution is when the engine settled on that move. The grid shows the

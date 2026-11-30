@@ -5936,8 +5936,8 @@ msgstr "При игре с часами партии × потоки (%d × %d) 
 msgid "With a header"
 msgstr "С заголовком"
 
-msgid "With a time: physical cores − 1, divided by the engines' threads; with nodes or a depth, every hardware thread."
-msgstr "С часами: физические ядра − 1, делённые на потоки движков; при узлах или глубине — все аппаратные потоки."
+msgid "With a time: physical cores − 1, divided by the engines' threads; with nodes or a depth, every hardware thread. When Settings › Cores outside tournaments chooses some cores: one per core chosen, or per thread."
+msgstr "С часами: физические ядра − 1, делённые на потоки движков; при узлах или глубине — все аппаратные потоки. Когда в «Параметры › Ядра вне турниров» выбраны ядра: по одному на выбранное ядро или на поток."
 
 msgid "With its folder {} ({} file, {})"
 msgid_plural "With its folder {} ({} files, {})"

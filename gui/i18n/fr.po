@@ -5907,8 +5907,8 @@ msgstr "Au temps, %d parties × %d threads dépassent les %d cœurs physiques."
 msgid "With a header"
 msgstr "Avec un en-tête"
 
-msgid "With a time: physical cores − 1, divided by the engines' threads; with nodes or a depth, every hardware thread."
-msgstr "Au temps : cœurs physiques − 1, divisés par les threads des moteurs ; aux nœuds ou à la profondeur, tous les threads."
+msgid "With a time: physical cores − 1, divided by the engines' threads; with nodes or a depth, every hardware thread. When Settings › Cores outside tournaments chooses some cores: one per core chosen, or per thread."
+msgstr "Au temps : cœurs physiques − 1, divisés par les threads des moteurs ; aux nœuds ou à la profondeur, tous les threads. Quand Réglages › Cœurs hors tournoi choisit des cœurs : un par cœur choisi, ou par thread."
 
 msgid "With its folder {} ({} file, {})"
 msgid_plural "With its folder {} ({} files, {})"

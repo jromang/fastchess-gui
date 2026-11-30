@@ -818,7 +818,7 @@ compte dans le budget de cœurs. On ne peut pas reprendre un coup, et le moteur 
 règle une plus faible (`UCI_LimitStrength` et `UCI_Elo`, ou `Skill Level`, s'il les a).
 
 ## Suites de tests
-<!-- en: test-suites 42c2b2ba -->
+<!-- en: test-suites 2127eb6d -->
 
 La page **Suites** fait passer une suite de tests EPD : des positions avec leur meilleur coup (`bm`), les coups à
 éviter (`am`), ou, pour la Strategic Test Suite, les points de plusieurs coups (`c0 "f5=10, Be5+=2"`).
@@ -831,7 +831,8 @@ La page **Suites** fait passer une suite de tests EPD : des positions avec leur 
   qu'une solution est restée le premier coup du moteur pendant ce nombre de demi-coups de profondeur supplémentaires
   (0 = chaque recherche prend tout son temps).
 - **Parallélisme automatique** : avec un temps, les cœurs physiques − 1 divisés par les threads des moteurs ; avec des
-  nœuds ou une profondeur, tous les threads matériels.
+  nœuds ou une profondeur, tous les threads matériels. Quand **Réglages** › *Cœurs hors tournoi* choisit des cœurs, les
+  moteurs de la suite s'y tiennent, et le compte est d'un par cœur choisi, ou par thread.
 
 Une position est résolue quand le coup final du moteur est une solution : l'un des `bm`, aucun des `am`, ou, avec des
 points seulement, le coup qui en a le plus. Son temps de résolution est le moment où le moteur s'est fixé sur ce coup.
@@ -1072,11 +1073,11 @@ sur une machine qui a les deux (Intel depuis sa 12ᵉ génération, Apple silico
 partagent, où un clic prend ou retire un cœur et le nom d'un groupe choisit ce groupe seul (la moitié d'un processeur
 X3D qui a le grand cache, en un clic). Le processus du tournoi s'y tient, et les moteurs qu'il lance aussi. Sur macOS,
 qui ne garde aucun programme sur des cœurs donnés, *Cœurs E* fait tourner les moteurs en arrière-plan, comme
-`taskpolicy -b` : moins de chaleur et plus d'autonomie, plus lents quand le Mac est occupé ; il n'y a ni *Cœurs P* ni *Choisis…*.
-Sur une partie des cœurs, le nombre automatique est d'une partie par cœur choisi avec une pendule, d'une par thread
-choisi à nœuds ou profondeur fixes, et le champ s'arrête aux threads choisis. Un tournoi garde son choix, que montrent
-sa ligne dans les listes et son en-tête : repris sur un ordinateur qui ne peut pas le suivre (des cœurs P sur une
-machine qui n'a qu'une sorte de cœur, un processeur qui lui manque), il joue sur tous les cœurs et le dit sur son
+`taskpolicy -b` : moins de chaleur et plus d'autonomie, plus lents quand le Mac est occupé ; il n'y a ni *Cœurs P* ni
+*Choisis…*. Sur une partie des cœurs, le nombre automatique est d'une partie par cœur choisi avec une pendule, d'une par
+thread choisi à nœuds ou profondeur fixes, et le champ s'arrête aux threads choisis. Un tournoi garde son choix, que
+montrent sa ligne dans les listes et son en-tête : repris sur un ordinateur qui ne peut pas le suivre (des cœurs P sur
+une machine qui n'a qu'une sorte de cœur, un processeur qui lui manque), il joue sur tous les cœurs et le dit sur son
 en-tête et dans son journal. Un tournoi sur une machine des **Réglages** n'a pas de *Cœurs*.
 
 La ligne et le texte sous le champ disent quelle règle a choisi le nombre. *Affinité CPU* (désactivée par défaut ; pas

@@ -821,7 +821,7 @@ gespeichert, und nur die Engine zählt im Kernbudget. Zurücknehmen geht nicht, 
 außer ihre Karte stellt eine geringere ein (`UCI_LimitStrength` und `UCI_Elo` oder `Skill Level`, wo sie diese hat).
 
 ## Testsuiten
-<!-- en: test-suites 42c2b2ba -->
+<!-- en: test-suites 2127eb6d -->
 
 Die Seite **Suiten** führt eine EPD-Testsuite aus: Stellungen mit ihrem besten Zug (`bm`), den zu vermeidenden Zügen
 (`am`) oder, bei der Strategic Test Suite, den Punkten mehrerer Züge (`c0 "f5=10, Be5+=2"`).
@@ -833,7 +833,8 @@ Die Seite **Suiten** führt eine EPD-Testsuite aus: Stellungen mit ihrem besten 
 - **Zeit**, **Knoten** oder **Tiefe** pro Stellung. *Gefunden seit (Halbzüge)*: Eine Suche endet, sobald eine Lösung
   über so viele weitere Halbzüge Tiefe der erste Zug der Engine geblieben ist (0 = jede Suche nutzt ihre ganze Zeit).
 - **Automatische Parallelität**: mit einer Zeit die physischen Kerne − 1, geteilt durch die Threads der Engines; mit
-  Knoten oder einer Tiefe jeder Hardware-Thread.
+  Knoten oder einer Tiefe jeder Hardware-Thread. Wenn **Einstellungen** › *Kerne außerhalb von Turnieren* Kerne wählt,
+  halten sich die Engines der Suite daran, und die Zahl ist eine pro gewähltem Kern oder pro Thread.
 
 Eine Stellung ist gelöst, wenn der endgültige Zug der Engine eine Lösung ist: einer aus `bm`, keiner aus `am`, oder,
 nur mit Punkten, der Zug mit den meisten. Ihre Lösungszeit ist der Zeitpunkt, an dem sich die Engine auf diesen Zug

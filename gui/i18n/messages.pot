@@ -5907,7 +5907,7 @@ msgstr ""
 msgid "With a header"
 msgstr ""
 
-msgid "With a time: physical cores − 1, divided by the engines' threads; with nodes or a depth, every hardware thread."
+msgid "With a time: physical cores − 1, divided by the engines' threads; with nodes or a depth, every hardware thread. When Settings › Cores outside tournaments chooses some cores: one per core chosen, or per thread."
 msgstr ""
 
 msgid "With its folder {} ({} file, {})"

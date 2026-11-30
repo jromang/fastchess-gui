@@ -5878,8 +5878,8 @@ msgstr "有计时时，%d 局 × %d 线程超过了 %d 个物理核心。"
 msgid "With a header"
 msgstr "带页眉"
 
-msgid "With a time: physical cores − 1, divided by the engines' threads; with nodes or a depth, every hardware thread."
-msgstr "按时间：物理核心数 − 1，再除以引擎的线程数；按节点或深度：所有硬件线程。"
+msgid "With a time: physical cores − 1, divided by the engines' threads; with nodes or a depth, every hardware thread. When Settings › Cores outside tournaments chooses some cores: one per core chosen, or per thread."
+msgstr "按时间：物理核心数 − 1，再除以引擎的线程数；按节点或深度：所有硬件线程。当“设置 › 锦标赛之外使用的核心”选择了部分核心时：每个所选核心一个，或每个线程一个。"
 
 msgid "With its folder {} ({} file, {})"
 msgid_plural "With its folder {} ({} files, {})"

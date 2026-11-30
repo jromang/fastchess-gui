@@ -5907,8 +5907,8 @@ msgstr "Com relógio, %d partidas × %d threads excedem os %d núcleos físicos.
 msgid "With a header"
 msgstr "Com cabeçalho"
 
-msgid "With a time: physical cores − 1, divided by the engines' threads; with nodes or a depth, every hardware thread."
-msgstr "Com tempo: núcleos físicos − 1, divididos pelas threads dos engines; com nós ou profundidade, todas as threads de hardware."
+msgid "With a time: physical cores − 1, divided by the engines' threads; with nodes or a depth, every hardware thread. When Settings › Cores outside tournaments chooses some cores: one per core chosen, or per thread."
+msgstr "Com tempo: núcleos físicos − 1, divididos pelas threads dos engines; com nós ou profundidade, todas as threads de hardware. Quando Preferências › Núcleos fora dos torneios escolhe núcleos: um por núcleo escolhido, ou por thread."
 
 msgid "With its folder {} ({} file, {})"
 msgid_plural "With its folder {} ({} files, {})"

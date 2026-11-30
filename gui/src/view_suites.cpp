@@ -10,6 +10,7 @@
 
 #include "app.hpp"
 #include "console.hpp"
+#include "cores.hpp"
 #include "engines.hpp"
 #include "i18n.hpp"
 #include "ui.hpp"
@@ -90,9 +91,12 @@ void App::startSuite() {
         threads = std::max(threads, configThreads(configs.back()));
     }
     if (configs.empty()) return;
-    const int concurrency = suite_setup_.concurrency_auto
-                                ? std::max(1, topology_.defaultConcurrency(clockFree(suite_setup_.limit)) / threads)
-                                : suite_setup_.concurrency;
+    // On the cores of Settings for the engines outside tournaments, which the suite's engines keep to (#181).
+    const auto cores = outsideCores();
+    const int concurrency =
+        suite_setup_.concurrency_auto
+            ? std::max(1, autoConcurrency(topology_, cores, clockFree(suite_setup_.limit)) / threads)
+            : std::clamp(suite_setup_.concurrency, 1, maxConcurrency(topology_, cores));
     suite_runner_.start(*suite_, std::move(configs), suite_setup_, concurrency);
     suite_saved_run_ = false;
     Console::instance().add(trf("Test suite {}: {} positions, {} engines, {} at a time.",
@@ -268,7 +272,8 @@ void App::drawSuites() {
     changed |= ImGui::Checkbox(TR("Automatic concurrency"), &suite_setup_.concurrency_auto);
     ui::help(
         TR("With a time: physical cores − 1, divided by the engines' threads; with nodes or a depth, every "
-           "hardware thread."));
+           "hardware thread. When Settings › Cores outside tournaments chooses some cores: one per core chosen, or "
+           "per thread."));
     if (!suite_setup_.concurrency_auto) {
         label(TR("Searches at a time"));
         if (ui::inputInt("##suite_concurrency", &suite_setup_.concurrency)) {
