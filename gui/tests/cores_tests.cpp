@@ -365,7 +365,7 @@ TEST_CASE("cores: a running process kept on a set, with the engines it starts af
     pid_t pid          = 0;
     const char* argv[] = {"/bin/sleep", "60", nullptr};
     REQUIRE(posix_spawn(&pid, "/bin/sleep", nullptr, nullptr, const_cast<char**>(argv), environ) == 0);
-    CHECK_FALSE(flags(pid) & (PROC_FLAG_DARWINBG | PROC_FLAG_EXT_DARWINBG));
+    CHECK((flags(pid) & (PROC_FLAG_DARWINBG | PROC_FLAG_EXT_DARWINBG)) == 0);
     CoreSet set;
     set.whole      = false;
     set.background = true;
