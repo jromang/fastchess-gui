@@ -11,6 +11,7 @@
 
 #include <fmt/include/fmt/format.h>
 
+#include "cores.hpp"
 #include "i18n.hpp"
 #include "storage.hpp"
 #include "ui.hpp"
@@ -232,7 +233,10 @@ void SuiteRunner::work() {
             config.options = tour::forEngine(std::move(config.options));  // as the engine reads them
             engine         = std::make_unique<fastchess::engine::UciEngine>(config, false);
             current        = e;
-            if (!engine->start(std::nullopt) || !engine->refreshUci()) failed = true;
+            if (!engine->start(std::nullopt)) failed = true;
+            // On the cores of Settings for the engines outside tournaments (#181), before it starts its threads.
+            if (!failed) (void)restrictProcess(engine->pid(), outsideCores());
+            if (!failed && !engine->refreshUci()) failed = true;
         }
         const auto answer = failed ? tour::SuiteAnswer{} : think(*engine, suite_.positions[p], failed);
         // A crashed or hung engine is started again for the next position.

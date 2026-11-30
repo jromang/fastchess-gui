@@ -539,6 +539,9 @@ msgstr "Все"
 msgid "All 324 positions…"
 msgstr "Все 324 позиции…"
 
+msgid "All cores"
+msgstr "Все ядра"
+
 msgid "All engines"
 msgstr "Все движки"
 
@@ -1199,6 +1202,9 @@ msgstr "Выбрать сборку {}…"
 msgid "Choose this folder"
 msgstr "Выбрать эту папку"
 
+msgid "Choose this group alone"
+msgstr "Выбрать только эту группу"
+
 msgid "Choose two different engines, or give them books of their own."
 msgstr "Выберите два разных движка или дайте им собственные книги."
 
@@ -1210,6 +1216,9 @@ msgstr "Выберите два движка: их партии друг про�
 
 msgid "Choose…"
 msgstr "Выбрать…"
+
+msgid "Chosen…"
+msgstr "Выбранные…"
 
 msgid "Clear"
 msgstr "Очистить"
@@ -1387,6 +1396,15 @@ msgstr "Ядра для турниров"
 
 msgid "Cores kept busy while it thinks · share of a core used while its opponent thinks (0 % without pondering). Measured after 20 s of each."
 msgstr "Ядра, занятые, пока он думает · доля ядра, используемая, пока думает соперник (0 % без ponder). Измеряется после 20 с каждого режима."
+
+msgid "Cores outside tournaments"
+msgstr "Ядра вне турниров"
+
+msgid "Cores outside tournaments: {}"
+msgstr "Ядра вне турниров: {}"
+
+msgid "Cores: {}"
+msgstr "Ядра: {}"
 
 msgid "Could not check for a new version: {}"
 msgstr "Не удалось проверить наличие новой версии: {}"
@@ -1567,6 +1585,15 @@ msgstr "Дублировать"
 
 msgid "Duration"
 msgstr "Длительность"
+
+msgid "E-cores"
+msgstr "E-ядра"
+
+msgid "E-cores were chosen, but this computer has one kind of core: the engines use them all."
+msgstr "Выбраны E-ядра, но у этого компьютера ядра одного типа: движки используют их все."
+
+msgid "E-cores: the engines run in the background, as taskpolicy -b does: macOS keeps them on its efficiency cores. Cooler, longer on battery; slower when the Mac is busy."
+msgstr "E-ядра: движки работают в фоне, как с taskpolicy -b: macOS держит их на энергоэффективных ядрах. Меньше нагрева, дольше от батареи; медленнее, когда Mac занят."
 
 msgid "EGTB pieces"
 msgstr "Фигур в EGTB"
@@ -1751,6 +1778,9 @@ msgstr "Соревнование"
 msgid "Every concurrent game on a port of its own: game #1 of the Live tab on the UDP port, #2 on the next one, and so on, so that every game can be followed. Each port is opened when its game starts."
 msgstr "Каждая одновременная партия — на своём порту: партия #1 вкладки «Онлайн» на порту UDP, #2 на следующем и так далее, чтобы можно было следить за каждой партией. Каждый порт открывается, когда начинается его партия."
 
+msgid "Every core, as macOS chooses."
+msgstr "Все ядра, как решит macOS."
+
 msgid "Every engine again"
 msgstr "Снова все движки"
 
@@ -1828,6 +1858,9 @@ msgstr "Каждая пара с обоими цветами"
 
 msgid "Every player of the PGN files is a library engine by its name: nothing to choose."
 msgstr "Каждый игрок PGN-файлов по имени является движком библиотеки: выбирать нечего."
+
+msgid "Every processor, as the system chooses."
+msgstr "Все процессоры, как решит система."
 
 msgid "Every state"
 msgstr "Все состояния"
@@ -2330,6 +2363,9 @@ msgstr "Импортированные партии"
 msgid "Import…"
 msgstr "Импорт…"
 
+msgid "In the background, on the E-cores: cooler and longer on battery, slower when the Mac is busy."
+msgstr "В фоне, на E-ядрах: меньше нагрева и дольше от батареи, медленнее, когда Mac занят."
+
 msgid "In the background, resumed where it stopped if it is cut; each file's SHA-256 checked there after; then the engine's path set and checked."
 msgstr "В фоновом режиме, с продолжением с места остановки при обрыве; SHA-256 каждого файла проверяется там после; затем путь движка задаётся и проверяется."
 
@@ -2437,6 +2473,9 @@ msgstr "Его карточка в «Рейтингах»: результаты,
 
 msgid "Its card, with the options whose default changed, new or gone."
 msgstr "Его карточка с опциями, у которых изменилось значение по умолчанию, новыми или исчезнувшими."
+
+msgid "Its engines play on {} (cores: {}, threads: {})."
+msgstr "Его движки играют на {} (ядер: {}, потоков: {})."
 
 msgid "Its folder {} holds more than {} files: the program goes alone."
 msgstr "Его папка {} содержит больше {} файлов: программа копируется одна."
@@ -3011,6 +3050,9 @@ msgstr "В этом файле нет позиций с bm, am или c0."
 msgid "No position, game or move found in the text."
 msgstr "В тексте не найдено ни позиции, ни партии, ни ходов."
 
+msgid "No processor is chosen: the engines use every core."
+msgstr "Не выбран ни один процессор: движки используют все ядра."
+
 msgid "No profile"
 msgstr "Без профиля"
 
@@ -3065,6 +3107,9 @@ msgstr[2] "Узлов в секунду, в среднем по его хода�
 msgid "None"
 msgstr "Нет"
 
+msgid "None of the processors chosen exists here (this computer has processors {}): the engines use every core."
+msgstr "Ни одного из выбранных процессоров здесь нет (у этого компьютера процессоры {}): движки используют все ядра."
+
 msgid "None of these engines is in the library under the same name."
 msgstr "Ни одного из этих движков нет в библиотеке под тем же именем."
 
@@ -3100,6 +3145,9 @@ msgstr "Недостаточно памяти, чтобы его нарисов�
 
 msgid "Not in this game's PGN: its tournament was played with \"{}\" off in the PGN options of the setup."
 msgstr "Нет в PGN этой партии: её турнир игрался с выключенным «{}» в параметрах PGN настройки."
+
+msgid "Not kept on the cores of Settings: {}"
+msgstr "Не удержан на ядрах из параметров: {}"
 
 msgid "Not shown: the logos are off in Settings › Appearance."
 msgstr "Не показывается: логотипы выключены в «Параметры › Внешний вид»."
@@ -3179,8 +3227,14 @@ msgstr "Одни часы для обоих движков. Снимите фл�
 msgid "One game"
 msgstr "Одна партия"
 
+msgid "One game per core chosen ({}): the program and the system keep the other cores."
+msgstr "Одна партия на выбранное ядро ({}): остальные ядра остаются программе и системе."
+
 msgid "One game per hardware thread ({} on this machine): a node count or a depth plays the same moves however the cores are shared."
 msgstr "Одна партия на аппаратный поток ({} на этом компьютере): число узлов или глубина дают те же ходы, как бы ни делились ядра."
+
+msgid "One game per hardware thread of the cores chosen ({}): a node count or a depth plays the same moves however the cores are shared."
+msgstr "Одна партия на аппаратный поток выбранных ядер ({}): при числе узлов или глубине ходы те же, как бы ни делились ядра."
 
 msgid "One place up in the queue."
 msgstr "На одно место выше в очереди."
@@ -3341,6 +3395,18 @@ msgstr "Собственные книги: {}"
 msgid "OwnBook is set to false on the engines that have it, so that every game is played from the openings of the tournament."
 msgstr "У движков с опцией OwnBook она устанавливается в false, чтобы каждая партия игралась из дебютов турнира."
 
+msgid "P-cores"
+msgstr "P-ядра"
+
+msgid "P-cores were chosen, but macOS cannot keep a program on them: the engines use every core."
+msgstr "Выбраны P-ядра, но macOS не умеет держать программу на них: движки используют все ядра."
+
+msgid "P-cores were chosen, but this computer has one kind of core: the engines use them all."
+msgstr "Выбраны P-ядра, но у этого компьютера ядра одного типа: движки используют их все."
+
+msgid "P-cores: {}, E-cores: {}"
+msgstr "P-ядер: {}, E-ядер: {}"
+
 msgid "PGN and misc"
 msgstr "PGN и прочее"
 
@@ -3452,8 +3518,8 @@ msgstr "Фигуры: ваша папка…"
 msgid "Pieces: {}"
 msgstr "Фигуры: {}"
 
-msgid "Pins every game to its own processor, shared by its two engines since they never think at the same time: 2 games keep 2 cores busy and leave the others idle. Useful with a clock, irrelevant to a node count."
-msgstr "Закрепляет каждую партию за своим процессором, общим для обоих её движков, поскольку они никогда не думают одновременно: 2 партии загружают 2 ядра, а остальные простаивают. Полезно при игре с часами, бесполезно при фиксированном числе узлов."
+msgid "Pins every game to its own processor, among the cores chosen above, shared by its two engines since they never think at the same time: 2 games keep 2 cores busy and leave the others idle. Useful with a clock, irrelevant to a node count."
+msgstr "Закрепляет каждую партию за своим процессором среди выбранных выше ядер, общим для обоих её движков, поскольку они никогда не думают одновременно: 2 партии загружают 2 ядра, а остальные простаивают. Полезно при игре с часами, бесполезно при фиксированном числе узлов."
 
 msgid "Play"
 msgstr "Играть"
@@ -3577,6 +3643,21 @@ msgstr "Процессор"
 
 msgid "Processor use"
 msgstr "Загрузка процессора"
+
+msgid "Processor {} does not exist here: this computer has processors {}. The engines use {}."
+msgstr "Процессора {} здесь нет: у этого компьютера процессоры {}. Движки используют {}."
+
+msgid "Processors were chosen, but macOS cannot keep a program on them: the engines use every core."
+msgstr "Выбраны процессоры, но macOS не умеет держать программу на них: движки используют все ядра."
+
+msgid "Processors {}"
+msgstr "Процессоры {}"
+
+msgid "Processors {}: one thread of this core only"
+msgstr "Процессоры {}: только один поток этого ядра"
+
+msgid "Processors: {} · cores: {}."
+msgstr "Процессоров: {} · ядер: {}."
 
 msgid "Profile"
 msgstr "Профиль"
@@ -4586,6 +4667,9 @@ msgstr[0] "Страница «Доска»: {} ядро для анализа и
 msgstr[1] "Страница «Доска»: {} ядра для анализа и партий"
 msgstr[2] "Страница «Доска»: {} ядер для анализа и партий"
 
+msgid "The E-cores, processors {}: slower, cooler, all at the same speed."
+msgstr "E-ядра, процессоры {}: медленнее, холоднее, все с одной скоростью."
+
 msgid "The Elo difference {}'s score stands for, with its 95 % interval, counted on the pairs of games as in a match (pentanomial); LOS: the likelihood that it is the stronger team. +{} ={} −{}."
 msgstr "Разница Elo, которой соответствует результат команды {}, с интервалом 95 %, по парам партий, как в матче (пентаномиально); LOS: вероятность того, что это более сильная команда. +{} ={} −{}."
 
@@ -4600,6 +4684,9 @@ msgstr[2] "LLR за пределом: без решения до {} партий
 
 msgid "The Log page: fastchess' output and the program's messages"
 msgstr "Страница «Журнал»: вывод fastchess и сообщения программы"
+
+msgid "The P-cores, processors {}: the fastest, all at the same speed."
+msgstr "P-ядра, процессоры {}: самые быстрые, все с одной скоростью."
 
 msgid "The PGN options of the setup, for the tournaments to come."
 msgstr "Параметры PGN настройки, для будущих турниров."
@@ -4724,6 +4811,9 @@ msgstr "Папки принадлежат этому компьютеру: ни 
 msgid "The endgame starts."
 msgstr "Начинается эндшпиль."
 
+msgid "The engine console, the suites, and the analysis and games of the Board page. An engine already running keeps its cores."
+msgstr "Консоль движков, наборы, анализ и партии страницы «Доска». Уже запущенный движок сохраняет свои ядра."
+
 msgid "The engine does not answer isready."
 msgstr "Движок не отвечает на isready."
 
@@ -4753,6 +4843,9 @@ msgstr "Настройки движка; консоль остаётся отк�
 
 msgid "The engines are those of {}, kept before the last change."
 msgstr "Движки взяты из {}, сохранённого до последнего изменения."
+
+msgid "The engines cannot be kept on {}: {}"
+msgstr "Движки не удаётся удержать на {}: {}"
 
 msgid "The engines did not report it in this game."
 msgstr "Движки не сообщали это в этой партии."
@@ -5747,6 +5840,9 @@ msgstr "Где идёт турнир: этот компьютер или маш�
 msgid "Which library engine each player of the PGN files is, or a separate engine: the choices apply to every PGN file and rating list imported."
 msgstr "Каким движком библиотеки является каждый игрок файлов PGN, или отдельным движком: выбор действует для всех импортированных файлов PGN и рейтинг-листов."
 
+msgid "Which processors the engines may use, as taskset -c (Linux) or start /affinity (Windows) set them. P-cores and E-cores: the performance and efficiency cores of Intel and Apple. With CPU affinity, each game also gets a core of its own among them."
+msgstr "Какие процессоры могут использовать движки, как задают taskset -c (Linux) или start /affinity (Windows). P-ядра и E-ядра: производительные и энергоэффективные ядра Intel и Apple. С привязкой к CPU каждая партия ещё получает среди них собственное ядро."
+
 msgid "While a tournament runs, an SSH tunnel built into fastchess-gui gives the page a public https address, without opening a port in the router or installing anything. Only the page is reachable that way, read-only."
 msgstr "Пока идёт турнир, встроенный в fastchess-gui SSH-туннель даёт странице публичный https-адрес без открытия порта на роутере и без установки чего-либо. Так доступна только страница, только для чтения."
 
@@ -5818,6 +5914,9 @@ msgstr "WinBoard, его собственный протокол"
 
 msgid "Window light"
 msgstr "Свет из окна"
+
+msgid "Windows keeps a program within one group of 64 processors: the engines use those of group {} only."
+msgstr "Windows держит программу в одной группе из 64 процессоров: движки используют только процессоры группы {}."
 
 msgid "Winner: {}"
 msgstr "Победитель: {}"
@@ -6398,8 +6497,14 @@ msgstr "на {}"
 msgid "one opening per round"
 msgstr "один дебют на тур"
 
+msgid "one per core chosen, for a clock"
+msgstr "одна на выбранное ядро, для часов"
+
 msgid "one per hardware thread, for a node count or a depth"
 msgstr "одна на аппаратный поток, для числа узлов или глубины"
+
+msgid "one per thread chosen, for a node count or a depth"
+msgstr "одна на выбранный поток, для числа узлов или глубины"
 
 msgid "opponents within ±"
 msgstr "соперников в пределах ±"
@@ -6448,6 +6553,12 @@ msgstr "игроки с рейтингом от {}"
 
 msgid "preset"
 msgstr "готовый"
+
+msgid "processor numbers, as taskset -c writes them"
+msgstr "номера процессоров, как их пишет taskset -c"
+
+msgid "processors {}"
+msgstr "процессоры {}"
 
 msgid "random"
 msgstr "случайно"
@@ -7942,6 +8053,9 @@ msgstr "· пары [0-2]: %d  %d  %d  %d  %d"
 
 msgid "· {} lines left out"
 msgstr "· отброшено вариантов: {}"
+
+msgid "“{}” is not a processor number or a range (0-7): the engines use every core."
+msgstr "«{}» — не номер процессора и не диапазон (0-7): движки используют все ядра."
 
 msgid "● Connecting again… ({})"
 msgstr "● Повторное подключение… ({})"

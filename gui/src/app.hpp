@@ -903,6 +903,11 @@ class App {
     [[nodiscard]] tour::Allowance allowanceFor(const tour::TournamentSpec& spec, double weight) const;
     // Settings: the machine's budget.
     void drawMachineBudget(float label);
+    // The processors the engines may use (cores.hpp, #181): the choices this machine has as radio buttons, what the
+    // choice gives under them, and with Chosen… the list and the map of the cores. True when `kind` or `list` changed.
+    bool drawCoreChoice(const char* id, std::string& kind, std::string& list);
+    // Settings' choice for the engines outside tournaments, given to them as they start.
+    void applyOutsideCores();
     int tab_select_frames_ = 0;  // the tab bar selects the tab shown (showRun() from elsewhere) for a few frames
     // What runStatusText() says of tab `index`, shown or not.
     [[nodiscard]] std::string runStatusText(std::size_t index) const;

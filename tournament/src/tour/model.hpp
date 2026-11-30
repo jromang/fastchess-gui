@@ -159,6 +159,11 @@ struct TournamentSpec {
     // the book for each new round, so that no engine gets easier openings than the others of its round.
     bool opening_per_round = false;
 
+    // The processors its engines may use on the computer that plays it: "" for every one, "p" for the P-cores, "e"
+    // for the E-cores, or a processor list as taskset -c writes it ("0-7,16-23"). Resolved where it plays (the GUI's
+    // cores.hpp): a choice that computer cannot follow is said, and the engines use every core.
+    std::string cores;
+
     // A PGN file of the user's, outside the folder, that every game is also appended to, in schedule order (see
     // TournamentState::writeOut()); empty = none. Several tournaments may share it.
     std::string pgn_out;

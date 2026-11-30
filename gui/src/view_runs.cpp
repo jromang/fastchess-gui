@@ -7,6 +7,7 @@
 #include <tour/files.hpp>
 
 #include "app.hpp"
+#include "cores.hpp"
 #include "engine_client.hpp"
 #include "i18n.hpp"
 #include "local_socket.hpp"
@@ -556,6 +557,17 @@ void App::drawMachineBudget(float label) {
                                    "GPUs, in a tournament and across tournaments: two games never share a GPU without "
                                    "you knowing."));
     }
+
+    // The engines outside tournaments (#181): each takes the choice as it starts.
+    ui::label(TR("Cores outside tournaments"), label);
+    if (drawCoreChoice("outside_cores", b.outside_cores, b.outside_cores_list)) {
+        changed = true;
+        applyOutsideCores();
+    }
+    ui::label("", label);
+    ImGui::PushTextWrapPos(0);
+    ImGui::TextDisabled("%s", outsideCoresText());
+    ImGui::PopTextWrapPos();
     if (changed) storage_.setMachineBudget(b);
 }
 

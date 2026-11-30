@@ -533,6 +533,9 @@ msgstr "Toutes"
 msgid "All 324 positions…"
 msgstr "Les 324 positions…"
 
+msgid "All cores"
+msgstr "Tous les cœurs"
+
 msgid "All engines"
 msgstr "Tous les moteurs"
 
@@ -1193,6 +1196,9 @@ msgstr "Choisir la compilation {}…"
 msgid "Choose this folder"
 msgstr "Choisir ce dossier"
 
+msgid "Choose this group alone"
+msgstr "Choisir ce groupe seul"
+
 msgid "Choose two different engines, or give them books of their own."
 msgstr "Choisis deux moteurs différents, ou donne-leur des livres bien à eux."
 
@@ -1204,6 +1210,9 @@ msgstr "Choisis deux moteurs : leurs parties l'un contre l'autre, sur tous les t
 
 msgid "Choose…"
 msgstr "Choisir…"
+
+msgid "Chosen…"
+msgstr "Choisis…"
 
 msgid "Clear"
 msgstr "Effacer"
@@ -1381,6 +1390,15 @@ msgstr "Cœurs pour les tournois"
 
 msgid "Cores kept busy while it thinks · share of a core used while its opponent thinks (0 % without pondering). Measured after 20 s of each."
 msgstr "Cœurs occupés pendant qu'il réfléchit · part d'un cœur utilisée pendant que l'adversaire réfléchit (0 % sans pondering). Mesuré après 20 s de chaque."
+
+msgid "Cores outside tournaments"
+msgstr "Cœurs hors tournoi"
+
+msgid "Cores outside tournaments: {}"
+msgstr "Cœurs hors tournoi : {}"
+
+msgid "Cores: {}"
+msgstr "Cœurs : {}"
 
 msgid "Could not check for a new version: {}"
 msgstr "Impossible de vérifier s'il y a une nouvelle version : {}"
@@ -1561,6 +1579,15 @@ msgstr "Dupliquer"
 
 msgid "Duration"
 msgstr "Durée"
+
+msgid "E-cores"
+msgstr "Cœurs E"
+
+msgid "E-cores were chosen, but this computer has one kind of core: the engines use them all."
+msgstr "Les cœurs E sont choisis, mais cet ordinateur n'a qu'une sorte de cœur : les moteurs les utilisent tous."
+
+msgid "E-cores: the engines run in the background, as taskpolicy -b does: macOS keeps them on its efficiency cores. Cooler, longer on battery; slower when the Mac is busy."
+msgstr "Cœurs E : les moteurs tournent en arrière-plan, comme avec taskpolicy -b : macOS les garde sur ses cœurs à haute efficacité énergétique. Moins de chaleur, plus d'autonomie ; plus lents quand le Mac est occupé."
 
 msgid "EGTB pieces"
 msgstr "Pièces EGTB"
@@ -1745,6 +1772,9 @@ msgstr "Événement"
 msgid "Every concurrent game on a port of its own: game #1 of the Live tab on the UDP port, #2 on the next one, and so on, so that every game can be followed. Each port is opened when its game starts."
 msgstr "Chaque partie simultanée sur son propre port : la partie #1 de l'onglet Direct sur le port UDP, la #2 sur le suivant, et ainsi de suite, pour que chaque partie puisse être suivie. Chaque port est ouvert quand sa partie commence."
 
+msgid "Every core, as macOS chooses."
+msgstr "Tous les cœurs, comme macOS le décide."
+
 msgid "Every engine again"
 msgstr "Tous les moteurs à nouveau"
 
@@ -1822,6 +1852,9 @@ msgstr "Chaque paire avec les deux couleurs"
 
 msgid "Every player of the PGN files is a library engine by its name: nothing to choose."
 msgstr "Chaque joueur des fichiers PGN est un moteur de la bibliothèque par son nom : rien à choisir."
+
+msgid "Every processor, as the system chooses."
+msgstr "Tous les processeurs, comme le système le décide."
 
 msgid "Every state"
 msgstr "Tous les états"
@@ -2323,6 +2356,9 @@ msgstr "Parties importées"
 msgid "Import…"
 msgstr "Importer…"
 
+msgid "In the background, on the E-cores: cooler and longer on battery, slower when the Mac is busy."
+msgstr "En arrière-plan, sur les cœurs E : moins de chaleur et plus d'autonomie, plus lents quand le Mac est occupé."
+
 msgid "In the background, resumed where it stopped if it is cut; each file's SHA-256 checked there after; then the engine's path set and checked."
 msgstr "En arrière-plan, repris où il s'est arrêté s'il est coupé ; le SHA-256 de chaque fichier vérifié là-bas ensuite ; puis le chemin du moteur réglé et vérifié."
 
@@ -2430,6 +2466,9 @@ msgstr "Sa fiche dans Classements : résultats, fiabilité et classement sur tou
 
 msgid "Its card, with the options whose default changed, new or gone."
 msgstr "Sa fiche, avec les options dont le défaut a changé, nouvelles ou disparues."
+
+msgid "Its engines play on {} (cores: {}, threads: {})."
+msgstr "Ses moteurs jouent sur {} (cœurs : {}, threads : {})."
 
 msgid "Its folder {} holds more than {} files: the program goes alone."
 msgstr "Son dossier {} contient plus de {} fichiers : le programme part seul."
@@ -3002,6 +3041,9 @@ msgstr "Aucune position avec bm, am ou c0 dans ce fichier."
 msgid "No position, game or move found in the text."
 msgstr "Aucune position, partie ou coup trouvé dans le texte."
 
+msgid "No processor is chosen: the engines use every core."
+msgstr "Aucun processeur n'est choisi : les moteurs utilisent tous les cœurs."
+
 msgid "No profile"
 msgstr "Aucun profil"
 
@@ -3055,6 +3097,9 @@ msgstr[1] "Nœuds par seconde, en moyenne sur ses coups, avec {} threads."
 msgid "None"
 msgstr "Aucun"
 
+msgid "None of the processors chosen exists here (this computer has processors {}): the engines use every core."
+msgstr "Aucun des processeurs choisis n'existe ici (cet ordinateur a les processeurs {}) : les moteurs utilisent tous les cœurs."
+
 msgid "None of these engines is in the library under the same name."
 msgstr "Aucun de ces moteurs n'est dans la bibliothèque sous le même nom."
 
@@ -3090,6 +3135,9 @@ msgstr "Pas assez de mémoire pour la dessiner."
 
 msgid "Not in this game's PGN: its tournament was played with \"{}\" off in the PGN options of the setup."
 msgstr "Absent du PGN de cette partie : son tournoi a été joué avec « {} » désactivé dans les options PGN du setup."
+
+msgid "Not kept on the cores of Settings: {}"
+msgstr "Pas gardé sur les cœurs des Réglages : {}"
 
 msgid "Not shown: the logos are off in Settings › Appearance."
 msgstr "Non affiché : les logos sont désactivés dans Réglages › Apparence."
@@ -3169,8 +3217,14 @@ msgstr "Une pendule pour les deux moteurs. Décoche la case pour donner à chacu
 msgid "One game"
 msgstr "Une partie"
 
+msgid "One game per core chosen ({}): the program and the system keep the other cores."
+msgstr "Une partie par cœur choisi ({}) : le programme et le système gardent les autres cœurs."
+
 msgid "One game per hardware thread ({} on this machine): a node count or a depth plays the same moves however the cores are shared."
 msgstr "Une partie par thread matériel ({} sur cette machine) : un nombre de nœuds ou une profondeur joue les mêmes coups quel que soit le partage des cœurs."
+
+msgid "One game per hardware thread of the cores chosen ({}): a node count or a depth plays the same moves however the cores are shared."
+msgstr "Une partie par thread matériel des cœurs choisis ({}) : un nombre de nœuds ou une profondeur joue les mêmes coups, quel que soit le partage des cœurs."
 
 msgid "One place up in the queue."
 msgstr "Une place plus haut dans la file d'attente."
@@ -3331,6 +3385,18 @@ msgstr "Livres propres : {}"
 msgid "OwnBook is set to false on the engines that have it, so that every game is played from the openings of the tournament."
 msgstr "OwnBook est mis à false sur les moteurs qui l'ont, pour que chaque partie soit jouée depuis les ouvertures du tournoi."
 
+msgid "P-cores"
+msgstr "Cœurs P"
+
+msgid "P-cores were chosen, but macOS cannot keep a program on them: the engines use every core."
+msgstr "Les cœurs P sont choisis, mais macOS ne peut pas y garder un programme : les moteurs utilisent tous les cœurs."
+
+msgid "P-cores were chosen, but this computer has one kind of core: the engines use them all."
+msgstr "Les cœurs P sont choisis, mais cet ordinateur n'a qu'une sorte de cœur : les moteurs les utilisent tous."
+
+msgid "P-cores: {}, E-cores: {}"
+msgstr "cœurs P : {}, cœurs E : {}"
+
 msgid "PGN and misc"
 msgstr "PGN et divers"
 
@@ -3441,8 +3507,8 @@ msgstr "Pièces : ton propre dossier…"
 msgid "Pieces: {}"
 msgstr "Pièces : {}"
 
-msgid "Pins every game to its own processor, shared by its two engines since they never think at the same time: 2 games keep 2 cores busy and leave the others idle. Useful with a clock, irrelevant to a node count."
-msgstr "Épingle chaque partie sur son propre processeur, partagé par ses deux moteurs puisqu'ils ne calculent jamais en même temps : 2 parties occupent 2 cœurs à fond et laissent les autres au repos. Utile au temps, sans effet sur un compte de nœuds."
+msgid "Pins every game to its own processor, among the cores chosen above, shared by its two engines since they never think at the same time: 2 games keep 2 cores busy and leave the others idle. Useful with a clock, irrelevant to a node count."
+msgstr "Épingle chaque partie sur son propre processeur, parmi les cœurs choisis plus haut, partagé par ses deux moteurs puisqu'ils ne calculent jamais en même temps : 2 parties occupent 2 cœurs à fond et laissent les autres au repos. Utile au temps, sans effet sur un compte de nœuds."
 
 msgid "Play"
 msgstr "Jouer"
@@ -3565,6 +3631,21 @@ msgstr "Processeur"
 
 msgid "Processor use"
 msgstr "Utilisation du processeur"
+
+msgid "Processor {} does not exist here: this computer has processors {}. The engines use {}."
+msgstr "Le processeur {} n'existe pas ici : cet ordinateur a les processeurs {}. Les moteurs utilisent {}."
+
+msgid "Processors were chosen, but macOS cannot keep a program on them: the engines use every core."
+msgstr "Des processeurs sont choisis, mais macOS ne peut pas y garder un programme : les moteurs utilisent tous les cœurs."
+
+msgid "Processors {}"
+msgstr "Processeurs {}"
+
+msgid "Processors {}: one thread of this core only"
+msgstr "Processeurs {} : un seul thread de ce cœur"
+
+msgid "Processors: {} · cores: {}."
+msgstr "Processeurs : {} · cœurs : {}."
 
 msgid "Profile"
 msgstr "Profil"
@@ -4563,6 +4644,9 @@ msgid_plural "The Board page: {} cores for its analysis and its games"
 msgstr[0] "La page Échiquier : {} cœur pour son analyse et ses parties"
 msgstr[1] "La page Échiquier : {} cœurs pour son analyse et ses parties"
 
+msgid "The E-cores, processors {}: slower, cooler, all at the same speed."
+msgstr "Les cœurs E, processeurs {} : plus lents, moins chauds, tous à la même vitesse."
+
 msgid "The Elo difference {}'s score stands for, with its 95 % interval, counted on the pairs of games as in a match (pentanomial); LOS: the likelihood that it is the stronger team. +{} ={} −{}."
 msgstr "La différence Elo que représente le score de {}, avec son intervalle à 95 %, comptée sur les paires de parties comme dans un match (pentanomial) ; LOS : la probabilité qu'elle soit l'équipe la plus forte. +{} ={} −{}."
 
@@ -4576,6 +4660,9 @@ msgstr[1] "Le LLR a franchi une borne : pas de décision avant {} parties, {} jo
 
 msgid "The Log page: fastchess' output and the program's messages"
 msgstr "La page Journal : la sortie de fastchess et les messages du programme"
+
+msgid "The P-cores, processors {}: the fastest, all at the same speed."
+msgstr "Les cœurs P, processeurs {} : les plus rapides, tous à la même vitesse."
 
 msgid "The PGN options of the setup, for the tournaments to come."
 msgstr "Les options PGN du setup, pour les prochains tournois."
@@ -4700,6 +4787,9 @@ msgstr "Les dossiers sont ceux de cet ordinateur : aucun profil ne les contient.
 msgid "The endgame starts."
 msgstr "La finale commence."
 
+msgid "The engine console, the suites, and the analysis and games of the Board page. An engine already running keeps its cores."
+msgstr "La console des moteurs, les suites, et l'analyse et les parties de la page Échiquier. Un moteur déjà lancé garde ses cœurs."
+
 msgid "The engine does not answer isready."
 msgstr "Le moteur ne répond pas à isready."
 
@@ -4729,6 +4819,9 @@ msgstr "Les réglages du moteur ; la console reste ouverte."
 
 msgid "The engines are those of {}, kept before the last change."
 msgstr "Les moteurs sont ceux de {}, gardé avant la dernière modification."
+
+msgid "The engines cannot be kept on {}: {}"
+msgstr "Les moteurs ne peuvent pas être gardés sur {} : {}"
 
 msgid "The engines did not report it in this game."
 msgstr "Les moteurs ne l'ont pas rapporté dans cette partie."
@@ -5718,6 +5811,9 @@ msgstr "Où le tournoi se joue : cet ordinateur, ou une machine de Réglages > M
 msgid "Which library engine each player of the PGN files is, or a separate engine: the choices apply to every PGN file and rating list imported."
 msgstr "Quel moteur de la bibliothèque est chaque joueur des fichiers PGN, ou un moteur à part : les choix valent pour tous les fichiers PGN et listes de classement importés."
 
+msgid "Which processors the engines may use, as taskset -c (Linux) or start /affinity (Windows) set them. P-cores and E-cores: the performance and efficiency cores of Intel and Apple. With CPU affinity, each game also gets a core of its own among them."
+msgstr "Les processeurs que les moteurs peuvent utiliser, comme les fixent taskset -c (Linux) ou start /affinity (Windows). Cœurs P et cœurs E : les cœurs de performance et à haute efficacité énergétique d'Intel et d'Apple. Avec l'affinité CPU, chaque partie reçoit en plus un cœur à elle parmi eux."
+
 msgid "While a tournament runs, an SSH tunnel built into fastchess-gui gives the page a public https address, without opening a port in the router or installing anything. Only the page is reachable that way, read-only."
 msgstr "Pendant un tournoi, un tunnel SSH intégré à fastchess-gui donne à la page une adresse https publique, sans ouvrir de port sur la box ni rien installer. Seule la page est accessible ainsi, en lecture seule."
 
@@ -5789,6 +5885,9 @@ msgstr "WinBoard, son propre protocole"
 
 msgid "Window light"
 msgstr "Lumière de fenêtre"
+
+msgid "Windows keeps a program within one group of 64 processors: the engines use those of group {} only."
+msgstr "Windows garde un programme dans un seul groupe de 64 processeurs : les moteurs n'utilisent que ceux du groupe {}."
 
 msgid "Winner: {}"
 msgstr "Vainqueur : {}"
@@ -6363,8 +6462,14 @@ msgstr "sur {}"
 msgid "one opening per round"
 msgstr "une ouverture par ronde"
 
+msgid "one per core chosen, for a clock"
+msgstr "une par cœur choisi, pour une pendule"
+
 msgid "one per hardware thread, for a node count or a depth"
 msgstr "une par thread matériel, pour un nombre de nœuds ou une profondeur"
+
+msgid "one per thread chosen, for a node count or a depth"
+msgstr "une par thread choisi, pour un nombre de nœuds ou une profondeur"
 
 msgid "opponents within ±"
 msgstr "adversaires à ±"
@@ -6412,6 +6517,12 @@ msgstr "joueurs classés {} ou plus"
 
 msgid "preset"
 msgstr "fourni"
+
+msgid "processor numbers, as taskset -c writes them"
+msgstr "numéros de processeurs, comme les écrit taskset -c"
+
+msgid "processors {}"
+msgstr "processeurs {}"
 
 msgid "random"
 msgstr "aléatoire"
@@ -7821,6 +7932,9 @@ msgstr "· paires [0-2] : %d  %d  %d  %d  %d"
 
 msgid "· {} lines left out"
 msgstr "· {} lignes écartées"
+
+msgid "“{}” is not a processor number or a range (0-7): the engines use every core."
+msgstr "« {} » n'est ni un numéro de processeur ni une plage (0-7) : les moteurs utilisent tous les cœurs."
 
 msgid "● Connecting again… ({})"
 msgstr "● Nouvelle connexion… ({})"

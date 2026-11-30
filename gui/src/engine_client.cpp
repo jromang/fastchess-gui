@@ -12,7 +12,9 @@
 
 #include <fmt/include/fmt/format.h>
 
+#include "cores.hpp"
 #include "engines.hpp"
+#include "i18n.hpp"
 #include "proc_tree.hpp"
 
 namespace fastchess {
@@ -86,6 +88,13 @@ bool EngineProcess::start(const EngineLaunch& launch, std::string& error) {
         error = r.message.empty() ? std::string("cannot start the program") : r.message;
         impl_.reset();
         return false;
+    }
+
+    // On the cores of Settings for the engines outside tournaments (#181), before it starts its threads.
+    if (const auto pid = process.pid(); pid != 0) {
+        if (const auto why = restrictProcess(pid, outsideCores()); !why.empty()) {
+            push(Line::Kind::Note, trf("Not kept on the cores of Settings: {}", why));
+        }
     }
 
     // Off fastchess' list: the end of a tournament ends every process on it, and a start interrupts them.

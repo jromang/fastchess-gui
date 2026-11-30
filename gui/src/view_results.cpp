@@ -10,6 +10,7 @@
 #include <types/match_data.hpp>
 
 #include "app.hpp"
+#include "cores.hpp"
 #include "i18n.hpp"
 #include "ui.hpp"
 
@@ -159,8 +160,9 @@ void App::drawResults() {
 
     ImGui::Text(TR("%s  vs  %s"), info.engine_a.c_str(), info.engine_b.c_str());
     ImGui::SameLine();
-    ImGui::TextDisabled(TR("· %s · %d in parallel%s"), info.limit_text.c_str(), info.concurrency,
-                        info.affinity ? TR(" · affinity") : "");
+    const auto where = (info.cores.empty() ? std::string() : " · " + coresLabel(info.cores)) +
+                       (info.affinity ? TR(" · affinity") : "");
+    ImGui::TextDisabled(TR("· %s · %d in parallel%s"), info.limit_text.c_str(), info.concurrency, where.c_str());
     ImGui::SameLine(ImGui::GetContentRegionAvail().x - ImGui::CalcTextSize(TR("Copy")).x - ImGui::GetFontSize() * 1.5f +
                     ImGui::GetCursorPosX() - ImGui::GetStyle().WindowPadding.x);
     if (const auto as = ui::copyButton("summary", true); as != ui::CopyAs::None) {

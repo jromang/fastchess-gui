@@ -1036,20 +1036,32 @@ tempo; un tempo fisso per mossa (`go movetime`, con lo stesso margine); un numer
 profondità fissa in semimosse (`go depth`), con cui nessun motore può perdere per tempo.
 
 ### Parallelismo
-<!-- en: concurrency c02ee2cf -->
+<!-- en: concurrency ca1929dc -->
 
 Il numero di partite giocate contemporaneamente. In modalità automatica viene misurato all'avvio:
 
 - nodi o profondità fissi: una partita per thread hardware, perché l'Hyper-Threading non cambia le mosse giocate;
 - con un orologio: core fisici − 1, perché i motori non si rallentino a vicenda.
 
-La riga e la linea sotto il campo dicono quale regola ha scelto il numero. *Affinità CPU* (disattivata per
-impostazione predefinita; non su macOS, che non ne dispone) vincola ogni partita a un processore, condiviso dai suoi due
-motori perché non pensano mai nello stesso momento. fastchess la supporta solo per motori a un thread, quindi viene
-disattivata automaticamente quando un motore ha `Threads` > 1. Compare un avviso quando parallelismo × thread supera i
-thread hardware (o, con un orologio, i core fisici). *Gioca su* sceglie la macchina su cui gioca il torneo (vedi [Un
-torneo su una macchina](#un-torneo-su-una-macchina)).
+*Core* sceglie i processori che i motori possono usare: *Tutti i core* (predefinito), *Core P* o *Core E* su una
+macchina che li ha entrambi (Intel dalla 12ª generazione, Apple silicon, i core big e LITTLE di ARM), oppure *Scelti…*:
+un elenco come lo scrive `taskset -c` (`0-7,16-23`), con una mappa dei core raggruppati per la cache che condividono,
+dove un clic aggiunge o toglie un core e il nome di un gruppo sceglie solo quel gruppo (la metà di un processore X3D con
+la cache grande, in un clic). Il processo del torneo vi si attiene, e così i motori che avvia. Su macOS, che non tiene
+alcun programma su core dati, *Core E* fa girare i motori in background, come `taskpolicy -b`: meno calore e più
+autonomia, più lenti quando il Mac è occupato; non ci sono né *Core P* né *Scelti…*. Su una parte dei core, il numero
+automatico è una partita per core scelto con l'orologio, una per thread scelto a nodi o profondità fissi, e il campo si
+ferma ai thread scelti. Un torneo conserva la sua scelta, che mostrano la sua riga negli elenchi e la sua intestazione:
+ripreso su un computer che non può seguirla (core P su una macchina con un solo tipo di core, un processore che le
+manca), gioca su tutti i core e lo dice nella sua intestazione e nel suo registro. Un torneo su una macchina delle
+**Impostazioni** non ha *Core*.
 
+La riga e la linea sotto il campo dicono quale regola ha scelto il numero. *Affinità CPU* (disattivata per impostazione
+predefinita; non su macOS, che non ne dispone) vincola ogni partita a un processore, tra i core scelti, condiviso dai
+suoi due motori perché non pensano mai nello stesso momento. fastchess la supporta solo per motori a un thread, quindi
+viene disattivata automaticamente quando un motore ha `Threads` > 1. Compare un avviso quando parallelismo × thread
+supera i thread hardware (o, con un orologio, i core fisici). *Gioca su* sceglie la macchina su cui gioca il torneo
+(vedi [Un torneo su una macchina](#un-torneo-su-una-macchina)).
 ### Aperture
 <!-- en: openings 44656411 -->
 
@@ -1399,7 +1411,7 @@ da quando è entrato viene nominato nell'intestazione del torneo ripreso, con *C
 partite vengono giocate dal programma com'è ora, con le opzioni che il torneo gli ha dato.
 
 ### Più tornei insieme
-<!-- en: several-tournaments-at-once df7ce566 -->
+<!-- en: several-tournaments-at-once c410f85f -->
 
 Più tornei possono giocare fianco a fianco: un gauntlet accanto a un SPRT, due gauntlet alla volta. *Avvia* nella
 pagina *Nuovo torneo* ne avvia un altro mentre altri giocano; *Riprendi* ne riprende uno accanto a essi. Ogni torneo
@@ -1431,6 +1443,10 @@ più (64 MB, e 8 MB per thread), entrano in ciò che le partite in corso lascian
 motori* in **Impostazioni**, il 75 % della memoria installata per impostazione predefinita), condiviso tra i tornei.
 Il riepilogo della configurazione dice quante partite il budget permette di giocare insieme, e la scheda
 *Affidabilità* della pagina iniziale quando delle partite attendono memoria.
+
+**Core fuori dai tornei**: la stessa scelta dei *Core* di un torneo, nelle **Impostazioni**, per i motori avviati fuori
+da un torneo: la console dei motori, le suite, e l'analisi e le partite della pagina Scacchiera. Ogni motore la prende
+al suo avvio; un motore già avviato mantiene i suoi core.
 
 **GPU**: un motore segnato *Usa una GPU* sulla sua scheda (un motore a rete come Lc0) conta rispetto alle *GPU* di
 **Impostazioni**: non giocano insieme più motori di questo tipo di quante GPU ci sono, in un torneo e tra tornei,

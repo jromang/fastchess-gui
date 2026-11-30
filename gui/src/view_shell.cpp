@@ -12,13 +12,14 @@
 #include <tour/legacy.hpp>
 
 #include "app.hpp"
-#include "remote_run.hpp"
 #include "console.hpp"
+#include "cores.hpp"
 #include "gl.hpp"
 #include "home.hpp"
 #include "i18n.hpp"
 #include "logo.hpp"
 #include "memory.hpp"
+#include "remote_run.hpp"
 #include "renderer.hpp"
 #include "report.hpp"
 #include "setup_checks.hpp"
@@ -451,7 +452,14 @@ void App::drawWorkspaceHeader() {
                                             : std::string(TR("until stopped")))
                       : trf("{} engines · {} games", info.participants, info.total_games);
     if (info.colours != tour::Colours::Alternate) detail += std::string(" · ") + coloursText(info.colours);
+    if (!info.cores.empty()) detail += " · " + coresLabel(info.cores);
     ImGui::TextDisabled("%s", fmt::format("{} · {} · {}", formatLabel(info.format), info.limit_text, detail).c_str());
+    // Cores this computer does not have: its engines use every core, as its log says.
+    if (const auto note = resolveSpecCores(topology_, info.cores).note; !note.empty()) {
+        ImGui::PushTextWrapPos(0);
+        ImGui::TextColored(ImVec4(0.95f, 0.65f, 0.3f, 1), "%s", note.c_str());
+        ImGui::PopTextWrapPos();
+    }
     ui::pageTitle(t ? t->spec().name.c_str() : TR("No match"), guideSection());
 
     const auto status   = runStatusText();

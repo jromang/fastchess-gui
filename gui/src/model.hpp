@@ -314,6 +314,10 @@ struct MatchSetup {
     bool concurrency_auto = true;
     int concurrency       = 1;
     bool affinity         = false;
+    // The processors its engines may use (cores.hpp): "all", "p", "e", or "chosen" ones, `cores_list` (taskset -c's
+    // list), kept while another choice is made.
+    std::string cores = "all";
+    std::string cores_list;
 
     std::string book;
     bool book_random       = true;
@@ -439,13 +443,14 @@ inline void keepProgramSettings(MatchSetup& next, const MatchSetup& current) {
     next.resume_at_launch = current.resume_at_launch;
 }
 // More fields than NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT takes (64): its expansion, in two halves.
-#define FCG_MATCH_SETUP_FIELDS_1                                                                                      \
-    revision, format, name, engine_a, engine_b, participants, cycles, seeds, common_hash, common_threads, mode,       \
-        fixed_games, sprt_elo0, sprt_elo1, sprt_alpha, sprt_beta, sprt_model, sprt_max_games, sprt_draw_ratio,        \
-        sprt_rms_bias, limit, tc_base_s, tc_inc_s, tc_moves, tc_margin_ms, nodes, move_s, depth, concurrency_auto,    \
-        concurrency, affinity, book, book_random, book_plies, book_start, chess960, opening_per_round, seed, pgn_out, \
-        engine_syzygy, engine_ownbook_off, book_a, book_b, big_scale, big_follow, big_seconds, book_randomness,       \
-        unbalanced_enabled, unbalanced_cp, unbalanced_moves, unbalanced_replace, sprt_bias, sprt_min_games
+#define FCG_MATCH_SETUP_FIELDS_1                                                                                    \
+    revision, format, name, engine_a, engine_b, participants, cycles, seeds, common_hash, common_threads, mode,     \
+        fixed_games, sprt_elo0, sprt_elo1, sprt_alpha, sprt_beta, sprt_model, sprt_max_games, sprt_draw_ratio,      \
+        sprt_rms_bias, limit, tc_base_s, tc_inc_s, tc_moves, tc_margin_ms, nodes, move_s, depth, concurrency_auto,  \
+        concurrency, affinity, cores, cores_list, book, book_random, book_plies, book_start, chess960,              \
+        opening_per_round, seed, pgn_out, engine_syzygy, engine_ownbook_off, book_a, book_b, big_scale, big_follow, \
+        big_seconds, book_randomness, unbalanced_enabled, unbalanced_cp, unbalanced_moves, unbalanced_replace,      \
+        sprt_bias, sprt_min_games
 #define FCG_MATCH_SETUP_FIELDS_2                                                                                       \
     draw_enabled, draw_movenumber, draw_movecount, draw_score, resign_enabled, resign_movecount, resign_score,         \
         resign_twosided, maxmoves_enabled, maxmoves, tb_enabled, tb_paths, tb_pieces, tb_ignore50, tb_result,          \
@@ -534,6 +539,10 @@ struct MachineBudget {
     int cores     = 0;
     int memory_mb = 0;
     int gpus      = 0;
+    // The processors of the engines started outside tournaments (cores.hpp): "all", "p", "e" or "chosen", with the
+    // list of those chosen.
+    std::string outside_cores = "all";
+    std::string outside_cores_list;
     // The queue starts its next tournament as soon as the budget has cores no tournament playing can take, rather than
     // once the tournament playing ended.
     bool queue_when_free              = false;

@@ -1039,7 +1039,7 @@ por tiempo; un tiempo fijo por jugada (`go movetime`, con el mismo margen); un n
 profundidad fija en medias jugadas (`go depth`), con la que ningún motor puede perder por tiempo.
 
 ### Concurrencia
-<!-- en: concurrency c02ee2cf -->
+<!-- en: concurrency ca1929dc -->
 
 El número de partidas jugadas a la vez. En modo automático se mide al iniciar:
 
@@ -1047,13 +1047,25 @@ El número de partidas jugadas a la vez. En modo automático se mide al iniciar:
   juegan;
 - con reloj: núcleos físicos − 1, para que los motores no se ralenticen unos a otros.
 
-La fila y la línea bajo el campo dicen qué regla eligió el número. *Afinidad de CPU* (desactivada por defecto; no en
-macOS, que no la tiene) fija cada partida a un procesador, compartido por sus dos motores ya que nunca piensan a la
-vez. fastchess solo la admite para motores de un solo hilo, así que se desactiva automáticamente cuando un motor tiene
-`Threads` > 1. Aparece un aviso cuando concurrencia × hilos supera los hilos de hardware (o, con reloj, los núcleos
-físicos). *Jugar en* elige la máquina en la que se juega el torneo (consulta [Un torneo en una
-máquina](#un-torneo-en-una-máquina)).
+*Núcleos* elige los procesadores que pueden usar los motores: *Todos los núcleos* (por defecto), *Núcleos P* o *Núcleos
+E* en una máquina que tiene ambos (Intel desde su 12.ª generación, Apple silicon, los núcleos big y LITTLE de ARM), o
+*Elegidos…*: una lista como la escribe `taskset -c` (`0-7,16-23`), con un mapa de los núcleos agrupados por la caché que
+comparten, donde un clic añade o quita un núcleo y el nombre de un grupo elige solo ese grupo (la mitad de un procesador
+X3D con la caché grande, en un clic). El proceso del torneo se atiene a ellos, y también los motores que inicia. En
+macOS, que no mantiene ningún programa en núcleos dados, *Núcleos E* ejecuta los motores en segundo plano, como
+`taskpolicy -b`: menos calor y más batería, más lentos cuando el Mac está ocupado; no hay ni *Núcleos P* ni *Elegidos…*.
+En una parte de los núcleos, el número automático es una partida por núcleo elegido con reloj, una por hilo elegido con
+nodos o profundidad fijos, y el campo se detiene en los hilos elegidos. Un torneo conserva su elección, que muestran su
+línea en las listas y su cabecera: reanudado en un ordenador que no puede seguirla (núcleos P en una máquina con un solo
+tipo de núcleo, un procesador que le falta), juega en todos los núcleos y lo dice en su cabecera y en su registro. Un
+torneo en una máquina de **Ajustes** no tiene *Núcleos*.
 
+La fila y la línea bajo el campo dicen qué regla eligió el número. *Afinidad de CPU* (desactivada por defecto; no en
+macOS, que no la tiene) fija cada partida a un procesador, entre los núcleos elegidos, compartido por sus dos motores ya
+que nunca piensan a la vez. fastchess solo la admite para motores de un solo hilo, así que se desactiva automáticamente
+cuando un motor tiene `Threads` > 1. Aparece un aviso cuando concurrencia × hilos supera los hilos de hardware (o, con
+reloj, los núcleos físicos). *Jugar en* elige la máquina en la que se juega el torneo (consulta [Un torneo en una
+máquina](#un-torneo-en-una-máquina)).
 ### Aperturas
 <!-- en: openings 44656411 -->
 
@@ -1409,7 +1421,7 @@ nombra en la cabecera del torneo reanudado, con *Continuar* y *Pausa*: sus sigui
 tal como es ahora, con las opciones que le dio el torneo.
 
 ### Varios torneos a la vez
-<!-- en: several-tournaments-at-once df7ce566 -->
+<!-- en: several-tournaments-at-once c410f85f -->
 
 Varios torneos pueden jugarse en paralelo: un gauntlet junto a un SPRT, dos gauntlets a la vez. *Iniciar* en la
 página *Nuevo torneo* inicia otro mientras se juegan otros; *Reanudar* reanuda uno junto a ellos. Cada torneo se
@@ -1441,6 +1453,10 @@ torneo solo juega tantas partidas como indica su concurrencia.
 motores* en **Ajustes**, el 75 % de la memoria instalada por defecto), compartido entre los torneos. El resumen de la
 configuración dice cuántas partidas permite jugar a la vez el presupuesto, y la tarjeta *Fiabilidad* de la página de
 inicio, cuándo hay partidas esperando memoria.
+
+**Núcleos fuera de los torneos**: la misma elección que los *Núcleos* de un torneo, en **Ajustes**, para los motores
+iniciados fuera de un torneo: la consola de motores, las suites, y el análisis y las partidas de la página Tablero. Cada
+motor la toma al iniciarse; un motor ya en marcha conserva sus núcleos.
 
 **GPU**: un motor marcado con *Usa una GPU* en su ficha (un motor de red neuronal como Lc0) cuenta frente a las *GPU*
 de **Ajustes**: no juegan a la vez más motores así que GPU hay, en un torneo y entre torneos, mientras las demás

@@ -189,6 +189,28 @@ std::vector<App::PaletteEntry> App::paletteEntries() {
     const bool ready = setupChosen() && !setupBadSprt();
     if (ready && !startPending("start")) add(TR("Start"), TR("New tournament"), [this] { startRun(); });
     if (ready) add(TR("Add to the queue"), TR("New tournament"), [this] { enqueue(); });
+    // The tournament's cores and those of the engines outside tournaments (#181): the choices this machine has.
+    {
+        std::vector<std::pair<std::string, const char*>> choices{{"all", TR("All cores")}};
+        if (topology_.hybrid() && AFFINITY_SUPPORTED) choices.emplace_back("p", TR("P-cores"));
+        if (topology_.hybrid()) choices.emplace_back("e", TR("E-cores"));
+        for (const auto& choice : choices) {
+            const auto kind = choice.first;
+            if (setup_.machine.empty() && setup_.cores != kind) {
+                add(trf("Cores: {}", choice.second), TR("New tournament"), [this, kind] {
+                    setup_.cores = kind;
+                    saveSetupSoon();
+                });
+            }
+            if (budget_setting_.outside_cores != kind) {
+                add(trf("Cores outside tournaments: {}", choice.second), TR("Settings"), [this, kind] {
+                    budget_setting_.outside_cores = kind;
+                    storage_.setMachineBudget(budget_setting_);
+                    applyOutsideCores();
+                });
+            }
+        }
+    }
     // The fixes the setup summary offers (Lower Threads, Lower to N pieces, Locate…), named after their engine. The
     // engines open from their own entries, below.
     {

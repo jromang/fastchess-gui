@@ -20,6 +20,7 @@
 #include <matchmaking/tournament/base/tournament.hpp>
 
 #include "i18n.hpp"
+#include "setup_checks.hpp"
 
 namespace fcg {
 
@@ -207,9 +208,7 @@ std::vector<uint64_t> specHashes(const tour::TournamentSpec& spec, const std::ve
 }
 
 MemoryNeed setupMemory(const MatchSetup& setup, const std::vector<EngineEntry>& engines, const CpuTopology& topology) {
-    const int concurrency =
-        std::clamp(setup.concurrency_auto ? topology.defaultConcurrency(clockFree(setup.limit)) : setup.concurrency, 1,
-                   std::max(1, topology.logical));
+    const int concurrency = setupConcurrency(setup, topology);
     auto need   = hashMemory(setupHashes(setup, engines), concurrency, AFFINITY_SUPPORTED && setup.affinity);
     need.system = systemMemory();
     return need;

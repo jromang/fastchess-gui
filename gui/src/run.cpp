@@ -23,10 +23,12 @@
 #include <tour/sprt_rules.hpp>
 
 #include "console.hpp"
+#include "cores.hpp"
 #include "engines.hpp"
 #include "i18n.hpp"
 #include "participants.hpp"
 #include "proc_tree.hpp"
+#include "setup_checks.hpp"
 #include "tablebases.hpp"
 
 namespace fastchess {
@@ -196,6 +198,7 @@ RunInfo runInfo(const tour::TournamentSpec& spec, const fs::path& dir) {
     info.total_games      = encounters ? uint64_t{*encounters} * 2 : 0;
     info.concurrency      = t.concurrency;
     info.affinity         = t.affinity;
+    info.cores            = spec.cores;
     info.sprt             = t.sprt.enabled;
     info.elo0             = t.sprt.elo0;
     info.elo1             = t.sprt.elo1;
@@ -520,8 +523,7 @@ BuiltRun buildRun(const MatchSetup& setup, const std::vector<EngineEntry>& engin
             break;
     }
 
-    t.concurrency = setup.concurrency_auto ? topology.defaultConcurrency(clockFree(setup.limit)) : setup.concurrency;
-    t.concurrency = std::clamp(t.concurrency, 1, topology.logical);
+    t.concurrency = setupConcurrency(setup, topology);
 
     run.engines.clear();
     for (std::size_t i = 0; i < people.size(); ++i) {
@@ -681,6 +683,8 @@ BuiltRun buildRun(const MatchSetup& setup, const std::vector<EngineEntry>& engin
     }
     spec.log_every_game    = setup.log_every_game;
     spec.opening_per_round = setup.opening_per_round && !match && setup.format != TournamentFormat::Knockout;
+    // Its cores, on this computer only (a machine of Settings has its own).
+    spec.cores = setup.machine.empty() ? specCores(coreChoiceFrom(setup.cores), setup.cores_list) : std::string{};
     spec.pgn_out           = setup.pgn_out;
     spec.pgn_out_chessbase = setup.export_style == PgnStyle::ChessBase;
     spec.conditions        = t;
@@ -750,8 +754,7 @@ uint64_t plannedGames(const MatchSetup& setup) {
 std::optional<double> plannedSeconds(const MatchSetup& setup, const CpuTopology& topology) {
     const auto games = plannedGames(setup);
     if (games == 0 || clockFree(setup.limit)) return std::nullopt;
-    const int concurrency = setup.concurrency_auto ? topology.defaultConcurrency(false)
-                                                   : std::clamp(setup.concurrency, 1, topology.logical);
+    const int concurrency = setupConcurrency(setup, topology);
     const double game_s =
         setup.limit == LimitKind::MoveTime ? 120.0 * setup.move_s : 2.0 * (setup.tc_base_s + 60.0 * setup.tc_inc_s);
     return static_cast<double>(games) * game_s / std::max(1, concurrency);
@@ -1074,6 +1077,11 @@ void configureFastchess(const tour::TournamentSpec& spec) {
     config.output       = fastchess::OutputType::FASTCHESS;
     // fastchess does not store the timeouts in JSON: tournament.json brought back its defaults.
     config.startup_time = ENGINE_STARTUP_TIME;
+    // CPU affinity among the cores chosen, which fastchess takes in their order: one game per core first.
+    if (config.affinity && !spec.cores.empty()) {
+        const auto cores = resolveSpecCores(detectTopology(), spec.cores);
+        if (!cores.whole) config.affinity_cpus = cores.processors;
+    }
 
     std::vector<fastchess::EngineConfiguration> engines;
     for (const auto& p : spec.participants) engines.push_back(p.engine);

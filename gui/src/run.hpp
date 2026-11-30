@@ -39,6 +39,7 @@ struct RunInfo {
     uint64_t total_games = 0;  // 0 = until stopped
     int concurrency      = 1;
     bool affinity        = false;
+    std::string cores;  // its processors, as tour::TournamentSpec::cores says them
 
     bool sprt   = false;
     double elo0 = 0, elo1 = 0, alpha = 0, beta = 0;  // the bounds the SPRT is given, the bias on them

@@ -32,10 +32,7 @@ const UciOptionInfo* uciOption(const EngineEntry& entry, const std::string& name
     return nullptr;
 }
 
-int concurrencyOf(const MatchSetup& setup, const CpuTopology& topology) {
-    const int value = setup.concurrency_auto ? topology.defaultConcurrency(clockFree(setup.limit)) : setup.concurrency;
-    return std::clamp(value, 1, std::max(1, topology.logical));
-}
+int concurrencyOf(const MatchSetup& setup, const CpuTopology& topology) { return setupConcurrency(setup, topology); }
 
 // "Alpha", "Alpha and Beta", "Alpha, Beta and Gamma".
 std::string names(const std::vector<std::string>& list) {
@@ -192,8 +189,23 @@ BudgetLimit budgetLimit(const MatchSetup& setup, const std::vector<EngineEntry>&
     return limit;
 }
 
+CoreSet setupCores(const MatchSetup& setup, const CpuTopology& topology) {
+    if (!setup.machine.empty()) return {};
+    return resolveCores(topology, coreChoiceFrom(setup.cores), setup.cores_list);
+}
+
+int setupConcurrency(const MatchSetup& setup, const CpuTopology& topology) {
+    const auto cores = setupCores(setup, topology);
+    const int value =
+        setup.concurrency_auto ? autoConcurrency(topology, cores, clockFree(setup.limit)) : setup.concurrency;
+    return std::clamp(value, 1, maxConcurrency(topology, cores));
+}
+
 int threadsPerGame(const MatchSetup& setup, const CpuTopology& topology) {
-    const int hardware = clockFree(setup.limit) ? topology.logical : topology.physical;
+    // On the cores chosen.
+    const auto cores   = setupCores(setup, topology);
+    const int hardware = clockFree(setup.limit) ? (cores.whole ? topology.logical : cores.threads)
+                                                : (cores.whole ? topology.physical : cores.cores);
     return std::max(1, hardware / concurrencyOf(setup, topology));
 }
 

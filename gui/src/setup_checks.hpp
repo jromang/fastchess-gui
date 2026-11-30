@@ -9,6 +9,7 @@
 
 #include <tour/budget.hpp>
 
+#include "cores.hpp"
 #include "machines.hpp"
 #include "memory.hpp"
 #include "model.hpp"
@@ -17,6 +18,12 @@
 #include "topology.hpp"
 
 namespace fcg {
+
+// The processors a setup's engines may use on this computer (cores.hpp): every one when it plays on a machine of
+// Settings.
+[[nodiscard]] CoreSet setupCores(const MatchSetup& setup, const CpuTopology& topology);
+// The games it plays at a time: the automatic choice on its cores, or the number given, within what they allow.
+[[nodiscard]] int setupConcurrency(const MatchSetup& setup, const CpuTopology& topology);
 
 // The threads each engine of a game may use without slowing down the other games: the hardware threads (the
 // physical cores with a clock) shared by the games played at once, as buildRun() sets their number. At least 1.

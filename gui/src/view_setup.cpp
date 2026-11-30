@@ -15,6 +15,7 @@
 #include <filesystem>
 
 #include "app.hpp"
+#include "cores.hpp"
 #include "i18n.hpp"
 #include "memory.hpp"
 #include "participants.hpp"
@@ -452,9 +453,23 @@ void App::drawSetupRows() {
 
 std::string App::concurrencyRule(bool brief) const {
     const bool clock_free = clockFree(setup_.limit);
+    const auto cores      = setupCores(setup_, topology_);
     if (!setup_.concurrency_auto) {
         return brief ? std::string(TR("set by hand"))
-                     : trf("Set by hand; the automatic choice would be {}.", topology_.defaultConcurrency(clock_free));
+                     : trf("Set by hand; the automatic choice would be {}.",
+                           autoConcurrency(topology_, cores, clock_free));
+    }
+    // On the cores chosen: the others are the program's and the system's.
+    if (!cores.whole && clock_free) {
+        return brief ? std::string(TR("one per thread chosen, for a node count or a depth"))
+                     : trf("One game per hardware thread of the cores chosen ({}): a node count or a depth plays the "
+                           "same moves however the cores are shared.",
+                           cores.threads);
+    }
+    if (!cores.whole) {
+        return brief ? std::string(TR("one per core chosen, for a clock"))
+                     : trf("One game per core chosen ({}): the program and the system keep the other cores.",
+                           cores.cores);
     }
     if (clock_free) {
         return brief ? std::string(TR("one per hardware thread, for a node count or a depth"))
@@ -469,8 +484,7 @@ std::string App::concurrencyRule(bool brief) const {
 }
 
 std::string App::concurrencySummary() const {
-    const int games  = setup_.concurrency_auto ? topology_.defaultConcurrency(clockFree(setup_.limit))
-                                               : std::clamp(setup_.concurrency, 1, topology_.logical);
+    const int games  = fcg::setupConcurrency(setup_, topology_);
     std::string text = trn("{} game at a time", "{} games at a time", static_cast<uint64_t>(games), games) + " · " +
                        concurrencyRule(true);
     // On a remote machine: said first.
@@ -485,6 +499,10 @@ std::string App::concurrencySummary() const {
     const auto limit = budgetLimit(setup_, engines_, machineBudget(), games);
     if (limit.games < games) text += " · " + trf("{} allowed by the memory", limit.games);
     if (limit.gpu_games < games) text += " · " + trf("{} with a GPU engine at a time", limit.gpu_games);
+    if (setup_.machine.empty()) {
+        if (const auto label = coresLabel(specCores(coreChoiceFrom(setup_.cores), setup_.cores_list)); !label.empty())
+            text += " · " + label;
+    }
     if (AFFINITY_SUPPORTED && setup_.affinity) text += " · " + std::string(TR("CPU affinity"));
     return text;
 }
@@ -1128,38 +1146,52 @@ void App::setupConcurrency() {
 
     bool changed           = false;
     const bool fixed_nodes = clockFree(setup_.limit);
-    const int auto_value   = topology_.defaultConcurrency(fixed_nodes);
+
+    // Its cores (#181), on this computer: a machine of Settings has its own.
+    if (setup_.machine.empty()) {
+        ui::label(TR("Cores"), labelWidth());
+        changed |= drawCoreChoice("setup_cores", setup_.cores, setup_.cores_list);
+    }
+    const auto cores     = setupCores(setup_, topology_);
+    const int auto_value = autoConcurrency(topology_, cores, fixed_nodes);
+    const int most       = maxConcurrency(topology_, cores);
+    const int threads_on = cores.whole ? topology_.logical : cores.threads;
+    const int cores_on   = cores.whole ? topology_.physical : cores.cores;
 
     changed |= ImGui::Checkbox(TR("Automatic"), &setup_.concurrency_auto);
     ui::help(
         TR("Fixed nodes or depth: one game per hardware thread (Hyper-Threading does not change the moves played). "
            "With a clock: physical cores − 1, so the engines do not slow each other down."));
 
-    int value = setup_.concurrency_auto ? auto_value : setup_.concurrency;
+    int value = setup_.concurrency_auto ? auto_value : std::clamp(setup_.concurrency, 1, most);
     ui::label(TR("Concurrent games"), labelWidth());
     ImGui::SetNextItemWidth(-FLT_MIN);
     ImGui::BeginDisabled(setup_.concurrency_auto);
-    if (ImGui::SliderInt("##concurrency", &value, 1, topology_.logical)) {
+    if (ImGui::SliderInt("##concurrency", &value, 1, most)) {
         setup_.concurrency = value;
         changed            = true;
     }
     ImGui::EndDisabled();
     itemHelp(TR("Other programs call it concurrency too: the games played at the same time (-concurrency)."));
     if (!setup_.concurrency_auto) setup_.concurrency = std::clamp(setup_.concurrency, 1, topology_.logical);
+    // The machine, with its two kinds of cores when it has them.
     // The rule that chose the number, and the machine it measured: without it a number above the cores looks wrong.
     ui::label("", labelWidth());
     ImGui::PushTextWrapPos(0);
     ImGui::TextDisabled("%s", concurrencyRule(false).c_str());
     ImGui::PopTextWrapPos();
-    itemHelp(trf("Machine: {} physical cores, {} threads", topology_.physical, topology_.logical));
+    itemHelp(trf("Machine: {} physical cores, {} threads", topology_.physical, topology_.logical) +
+             (topology_.hybrid() ? " · " + trf("P-cores: {}, E-cores: {}", topology_.count(CoreClass::Performance),
+                                               topology_.count(CoreClass::Efficiency))
+                                 : std::string()));
 
     // macOS cannot pin a process to a processor.
     if constexpr (AFFINITY_SUPPORTED) {
         changed |= ImGui::Checkbox(TR("CPU affinity"), &setup_.affinity);
         ui::help(
-            TR("Pins every game to its own processor, shared by its two engines since they never think at the "
-               "same time: 2 games keep 2 cores busy and leave the others idle. Useful with a clock, irrelevant to "
-               "a node count."));
+            TR("Pins every game to its own processor, among the cores chosen above, shared by its two engines since "
+               "they never think at the same time: 2 games keep 2 cores busy and leave the others idle. Useful with "
+               "a clock, irrelevant to a node count."));
     }
 
     // Warn about oversubscription, which distorts timed games. The summary names the engine, with Lower Threads.
@@ -1173,16 +1205,17 @@ void App::setupConcurrency() {
     if (AFFINITY_SUPPORTED && setup_.affinity && threads > 1) {
         ImGui::TextColored(ui::MUTED4, TR("Affinity ignored: an engine uses %d threads."), threads);
     }
-    if (value * threads > topology_.logical) {
+    // Counted on the cores chosen.
+    if (value * threads > threads_on) {
         ImGui::PushTextWrapPos(0);
         ImGui::TextColored(ImVec4(0.95f, 0.65f, 0.3f, 1), TR("%d games × %d threads > %d available threads."), value,
-                           threads, topology_.logical);
+                           threads, threads_on);
         ImGui::PopTextWrapPos();
-    } else if (!fixed_nodes && value * threads > topology_.physical) {
+    } else if (!fixed_nodes && value * threads > cores_on) {
         ImGui::PushTextWrapPos(0);
         ImGui::TextColored(ImVec4(0.95f, 0.65f, 0.3f, 1),
                            TR("With a clock, %d games × %d threads exceed the %d physical cores."), value, threads,
-                           topology_.physical);
+                           cores_on);
         ImGui::PopTextWrapPos();
     }
 
@@ -1618,7 +1651,7 @@ void App::drawSetupSummary() {
 
     // A rough duration, with a clock.
     const bool fixed_nodes = clockFree(setup_.limit);
-    const int concurrency  = setup_.concurrency_auto ? topology_.defaultConcurrency(fixed_nodes) : setup_.concurrency;
+    const int concurrency  = fcg::setupConcurrency(setup_, topology_);
     if (const auto seconds = plannedSeconds(setup_, topology_)) {
         ImGui::Spacing();
         ImGui::TextWrapped("%s",

@@ -932,8 +932,21 @@ The number of games played at the same time. In automatic mode it is measured at
 - fixed nodes or depth: one game per hardware thread, since Hyper-Threading does not change the moves played;
 - with a clock: physical cores − 1, so that engines do not slow each other down.
 
+*Cores* chooses the processors the engines may use: *All cores* (the default), *P-cores* or *E-cores* on a machine
+that has both (Intel since its 12th generation, Apple silicon, ARM's big and LITTLE cores), or *Chosen…*: a list as
+`taskset -c` writes it (`0-7,16-23`), with a map of the cores grouped by the cache they share, where a click takes a
+core in or out and a group's name chooses that group alone (the half of an X3D processor with the large cache in one
+click). The tournament's process keeps to them, and so do the engines it starts. On macOS, which keeps no program on
+given cores, *E-cores* runs the engines in the background, as `taskpolicy -b` does: cooler and longer on battery,
+slower when the Mac is busy; there is neither *P-cores* nor *Chosen…*. On some of the cores, the automatic number is
+one game per core chosen with a clock, one per thread chosen at fixed nodes or depth, and the field stops at the
+threads chosen. A tournament keeps its choice, which its line in the lists and its header show: resumed on a computer
+that cannot follow it (P-cores on a machine with one kind of core, a processor it lacks), it plays on every core and
+says so on its header and in its log. A tournament on a machine of **Settings** has no *Cores*.
+
 The row and the line under the field say which rule chose the number. *CPU affinity* (off by default; not on macOS,
-which has none) pins every game to one processor, shared by its two engines since they never think at the same time.
+which has none) pins every game to one processor, among the cores chosen, shared by its two engines since they never
+think at the same time.
 fastchess only supports it for single-threaded engines, so it is turned off automatically when an engine has
 `Threads` > 1. A warning appears when concurrency × threads exceeds the hardware threads (or, with a clock, the
 physical cores). *Run on* chooses the machine the tournament plays on (see [A tournament on a
@@ -1270,6 +1283,10 @@ its next one. A tournament alone plays as many games as its concurrency says.
 and 8 MB per thread), fit in what the games playing leave of the memory budget (*Memory for the engines* in
 **Settings**, 75 % of the installed memory by default), shared between the tournaments. The setup summary says how
 many games the budget lets play at once, and the home page's *Health* card when games wait for memory.
+
+**Cores outside tournaments**: the same choice as a tournament's *Cores*, in **Settings**, for the engines started
+outside a tournament: the engine console, the suites, and the analysis and games of the Board page. Each engine takes
+it as it starts; one already running keeps its cores.
 
 **GPUs**: an engine marked *Uses a GPU* on its card (a network engine such as Lc0) counts against the *GPUs* of
 **Settings**: no more such engines play at once than there are GPUs, in a tournament and across tournaments, while the

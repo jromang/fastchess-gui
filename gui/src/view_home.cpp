@@ -17,6 +17,7 @@
 
 #include "app.hpp"
 #include "console.hpp"
+#include "cores.hpp"
 #include "home.hpp"
 #include "i18n.hpp"
 #include "memory.hpp"
@@ -419,6 +420,7 @@ home::RunCard App::runCard() {
     if (info.format != tour::Format::Match)
         c.format += " · " + trn("{} engine", "{} engines", info.participants, info.participants);
     if (info.sprt) c.format += fmt::format(" · SPRT [{:g}, {:g}]", info.elo0, info.elo1);
+    if (!info.cores.empty()) c.format += " · " + coresLabel(info.cores);
     c.played  = games_.size();
     c.total   = info.total_games;
     c.playing = run_->runningGames();
@@ -511,6 +513,7 @@ home::RunCard App::runCardOf(std::size_t index) {
     if (info.format != tour::Format::Match)
         c.format += " · " + trn("{} engine", "{} engines", info.participants, info.participants);
     if (info.sprt) c.format += fmt::format(" · SPRT [{:g}, {:g}]", info.elo0, info.elo1);
+    if (!info.cores.empty()) c.format += " · " + coresLabel(info.cores);
     if (t) {
         for (const auto& g : t->results()) c.played += g.voided ? 0 : 1;
     }
@@ -1001,7 +1004,9 @@ void App::drawAllTournaments() {
             ImGui::TableNextColumn();
             ImGui::TextUnformatted(formatLabel(s.spec.format).c_str());
             ImGui::TableNextColumn();
-            ImGui::TextUnformatted(limitText(s.spec.limit()).c_str());  // as the tournament's header writes it
+            // As the tournament's header writes it, its cores after.
+            ImGui::TextUnformatted(
+                (limitText(s.spec.limit()) + (s.spec.cores.empty() ? "" : " · " + coresLabel(s.spec.cores))).c_str());
             ImGui::TableNextColumn();
             ImGui::TextUnformatted(
                 (s.total ? fmt::format("{} / {}", s.played, *s.total) : fmt::format("{}", s.played)).c_str());

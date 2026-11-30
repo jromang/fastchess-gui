@@ -6,10 +6,11 @@
 #include <csignal>
 #include <cstdio>
 #include <deque>
+#include <functional>
 #include <map>
 #include <mutex>
-#include <set>
 #include <optional>
+#include <set>
 #include <thread>
 
 #include <fmt/include/fmt/format.h>
@@ -25,8 +26,10 @@
 #include "broadcaster.hpp"
 #include "console.hpp"
 #include "control_child.hpp"
+#include "cores.hpp"
 #include "engine_hub.hpp"
 #include "engine_logos.hpp"
+#include "i18n.hpp"
 #include "machines.hpp"
 #include "memory.hpp"
 #include "portable.hpp"
@@ -360,6 +363,22 @@ std::unique_ptr<tour::TournamentState> createTournament(const MatchSetup& setup,
     return state;
 }
 
+// Keeps this process on the tournament's cores, and so the engines it starts, which inherit them (#181). What it
+// says goes to `say`, a warning when the choice cannot be followed here.
+void keepToCores(const tour::TournamentSpec& spec, const CpuTopology& topology,
+                 const std::function<void(const std::string&, bool)>& say) {
+    if (spec.cores.empty()) return;
+    const auto cores = resolveSpecCores(topology, spec.cores);
+    if (!cores.note.empty()) say(cores.note, true);
+    if (cores.whole) return;
+    if (const auto why = restrictProcess(0, cores); !why.empty()) {
+        say(trf("The engines cannot be kept on {}: {}", coresLabel(spec.cores), why), true);
+    } else {
+        say(trf("Its engines play on {} (cores: {}, threads: {}).", coresLabel(spec.cores), cores.cores, cores.threads),
+            false);
+    }
+}
+
 }  // namespace
 
 int runControlled(const std::string& target, const Storage& storage, const HeadlessBroadcast& broadcast,
@@ -603,7 +622,11 @@ int runHeadless(const std::string& target, const Storage& storage, const CpuTopo
     std::signal(SIGINT, onSignal);
     std::signal(SIGTERM, onSignal);
 
+    // fastchess first: its CPU affinity takes the cores chosen among all of them, before this process keeps to them.
     configureFastchess(state->spec());
+    keepToCores(state->spec(), topology, [](const std::string& text, bool warning) {
+        std::fprintf(warning ? stderr : stdout, "%s%s\n", warning ? "warning: " : "", text.c_str());
+    });
     const auto allowance = profileAllowance(storage);
     const auto error     = playTournament(*state, games, &listeners, [&](tour::Runner* runner) {
         if (runner) runner->setAllowance(allowance);
@@ -984,7 +1007,10 @@ int runControlled(const std::string& target, const Storage& storage, const Headl
     std::signal(SIGINT, onSignal);
     std::signal(SIGTERM, onSignal);
 
+    // fastchess first: its CPU affinity takes the cores chosen among all of them, before this process keeps to them.
     configureFastchess(state->spec());
+    keepToCores(state->spec(), detectTopology(),
+                [](const std::string& text, bool warning) { Console::instance().add(text, warning); });
     const auto error    = playTournament(*state, &observer, &observer, [&](tour::Runner* r) {
         std::lock_guard<std::mutex> lock(runner_mutex);
         runner = r;

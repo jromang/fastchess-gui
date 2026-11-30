@@ -1059,20 +1059,32 @@ perdue au temps ; un temps fixe par coup (`go movetime`, avec la même marge) ; 
 une profondeur fixe en demi-coups (`go depth`), avec laquelle aucun moteur ne peut perdre au temps.
 
 ### Parallélisme
-<!-- en: concurrency c02ee2cf -->
+<!-- en: concurrency ca1929dc -->
 
 Le nombre de parties jouées en même temps. En mode automatique, il est mesuré au démarrage :
 
 - nœuds ou profondeur fixes : une partie par thread matériel, puisque l'Hyper-Threading ne change pas les coups joués ;
 - avec une pendule : les cœurs physiques − 1, pour que les moteurs ne se ralentissent pas les uns les autres.
 
-La ligne et le texte sous le champ disent quelle règle a choisi le nombre. *Affinité CPU* (désactivée par défaut ;
-pas sur macOS, qui n'en a pas) attache chaque partie à un processeur, partagé par ses deux moteurs puisqu'ils ne
-réfléchissent jamais en même temps. fastchess ne la prend en charge que pour les moteurs à un seul thread, elle est
-donc désactivée automatiquement quand un moteur a `Threads` > 1. Un avertissement apparaît quand parallélisme × threads
-dépasse les threads matériels (ou, avec une pendule, les cœurs physiques). *Jouer sur* choisit la machine sur laquelle
-le tournoi joue (voir [Un tournoi sur une machine](#un-tournoi-sur-une-machine)).
+*Cœurs* choisit les processeurs que les moteurs peuvent utiliser : *Tous les cœurs* (par défaut), *Cœurs P* ou *Cœurs E*
+sur une machine qui a les deux (Intel depuis sa 12ᵉ génération, Apple silicon, les cœurs big et LITTLE d'ARM), ou
+*Choisis…* : une liste comme l'écrit `taskset -c` (`0-7,16-23`), avec une carte des cœurs groupés par le cache qu'ils
+partagent, où un clic prend ou retire un cœur et le nom d'un groupe choisit ce groupe seul (la moitié d'un processeur
+X3D qui a le grand cache, en un clic). Le processus du tournoi s'y tient, et les moteurs qu'il lance aussi. Sur macOS,
+qui ne garde aucun programme sur des cœurs donnés, *Cœurs E* fait tourner les moteurs en arrière-plan, comme
+`taskpolicy -b` : moins de chaleur et plus d'autonomie, plus lents quand le Mac est occupé ; il n'y a ni *Cœurs P* ni *Choisis…*.
+Sur une partie des cœurs, le nombre automatique est d'une partie par cœur choisi avec une pendule, d'une par thread
+choisi à nœuds ou profondeur fixes, et le champ s'arrête aux threads choisis. Un tournoi garde son choix, que montrent
+sa ligne dans les listes et son en-tête : repris sur un ordinateur qui ne peut pas le suivre (des cœurs P sur une
+machine qui n'a qu'une sorte de cœur, un processeur qui lui manque), il joue sur tous les cœurs et le dit sur son
+en-tête et dans son journal. Un tournoi sur une machine des **Réglages** n'a pas de *Cœurs*.
 
+La ligne et le texte sous le champ disent quelle règle a choisi le nombre. *Affinité CPU* (désactivée par défaut ; pas
+sur macOS, qui n'en a pas) attache chaque partie à un processeur, parmi les cœurs choisis, partagé par ses deux moteurs
+puisqu'ils ne réfléchissent jamais en même temps. fastchess ne la prend en charge que pour les moteurs à un seul thread,
+elle est donc désactivée automatiquement quand un moteur a `Threads` > 1. Un avertissement apparaît quand parallélisme ×
+threads dépasse les threads matériels (ou, avec une pendule, les cœurs physiques). *Jouer sur* choisit la machine sur
+laquelle le tournoi joue (voir [Un tournoi sur une machine](#un-tournoi-sur-une-machine)).
 ### Ouvertures
 <!-- en: openings 44656411 -->
 
@@ -1426,7 +1438,7 @@ avec *Continuer* et *Pause* : ses parties suivantes sont jouées par le programm
 options que le tournoi lui a données.
 
 ### Plusieurs tournois à la fois
-<!-- en: several-tournaments-at-once df7ce566 -->
+<!-- en: several-tournaments-at-once c410f85f -->
 
 Plusieurs tournois peuvent jouer côte à côte : un gauntlet à côté d'un SPRT, deux gauntlets à la fois. *Lancer* sur la
 page *Nouveau tournoi* en lance un autre pendant que d'autres jouent ; *Reprendre* en reprend un à côté d'eux. Chaque
@@ -1458,6 +1470,10 @@ prend en plus (64 Mo, et 8 Mo par thread), tiennent dans ce que les parties en c
 (*Mémoire pour les moteurs* dans **Réglages**, 75 % de la mémoire installée par défaut), partagé entre les tournois. Le
 résumé de la configuration dit combien de parties le budget laisse jouer à la fois, et la carte *Santé* de la page
 d'accueil le dit quand des parties attendent de la mémoire.
+
+**Cœurs hors tournoi** : le même choix que les *Cœurs* d'un tournoi, dans les **Réglages**, pour les moteurs lancés hors
+d'un tournoi : la console des moteurs, les suites, et l'analyse et les parties de la page Échiquier. Chaque moteur le
+prend à son lancement ; un moteur déjà lancé garde ses cœurs.
 
 **GPU** : un moteur marqué *Utilise un GPU* sur sa fiche (un moteur à réseau comme Lc0) compte sur les *GPU* des
 **Réglages** : pas plus de tels moteurs ne jouent à la fois qu'il n'y a de GPU, dans un tournoi et entre tournois,

@@ -533,6 +533,9 @@ msgstr ""
 msgid "All 324 positions…"
 msgstr ""
 
+msgid "All cores"
+msgstr ""
+
 msgid "All engines"
 msgstr ""
 
@@ -1193,6 +1196,9 @@ msgstr ""
 msgid "Choose this folder"
 msgstr ""
 
+msgid "Choose this group alone"
+msgstr ""
+
 msgid "Choose two different engines, or give them books of their own."
 msgstr ""
 
@@ -1203,6 +1209,9 @@ msgid "Choose two engines: their games against each other, over every tournament
 msgstr ""
 
 msgid "Choose…"
+msgstr ""
+
+msgid "Chosen…"
 msgstr ""
 
 msgid "Clear"
@@ -1380,6 +1389,15 @@ msgid "Cores for the tournaments"
 msgstr ""
 
 msgid "Cores kept busy while it thinks · share of a core used while its opponent thinks (0 % without pondering). Measured after 20 s of each."
+msgstr ""
+
+msgid "Cores outside tournaments"
+msgstr ""
+
+msgid "Cores outside tournaments: {}"
+msgstr ""
+
+msgid "Cores: {}"
 msgstr ""
 
 msgid "Could not check for a new version: {}"
@@ -1560,6 +1578,15 @@ msgid "Duplicate"
 msgstr ""
 
 msgid "Duration"
+msgstr ""
+
+msgid "E-cores"
+msgstr ""
+
+msgid "E-cores were chosen, but this computer has one kind of core: the engines use them all."
+msgstr ""
+
+msgid "E-cores: the engines run in the background, as taskpolicy -b does: macOS keeps them on its efficiency cores. Cooler, longer on battery; slower when the Mac is busy."
 msgstr ""
 
 msgid "EGTB pieces"
@@ -1745,6 +1772,9 @@ msgstr ""
 msgid "Every concurrent game on a port of its own: game #1 of the Live tab on the UDP port, #2 on the next one, and so on, so that every game can be followed. Each port is opened when its game starts."
 msgstr ""
 
+msgid "Every core, as macOS chooses."
+msgstr ""
+
 msgid "Every engine again"
 msgstr ""
 
@@ -1821,6 +1851,9 @@ msgid "Every pair with both colours"
 msgstr ""
 
 msgid "Every player of the PGN files is a library engine by its name: nothing to choose."
+msgstr ""
+
+msgid "Every processor, as the system chooses."
 msgstr ""
 
 msgid "Every state"
@@ -2323,6 +2356,9 @@ msgstr ""
 msgid "Import…"
 msgstr ""
 
+msgid "In the background, on the E-cores: cooler and longer on battery, slower when the Mac is busy."
+msgstr ""
+
 msgid "In the background, resumed where it stopped if it is cut; each file's SHA-256 checked there after; then the engine's path set and checked."
 msgstr ""
 
@@ -2429,6 +2465,9 @@ msgid "Its card in Ratings: results, health and rating over every tournament."
 msgstr ""
 
 msgid "Its card, with the options whose default changed, new or gone."
+msgstr ""
+
+msgid "Its engines play on {} (cores: {}, threads: {})."
 msgstr ""
 
 msgid "Its folder {} holds more than {} files: the program goes alone."
@@ -3002,6 +3041,9 @@ msgstr ""
 msgid "No position, game or move found in the text."
 msgstr ""
 
+msgid "No processor is chosen: the engines use every core."
+msgstr ""
+
 msgid "No profile"
 msgstr ""
 
@@ -3055,6 +3097,9 @@ msgstr[1] ""
 msgid "None"
 msgstr ""
 
+msgid "None of the processors chosen exists here (this computer has processors {}): the engines use every core."
+msgstr ""
+
 msgid "None of these engines is in the library under the same name."
 msgstr ""
 
@@ -3089,6 +3134,9 @@ msgid "Not enough memory to draw it."
 msgstr ""
 
 msgid "Not in this game's PGN: its tournament was played with \"{}\" off in the PGN options of the setup."
+msgstr ""
+
+msgid "Not kept on the cores of Settings: {}"
 msgstr ""
 
 msgid "Not shown: the logos are off in Settings › Appearance."
@@ -3169,7 +3217,13 @@ msgstr ""
 msgid "One game"
 msgstr ""
 
+msgid "One game per core chosen ({}): the program and the system keep the other cores."
+msgstr ""
+
 msgid "One game per hardware thread ({} on this machine): a node count or a depth plays the same moves however the cores are shared."
+msgstr ""
+
+msgid "One game per hardware thread of the cores chosen ({}): a node count or a depth plays the same moves however the cores are shared."
 msgstr ""
 
 msgid "One place up in the queue."
@@ -3331,6 +3385,18 @@ msgstr ""
 msgid "OwnBook is set to false on the engines that have it, so that every game is played from the openings of the tournament."
 msgstr ""
 
+msgid "P-cores"
+msgstr ""
+
+msgid "P-cores were chosen, but macOS cannot keep a program on them: the engines use every core."
+msgstr ""
+
+msgid "P-cores were chosen, but this computer has one kind of core: the engines use them all."
+msgstr ""
+
+msgid "P-cores: {}, E-cores: {}"
+msgstr ""
+
 msgid "PGN and misc"
 msgstr ""
 
@@ -3441,7 +3507,7 @@ msgstr ""
 msgid "Pieces: {}"
 msgstr ""
 
-msgid "Pins every game to its own processor, shared by its two engines since they never think at the same time: 2 games keep 2 cores busy and leave the others idle. Useful with a clock, irrelevant to a node count."
+msgid "Pins every game to its own processor, among the cores chosen above, shared by its two engines since they never think at the same time: 2 games keep 2 cores busy and leave the others idle. Useful with a clock, irrelevant to a node count."
 msgstr ""
 
 msgid "Play"
@@ -3564,6 +3630,21 @@ msgid "Processor"
 msgstr ""
 
 msgid "Processor use"
+msgstr ""
+
+msgid "Processor {} does not exist here: this computer has processors {}. The engines use {}."
+msgstr ""
+
+msgid "Processors were chosen, but macOS cannot keep a program on them: the engines use every core."
+msgstr ""
+
+msgid "Processors {}"
+msgstr ""
+
+msgid "Processors {}: one thread of this core only"
+msgstr ""
+
+msgid "Processors: {} · cores: {}."
 msgstr ""
 
 msgid "Profile"
@@ -4563,6 +4644,9 @@ msgid_plural "The Board page: {} cores for its analysis and its games"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "The E-cores, processors {}: slower, cooler, all at the same speed."
+msgstr ""
+
 msgid "The Elo difference {}'s score stands for, with its 95 % interval, counted on the pairs of games as in a match (pentanomial); LOS: the likelihood that it is the stronger team. +{} ={} −{}."
 msgstr ""
 
@@ -4575,6 +4659,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "The Log page: fastchess' output and the program's messages"
+msgstr ""
+
+msgid "The P-cores, processors {}: the fastest, all at the same speed."
 msgstr ""
 
 msgid "The PGN options of the setup, for the tournaments to come."
@@ -4700,6 +4787,9 @@ msgstr ""
 msgid "The endgame starts."
 msgstr ""
 
+msgid "The engine console, the suites, and the analysis and games of the Board page. An engine already running keeps its cores."
+msgstr ""
+
 msgid "The engine does not answer isready."
 msgstr ""
 
@@ -4728,6 +4818,9 @@ msgid "The engine's settings; the console stays open."
 msgstr ""
 
 msgid "The engines are those of {}, kept before the last change."
+msgstr ""
+
+msgid "The engines cannot be kept on {}: {}"
 msgstr ""
 
 msgid "The engines did not report it in this game."
@@ -5718,6 +5811,9 @@ msgstr ""
 msgid "Which library engine each player of the PGN files is, or a separate engine: the choices apply to every PGN file and rating list imported."
 msgstr ""
 
+msgid "Which processors the engines may use, as taskset -c (Linux) or start /affinity (Windows) set them. P-cores and E-cores: the performance and efficiency cores of Intel and Apple. With CPU affinity, each game also gets a core of its own among them."
+msgstr ""
+
 msgid "While a tournament runs, an SSH tunnel built into fastchess-gui gives the page a public https address, without opening a port in the router or installing anything. Only the page is reachable that way, read-only."
 msgstr ""
 
@@ -5788,6 +5884,9 @@ msgid "WinBoard, its own protocol"
 msgstr ""
 
 msgid "Window light"
+msgstr ""
+
+msgid "Windows keeps a program within one group of 64 processors: the engines use those of group {} only."
 msgstr ""
 
 msgid "Winner: {}"
@@ -6363,7 +6462,13 @@ msgstr ""
 msgid "one opening per round"
 msgstr ""
 
+msgid "one per core chosen, for a clock"
+msgstr ""
+
 msgid "one per hardware thread, for a node count or a depth"
+msgstr ""
+
+msgid "one per thread chosen, for a node count or a depth"
 msgstr ""
 
 msgid "opponents within ±"
@@ -6411,6 +6516,12 @@ msgid "players rated {} or more"
 msgstr ""
 
 msgid "preset"
+msgstr ""
+
+msgid "processor numbers, as taskset -c writes them"
+msgstr ""
+
+msgid "processors {}"
 msgstr ""
 
 msgid "random"
@@ -7820,6 +7931,9 @@ msgid "· pairs [0-2]: %d  %d  %d  %d  %d"
 msgstr ""
 
 msgid "· {} lines left out"
+msgstr ""
+
+msgid "“{}” is not a processor number or a range (0-7): the engines use every core."
 msgstr ""
 
 msgid "● Connecting again… ({})"

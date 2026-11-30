@@ -258,6 +258,8 @@ MachineBudget Storage::machineBudget() const {
     b.memory_mb       = std::max(0, setting(s, "budget_memory_mb", 0));
     b.gpus            = std::max(0, setting(s, "budget_gpus", 0));
     b.queue_when_free = setting(s, "queue_when_free", false);
+    b.outside_cores      = setting(s, "outside_cores", std::string("all"));
+    b.outside_cores_list = setting(s, "outside_cores_list", std::string{});
     return b;
 }
 
@@ -267,6 +269,8 @@ void Storage::setMachineBudget(const MachineBudget& budget) const {
     settings["budget_memory_mb"] = budget.memory_mb;
     settings["budget_gpus"]      = budget.gpus;
     settings["queue_when_free"]  = budget.queue_when_free;
+    settings["outside_cores"]      = budget.outside_cores;
+    settings["outside_cores_list"] = budget.outside_cores_list;
     save(root_ / "settings.json", settings);
 }
 

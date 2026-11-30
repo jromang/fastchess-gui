@@ -1066,20 +1066,33 @@ verloren ist; eine feste Zeit pro Zug (`go movetime`, mit derselben Toleranz); e
 eine feste Tiefe in Halbzügen (`go depth`), bei der keine Engine durch Zeit verlieren kann.
 
 ### Parallelität
-<!-- en: concurrency c02ee2cf -->
+<!-- en: concurrency ca1929dc -->
 
 Die Zahl der gleichzeitig gespielten Partien. Im automatischen Modus wird sie beim Start ermittelt:
 
 - feste Knoten oder Tiefe: eine Partie pro Hardware-Thread, da Hyper-Threading die gespielten Züge nicht ändert;
 - mit einer Uhr: physische Kerne − 1, damit sich die Engines nicht gegenseitig bremsen.
 
-Die Zeile der Einrichtung und der Hinweis unter dem Feld sagen, welche Regel die Zahl bestimmt hat. *CPU-Affinität* (standardmäßig aus;
-nicht unter macOS, das keine hat) bindet jede Partie an einen Prozessor, den sich ihre beiden Engines teilen, da sie
-nie gleichzeitig denken. fastchess unterstützt das nur für Engines mit einem Thread, daher wird es automatisch
-ausgeschaltet, wenn eine Engine `Threads` > 1 hat. Eine Warnung erscheint, wenn Parallelität × Threads die
-Hardware-Threads übersteigt (oder, mit einer Uhr, die physischen Kerne). *Spielen auf* wählt die Maschine, auf der das
-Turnier spielt (siehe [Ein Turnier auf einer Maschine](#ein-turnier-auf-einer-maschine)).
+*Kerne* wählt die Prozessoren, die die Engines nutzen dürfen: *Alle Kerne* (die Vorgabe), *P-Kerne* oder *E-Kerne* auf
+einem Rechner, der beide hat (Intel seit der 12. Generation, Apple Silicon, die big- und LITTLE-Kerne von ARM), oder
+*Ausgewählt…*: eine Liste, wie `taskset -c` sie schreibt (`0-7,16-23`), mit einer Karte der Kerne, gruppiert nach dem
+Cache, den sie teilen; ein Klick nimmt einen Kern hinzu oder heraus, der Name einer Gruppe wählt nur diese Gruppe (die
+Hälfte eines X3D-Prozessors mit dem großen Cache mit einem Klick). Der Prozess des Turniers hält sich daran, und ebenso
+die Engines, die er startet. Unter macOS, das kein Programm auf bestimmten Kernen hält, lässt *E-Kerne* die Engines im
+Hintergrund laufen, wie `taskpolicy -b`: kühler und längere Akkulaufzeit, langsamer, wenn der Mac beschäftigt ist; es
+gibt dort weder *P-Kerne* noch *Ausgewählt…*. Auf einem Teil der Kerne ist die automatische Zahl eine Partie pro
+gewähltem Kern mit Uhr, eine pro gewähltem Thread bei fester Knotenzahl oder Tiefe, und das Feld endet bei den gewählten
+Threads. Ein Turnier behält seine Wahl, die seine Zeile in den Listen und seine Kopfzeile zeigen: auf einem Rechner
+fortgesetzt, der ihr nicht folgen kann (P-Kerne auf einem Rechner mit nur einer Art von Kernen, ein fehlender
+Prozessor), spielt es auf allen Kernen und sagt das in seiner Kopfzeile und in seinem Protokoll. Ein Turnier auf einem
+Rechner der **Einstellungen** hat keine *Kerne*.
 
+Die Zeile der Einrichtung und der Hinweis unter dem Feld sagen, welche Regel die Zahl bestimmt hat. *CPU-Affinität*
+(standardmäßig aus; nicht unter macOS, das keine hat) bindet jede Partie an einen Prozessor unter den gewählten Kernen,
+den sich ihre beiden Engines teilen, da sie nie gleichzeitig denken. fastchess unterstützt das nur für Engines mit einem
+Thread, daher wird es automatisch ausgeschaltet, wenn eine Engine `Threads` > 1 hat. Eine Warnung erscheint, wenn
+Parallelität × Threads die Hardware-Threads übersteigt (oder, mit einer Uhr, die physischen Kerne). *Spielen auf* wählt
+die Maschine, auf der das Turnier spielt (siehe [Ein Turnier auf einer Maschine](#ein-turnier-auf-einer-maschine)).
 ### Eröffnungen
 <!-- en: openings 44656411 -->
 
@@ -1436,7 +1449,7 @@ gebaut wurde oder verschwunden ist, wird im Kopf des fortgesetzten Turniers gena
 nächsten Partien spielt das Programm, wie es jetzt ist, mit den Optionen, die das Turnier ihm gegeben hat.
 
 ### Mehrere Turniere gleichzeitig
-<!-- en: several-tournaments-at-once df7ce566 -->
+<!-- en: several-tournaments-at-once c410f85f -->
 
 Mehrere Turniere können nebeneinander spielen: ein Gauntlet neben einem SPRT, zwei Gauntlets gleichzeitig. *Start* auf
 der Seite *Neues Turnier* startet ein weiteres, während andere spielen; *Fortsetzen* setzt eines neben ihnen fort.
@@ -1470,6 +1483,10 @@ noch belegt (64 MB und 8 MB pro Thread), in das passen, was die spielenden Parti
 (*Speicher für die Engines* in den **Einstellungen**, standardmäßig 75 % des eingebauten Speichers), das sich die
 Turniere teilen. Die Zusammenfassung der Einrichtung sagt, wie viele Partien das Budget gleichzeitig zulässt, und die
 Karte *Zustand* der Startseite, wenn Partien auf Speicher warten.
+
+**Kerne außerhalb von Turnieren**: dieselbe Wahl wie die *Kerne* eines Turniers, in den **Einstellungen**, für die
+Engines, die außerhalb eines Turniers starten: die Engine-Konsole, die Suiten sowie die Analyse und die Partien der
+Seite Brett. Jede Engine übernimmt sie beim Start; eine bereits laufende Engine behält ihre Kerne.
 
 **GPUs**: Eine Engine, die auf ihrer Karte mit *Nutzt eine GPU* markiert ist (eine Netzwerk-Engine wie Lc0), zählt
 gegen die *GPUs* der **Einstellungen**: Es spielen nie mehr solche Engines gleichzeitig, als es GPUs gibt, in einem

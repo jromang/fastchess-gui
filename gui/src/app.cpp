@@ -1,5 +1,6 @@
 #include "app.hpp"
 
+#include "cores.hpp"
 #include "engine_hub.hpp"
 
 #include <algorithm>
@@ -83,6 +84,7 @@ App::App(SDL_Window* window, Storage storage, CpuTopology topology, AppOptions o
     unfinished_ = unfinishedMatch(storage_.runsDir());
     queue_      = storage_.loadQueue();
     budget_setting_ = storage_.machineBudget();
+    applyOutsideCores();
     if (const auto memory = systemMemory()) installed_mb_ = memory->total_mb;
     loadMachines();
     // The engines that run on a machine are on its list of engines too (an engines.json written by hand, an older
@@ -727,8 +729,10 @@ void App::startRun() {
     resume_guarded_  = false;
     const auto& info = run_->info();
     storage_.setRunningMarker(RunningMarker{runMarkerDir(), false});
+    const auto where = (info.cores.empty() ? std::string() : ", " + coresLabel(info.cores)) +
+                       (info.affinity ? TR(", CPU affinity") : "");
     Console::instance().add(trf("Started: {}, {}, {} concurrent games{}. Folder: {}", info.name, info.limit_text,
-                                info.concurrency, info.affinity ? TR(", CPU affinity") : "", info.dir.string()));
+                                info.concurrency, where, info.dir.string()));
 }
 
 void App::resumeRun(bool at_launch) {
