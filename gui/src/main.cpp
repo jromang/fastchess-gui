@@ -597,6 +597,9 @@ int run(const Args& args, int argc, char** argv) {
                         app.onDisplayScale(std::max(1.0f, SDL_GetDisplayContentScale(display)));
                     }
                 }
+                // Shown again, uncovered, resized, moved to another screen: the window's pixels may be lost.
+                if (event.type >= SDL_EVENT_WINDOW_FIRST && event.type <= SDL_EVENT_WINDOW_LAST)
+                    fcg::render::forceDraw();
                 if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED &&
                     event.window.windowID == SDL_GetWindowID(window)) {
                     app.requestQuit();
@@ -620,6 +623,7 @@ int run(const Args& args, int argc, char** argv) {
             app.frame();
 
             ImGui::Render();
+            if (!shots.empty()) fcg::render::forceDraw();  // a screenshot reads the frame drawn
             int fb_w = 0, fb_h = 0;
             SDL_GetWindowSizeInPixels(window, &fb_w, &fb_h);
             fcg::render::draw(fb_w, fb_h);

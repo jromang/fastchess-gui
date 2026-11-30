@@ -29,10 +29,17 @@ void initBackends();
 
 // The frame: before ImGui::NewFrame(), after ImGui::Render() (the window cleared, then the UI), the windows dragged
 // out of the main one, and the frame shown.
+// Where drawing costs the processor (SDL's software driver, or OpenGL by a software rasterizer such as Mesa's
+// llvmpipe, on a computer without a graphics card), a frame like the last one is neither drawn nor shown again, and
+// what moves on its own (clocks, boards, charts) is drawn 15 times a second rather than 30 while the user does nothing:
+// the window keeps the frame it shows.
 void newFrame();
 void draw(int fb_width, int fb_height);
 void drawViewports();
 void present();
+// The next frame drawn and shown whatever it holds: after a window event (shown again, uncovered, resized), for a
+// screenshot, or when a texture's pixels changed under the same frame (the 3D board refining its image).
+void forceDraw();
 // Saves what draw() drew as a PNG file, between draw() and present().
 bool screenshot(const std::string& file, int fb_width, int fb_height);
 
@@ -62,6 +69,10 @@ void destroyTexture(ImTextureID texture);
 // Whether a texture drawn much smaller than its size stays smooth. When not, smaller images look better made by the
 // caller.
 [[nodiscard]] bool mipmapped();
+
+// Whether OpenGL's GL_RENDERER string names a rasterizer that draws on the processor: Mesa's llvmpipe or softpipe,
+// Apple's software renderer, Windows' Microsoft Basic Render Driver (through Mesa's D3D12 driver).
+[[nodiscard]] bool softwareRasterizer(std::string renderer);
 
 // Whether an OpenGL version string ("4.6 (Core Profile) Mesa 24.2", "3.1.0 - Build ...") is at least major.minor.
 // OpenGL ES strings ("OpenGL ES 3.2 ...") are not desktop OpenGL: false.

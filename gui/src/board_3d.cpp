@@ -266,8 +266,10 @@ Board3d::Input Board3d::draw(const std::array<chess::Piece, 64>& pieces, float s
     const bool still = now - last_move_ >= STILL_AFTER;
     if (still && r.scale() == 1 && r.passMs() > 0) full_pass_ = r.passMs();
     // Minimized, the window shows nothing: nothing drawn.
-    if (io.DisplaySize.x > 0 && io.DisplaySize.y > 0)
-        r.render(pixels, pixels, BUDGET_MS, still ? 1 : previewScale(full_pass_));
+    // Its pixels change under the same frame: drawn even where a frame like the last one is not (renderer.hpp).
+    if (io.DisplaySize.x > 0 && io.DisplaySize.y > 0 &&
+        r.render(pixels, pixels, BUDGET_MS, still ? 1 : previewScale(full_pass_)))
+        render::forceDraw();
 
     auto* dl = ImGui::GetWindowDrawList();
     if (bar) drawEvalBar(dl, top, size, decor.eval_white, decor.flipped);

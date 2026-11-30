@@ -1,6 +1,7 @@
 #include "renderer.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
@@ -37,8 +38,11 @@ struct State {
     SDL_Renderer* renderer   = nullptr;
     bool backends            = false;
     bool software            = false;  // SDL's software driver
-    std::uint64_t last_frame = 0;      // frameHash() of the frame the software driver drew last, and when
+    bool software_gl         = false;  // OpenGL by a software rasterizer (llvmpipe)
+    std::uint64_t last_frame = 0;      // frameHash() of the frame drawn last where drawing is costly, and when
     std::chrono::steady_clock::time_point last_draw{};
+    bool skipped = false;     // the frame was not drawn: not shown either
+    bool force   = true;      // the next frame is drawn whatever it holds
     std::string gl_renderer;  // GL_RENDERER: the graphics card, or Mesa's llvmpipe
     std::string gl_version;   // GL_VERSION
     std::string fallback;
@@ -219,6 +223,7 @@ bool openGl(const char* title, int width, int height, SDL_WindowFlags flags, std
     g.gl_context  = context;
     g.gl_renderer = glString(gl::RENDERER);
     g.gl_version  = version;
+    g.software_gl = softwareRasterizer(g.gl_renderer);
     return true;
 }
 
@@ -323,28 +328,36 @@ void newFrame() {
     ImGui_ImplSDL3_NewFrame();
 }
 
+// Whether the frame ImGui made is to be drawn where drawing costs the processor: one like the last one is not, and
+// one that changed only 66 ms after the last one drawn is not while the user does nothing.
+bool worthDrawing(ImDrawData* draw_data, int fb_width, int fb_height) {
+    if (!g.software && !g.software_gl) return true;
+    const auto hash = frameHash(draw_data, fb_width, fb_height);
+    const auto now  = std::chrono::steady_clock::now();
+    if (!g.force) {
+        if (hash != 0 && hash == g.last_frame) return false;
+        if (hash != 0 && now - g.last_draw < std::chrono::milliseconds(66) && !userActive()) return false;
+    }
+    g.force      = false;
+    g.last_frame = hash;
+    g.last_draw  = now;
+    return true;
+}
+
 void draw(int fb_width, int fb_height) {
     constexpr float R = 0.08f, G = 0.09f, B = 0.10f;
+    ImDrawData* draw_data = ImGui::GetDrawData();
+    // The software driver keeps the last frame in the window's pixels; OpenGL keeps the frame shown while no other is
+    // swapped in (present() swaps only a frame drawn).
+    g.skipped = !worthDrawing(draw_data, fb_width, fb_height);
+    if (g.skipped) return;
     if (g.path == Path::OpenGL) {
         const auto& f = gl::fn();
         f.Viewport(0, 0, fb_width, fb_height);
         f.ClearColor(R, G, B, 1.0f);
         f.Clear(gl::COLOR_BUFFER_BIT);
-        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+        ImGui_ImplOpenGL3_RenderDrawData(draw_data);
     } else if (g.path == Path::Sdl) {
-        ImDrawData* draw_data = ImGui::GetDrawData();
-        // The software driver keeps the last frame in the window's pixels, and drawing one costs the processor: a
-        // frame like the last one, most of them on a page where nothing moves, is not drawn again, and what moves
-        // on its own (clocks, boards, charts) is drawn 15 times a second rather than 30 while the user does
-        // nothing. (Other drivers may lose the frame shown, and draw on the graphics card.)
-        if (g.software) {
-            const auto hash = frameHash(draw_data, fb_width, fb_height);
-            const auto now  = std::chrono::steady_clock::now();
-            if (hash != 0 && hash == g.last_frame) return;
-            if (hash != 0 && now - g.last_draw < std::chrono::milliseconds(66) && !userActive()) return;
-            g.last_frame = hash;
-            g.last_draw  = now;
-        }
         SDL_SetRenderDrawColorFloat(g.renderer, R, G, B, 1.0f);
         SDL_RenderClear(g.renderer);
         drawSdl(draw_data);
@@ -360,8 +373,11 @@ void drawViewports() {
     SDL_GL_MakeCurrent(current_window, current_context);
 }
 
+void forceDraw() { g.force = true; }
+
 void present() {
     if (g.path == Path::OpenGL) {
+        if (g.skipped) return;  // the back buffer holds an older frame
         SDL_GL_SwapWindow(g.window);
     } else if (g.path == Path::Sdl) {
         SDL_RenderPresent(g.renderer);
@@ -463,6 +479,13 @@ void destroyTexture(ImTextureID texture) {
 }
 
 bool mipmapped() { return g.path == Path::OpenGL; }
+
+bool softwareRasterizer(std::string renderer) {
+    for (auto& c : renderer) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    for (const char* name : {"llvmpipe", "softpipe", "software", "basic render"})
+        if (renderer.find(name) != std::string::npos) return true;
+    return false;
+}
 
 bool glVersionAtLeast(const char* version, int major, int minor) {
     int got_major = 0, got_minor = 0;

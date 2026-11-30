@@ -38,6 +38,18 @@ TEST_CASE("renderer: OpenGL version strings, desktop OpenGL 3.2 or later") {
     CHECK_FALSE(render::glVersionAtLeast(nullptr, 3, 2));
 }
 
+TEST_CASE("renderer: OpenGL drawn by the processor, told by its renderer's name") {
+    // A computer without a graphics card: each frame costs the processor, so a frame like the last one is not drawn.
+    CHECK(render::softwareRasterizer("llvmpipe (LLVM 20.1.2, 256 bits)"));
+    CHECK(render::softwareRasterizer("softpipe"));
+    CHECK(render::softwareRasterizer("Apple Software Renderer"));
+    CHECK(render::softwareRasterizer("D3D12 (Microsoft Basic Render Driver)"));
+    CHECK_FALSE(render::softwareRasterizer("NVIDIA GeForce RTX 5080/PCIe/SSE2"));
+    CHECK_FALSE(render::softwareRasterizer("AMD Radeon Graphics (radeonsi, gfx1103_r1, LLVM 19.1.7, DRM 3.61)"));
+    CHECK_FALSE(render::softwareRasterizer("Mesa Intel(R) UHD Graphics 620 (KBL GT2)"));
+    CHECK_FALSE(render::softwareRasterizer("Apple M2"));
+}
+
 TEST_CASE("renderer: software rendering is kept in settings.json, off by default") {
     const auto root =
         fs::temp_directory_path() /
