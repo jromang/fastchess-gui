@@ -202,7 +202,8 @@ CpuTopology detect() {
                 }
             }
             if (!core.processors.empty()) {
-                classes.push_back(entry->Processor.EfficiencyClass);
+                // EfficiencyClass, the byte after Flags: older headers call it Reserved[0].
+                classes.push_back(reinterpret_cast<const BYTE*>(&entry->Processor)[1]);
                 cores.push_back(std::move(core));
             }
         } else if (entry->Relationship == RelationCache && entry->Cache.Level == 3) {

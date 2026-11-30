@@ -2,12 +2,14 @@
 
 #include <algorithm>
 #include <cerrno>
+#include <chrono>
 #include <cstring>
 #include <filesystem>
 #include <map>
 #include <mutex>
 
 #include <fmt/format.h>
+#include <core/globals/globals.hpp>
 
 #include "i18n.hpp"
 
@@ -294,6 +296,31 @@ std::string restrictProcess(int64_t pid, const CoreSet& set) {
     if (sched_setaffinity(static_cast<pid_t>(who), sizeof(mask), &mask) == 0) return {};
     return std::strerror(error ? error : errno);
 #endif
+}
+
+BackgroundEngines::BackgroundEngines() {
+#ifdef __APPLE__
+    thread_ = std::thread([this] {
+        std::set<int> done;
+        while (!stop_) {
+            std::set<int> listed;
+            fastchess::process_list.lock();
+            for (const auto& p : fastchess::process_list) listed.insert(p.identifier);
+            fastchess::process_list.unlock();
+            for (const int pid : listed) {
+                if (done.insert(pid).second) setpriority(PRIO_DARWIN_PROCESS, static_cast<id_t>(pid), PRIO_DARWIN_BG);
+            }
+            // A number no longer listed may come back for another process.
+            for (auto it = done.begin(); it != done.end();) it = listed.count(*it) ? std::next(it) : done.erase(it);
+            for (int i = 0; i < 5 && !stop_; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        }
+    });
+#endif
+}
+
+BackgroundEngines::~BackgroundEngines() {
+    stop_ = true;
+    if (thread_.joinable()) thread_.join();
 }
 
 namespace {

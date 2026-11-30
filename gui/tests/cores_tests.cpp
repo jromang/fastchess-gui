@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include <core/globals/globals.hpp>
 #include <json.hpp>
 #include <tour/model.hpp>
 
@@ -341,35 +342,37 @@ TEST_CASE("cores: a running process kept on a set, with the engines it starts af
     waitpid(pid, &status, 0);
     fs::remove(child_file);
 #elif defined(__APPLE__)
-    // The background policy (taskpolicy -b), and a child started afterwards inherits it: a child of ours keeps
-    // itself in the background, then starts its own.
-    int fds[2];
-    REQUIRE(pipe(fds) == 0);
-    const pid_t pid = fork();
-    REQUIRE(pid >= 0);
-    if (pid == 0) {
-        CoreSet set;
-        set.whole      = false;
-        set.background = true;
-        if (!restrictProcess(0, set).empty()) _exit(1);
-        pid_t grandchild   = 0;
-        const char* argv[] = {"/bin/sleep", "5", nullptr};
-        if (posix_spawn(&grandchild, "/bin/sleep", nullptr, nullptr, const_cast<char**>(argv), environ) != 0) _exit(2);
-        (void)!write(fds[1], &grandchild, sizeof(grandchild));
-        _exit(0);
-    }
-    close(fds[1]);
-    pid_t grandchild = 0;
-    REQUIRE(read(fds[0], &grandchild, sizeof(grandchild)) == static_cast<ssize_t>(sizeof(grandchild)));
-    close(fds[0]);
+    // The background policy (taskpolicy -b), given to a running process: it shows from outside.
+    pid_t pid          = 0;
+    const char* argv[] = {"/bin/sleep", "5", nullptr};
+    REQUIRE(posix_spawn(&pid, "/bin/sleep", nullptr, nullptr, const_cast<char**>(argv), environ) == 0);
+    CoreSet set;
+    set.whole      = false;
+    set.background = true;
+    CHECK(restrictProcess(pid, set).empty());
+    CHECK(getpriority(PRIO_DARWIN_PROCESS, pid) != 0);
+    kill(pid, SIGKILL);
     int status = 0;
     waitpid(pid, &status, 0);
-    CHECK(WIFEXITED(status));
-    CHECK(WEXITSTATUS(status) == 0);
-    REQUIRE(grandchild > 0);
-    errno = 0;
-    CHECK(getpriority(PRIO_DARWIN_PROCESS, grandchild) != 0);
-    kill(grandchild, SIGKILL);
+
+    // The engines a tournament's process starts, found on fastchess' list: each gets it.
+    pid_t engine = 0;
+    REQUIRE(posix_spawn(&engine, "/bin/sleep", nullptr, nullptr, const_cast<char**>(argv), environ) == 0);
+    CHECK(getpriority(PRIO_DARWIN_PROCESS, engine) == 0);
+    fastchess::process_list.push(fastchess::ProcessInformation{engine, -1});
+    {
+        BackgroundEngines background;
+        bool seen = false;
+        for (int i = 0; i < 200 && !seen; ++i) {
+            seen = getpriority(PRIO_DARWIN_PROCESS, engine) != 0;
+            if (!seen) usleep(10000);
+        }
+        CHECK(seen);
+    }
+    fastchess::process_list.remove_if(
+        [engine](const fastchess::ProcessInformation& p) { return p.identifier == engine; });
+    kill(engine, SIGKILL);
+    waitpid(engine, &status, 0);
 #elif defined(_WIN32)
     // This process kept on the processors of its group it already has: the mask asked is the mask it gets.
     DWORD_PTR process_mask = 0, system_mask = 0;

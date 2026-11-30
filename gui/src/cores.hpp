@@ -4,10 +4,12 @@
 // the one of the engines started outside tournaments, in Settings. A choice is resolved on the machine at hand, then
 // applied to a process, whose children inherit it.
 
+#include <atomic>
 #include <cstdint>
 #include <set>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <vector>
 
 #include "topology.hpp"
@@ -58,6 +60,21 @@ struct CoreSet {
 // macOS the background policy. 0: this process. The children it starts afterwards inherit it. Empty when done, or
 // why not.
 [[nodiscard]] std::string restrictProcess(int64_t pid, const CoreSet& set);
+
+// macOS: keeps in the background every engine this process starts through fastchess, while it lives. The policy a
+// process sets on itself does not show on its children from outside: each engine gets its own, found on fastchess'
+// list of processes four times a second. Elsewhere it does nothing (the children inherit the affinity).
+class BackgroundEngines {
+   public:
+    BackgroundEngines();
+    ~BackgroundEngines();
+    BackgroundEngines(const BackgroundEngines&)            = delete;
+    BackgroundEngines& operator=(const BackgroundEngines&) = delete;
+
+   private:
+    std::atomic_bool stop_{false};
+    std::thread thread_;
+};
 
 // The engines started outside tournaments (the console, the suites, the Board page): the window sets it from
 // Settings, and each engine takes it as it starts.

@@ -8,6 +8,7 @@
 #include <deque>
 #include <functional>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <set>
@@ -365,18 +366,21 @@ std::unique_ptr<tour::TournamentState> createTournament(const MatchSetup& setup,
 
 // Keeps this process on the tournament's cores, and so the engines it starts, which inherit them (#181). What it
 // says goes to `say`, a warning when the choice cannot be followed here.
-void keepToCores(const tour::TournamentSpec& spec, const CpuTopology& topology,
-                 const std::function<void(const std::string&, bool)>& say) {
-    if (spec.cores.empty()) return;
+// On macOS, the engines are kept in the background one by one, by what it returns, while it lives.
+std::unique_ptr<BackgroundEngines> keepToCores(const tour::TournamentSpec& spec, const CpuTopology& topology,
+                                               const std::function<void(const std::string&, bool)>& say) {
+    if (spec.cores.empty()) return nullptr;
     const auto cores = resolveSpecCores(topology, spec.cores);
     if (!cores.note.empty()) say(cores.note, true);
-    if (cores.whole) return;
+    if (cores.whole) return nullptr;
+    auto background = cores.background ? std::make_unique<BackgroundEngines>() : nullptr;
     if (const auto why = restrictProcess(0, cores); !why.empty()) {
         say(trf("The engines cannot be kept on {}: {}", coresLabel(spec.cores), why), true);
     } else {
         say(trf("Its engines play on {} (cores: {}, threads: {}).", coresLabel(spec.cores), cores.cores, cores.threads),
             false);
     }
+    return background;
 }
 
 }  // namespace
@@ -624,7 +628,7 @@ int runHeadless(const std::string& target, const Storage& storage, const CpuTopo
 
     // fastchess first: its CPU affinity takes the cores chosen among all of them, before this process keeps to them.
     configureFastchess(state->spec());
-    keepToCores(state->spec(), topology, [](const std::string& text, bool warning) {
+    const auto background = keepToCores(state->spec(), topology, [](const std::string& text, bool warning) {
         std::fprintf(warning ? stderr : stdout, "%s%s\n", warning ? "warning: " : "", text.c_str());
     });
     const auto allowance = profileAllowance(storage);
@@ -1009,8 +1013,9 @@ int runControlled(const std::string& target, const Storage& storage, const Headl
 
     // fastchess first: its CPU affinity takes the cores chosen among all of them, before this process keeps to them.
     configureFastchess(state->spec());
-    keepToCores(state->spec(), detectTopology(),
-                [](const std::string& text, bool warning) { Console::instance().add(text, warning); });
+    const auto background = keepToCores(state->spec(), detectTopology(), [](const std::string& text, bool warning) {
+        Console::instance().add(text, warning);
+    });
     const auto error    = playTournament(*state, &observer, &observer, [&](tour::Runner* r) {
         std::lock_guard<std::mutex> lock(runner_mutex);
         runner = r;
