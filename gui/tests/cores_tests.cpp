@@ -10,6 +10,9 @@
 #include <vector>
 
 #include <core/globals/globals.hpp>
+#ifdef __APPLE__
+#    include <engine/process/process_posix.hpp>  // fastchess::process_list
+#endif
 #include <json.hpp>
 #include <tour/model.hpp>
 
