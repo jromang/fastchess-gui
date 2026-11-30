@@ -439,6 +439,9 @@ void logPath() {
 
 ImTextureID createTexture(int width, int height, const unsigned char* rgba) {
     if (width <= 0 || height <= 0 || !rgba) return ImTextureID_Invalid;
+    // A new texture can take the name, or the address, of one just destroyed: a frame that draws it would look like
+    // the last one.
+    g.force = true;
     if (g.path == Path::OpenGL) {
         const auto& f      = gl::fn();
         gl::GLuint texture = 0;

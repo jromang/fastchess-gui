@@ -38,7 +38,8 @@ void draw(int fb_width, int fb_height);
 void drawViewports();
 void present();
 // The next frame drawn and shown whatever it holds: after a window event (shown again, uncovered, resized), for a
-// screenshot, or when a texture's pixels changed under the same frame (the 3D board refining its image).
+// screenshot, or when a texture's pixels changed under the same frame (the 3D board refining its image, a texture
+// made under the name of one destroyed: createTexture() calls it).
 void forceDraw();
 // Saves what draw() drew as a PNG file, between draw() and present().
 bool screenshot(const std::string& file, int fb_width, int fb_height);
