@@ -345,7 +345,14 @@ TEST_CASE("cores: a running process kept on a set, with the engines it starts af
     waitpid(pid, &status, 0);
     fs::remove(child_file);
 #elif defined(__APPLE__)
-    // The background policy (taskpolicy -b), given to a running process: it shows from outside.
+    // The background policy (taskpolicy -b), given to a running process: it shows from outside, a moment later.
+    const auto inBackground = [](pid_t p) {
+        for (int i = 0; i < 500; ++i) {
+            if (getpriority(PRIO_DARWIN_PROCESS, p) != 0) return true;
+            usleep(10000);
+        }
+        return false;
+    };
     pid_t pid          = 0;
     const char* argv[] = {"/bin/sleep", "5", nullptr};
     REQUIRE(posix_spawn(&pid, "/bin/sleep", nullptr, nullptr, const_cast<char**>(argv), environ) == 0);
@@ -353,7 +360,7 @@ TEST_CASE("cores: a running process kept on a set, with the engines it starts af
     set.whole      = false;
     set.background = true;
     CHECK(restrictProcess(pid, set).empty());
-    CHECK(getpriority(PRIO_DARWIN_PROCESS, pid) != 0);
+    CHECK(inBackground(pid));
     kill(pid, SIGKILL);
     int status = 0;
     waitpid(pid, &status, 0);
@@ -365,12 +372,7 @@ TEST_CASE("cores: a running process kept on a set, with the engines it starts af
     fastchess::process_list.push(fastchess::ProcessInformation{engine, -1});
     {
         BackgroundEngines background;
-        bool seen = false;
-        for (int i = 0; i < 200 && !seen; ++i) {
-            seen = getpriority(PRIO_DARWIN_PROCESS, engine) != 0;
-            if (!seen) usleep(10000);
-        }
-        CHECK(seen);
+        CHECK(inBackground(engine));
     }
     fastchess::process_list.remove_if(
         [engine](const fastchess::ProcessInformation& p) { return p.identifier == engine; });
