@@ -30,8 +30,10 @@
 #    include <unistd.h>
 extern char** environ;
 #elif defined(__APPLE__)
+#    include <libproc.h>
 #    include <signal.h>
 #    include <spawn.h>
+#    include <sys/proc_info.h>
 #    include <sys/resource.h>
 #    include <sys/wait.h>
 #    include <unistd.h>
@@ -345,22 +347,30 @@ TEST_CASE("cores: a running process kept on a set, with the engines it starts af
     waitpid(pid, &status, 0);
     fs::remove(child_file);
 #elif defined(__APPLE__)
-    // The background policy (taskpolicy -b), given to a running process: it shows from outside, a moment later.
-    const auto inBackground = [](pid_t p) {
-        for (int i = 0; i < 500; ++i) {
-            if (getpriority(PRIO_DARWIN_PROCESS, p) != 0) return true;
+    // The background policy (taskpolicy -b), given to a running process, as the kernel reports it on the process
+    // (ps's flags); a moment may pass before it shows.
+    const auto flags = [](pid_t p) -> uint32_t {
+        proc_bsdinfo info{};
+        return proc_pidinfo(p, PROC_PIDTBSDINFO, 0, &info, PROC_PIDTBSDINFO_SIZE) == PROC_PIDTBSDINFO_SIZE
+                   ? info.pbi_flags
+                   : 0;
+    };
+    const auto inBackground = [&](pid_t p) {
+        for (int i = 0; i < 1000; ++i) {
+            if (flags(p) & (PROC_FLAG_DARWINBG | PROC_FLAG_EXT_DARWINBG)) return true;
             usleep(10000);
         }
         return false;
     };
     pid_t pid          = 0;
-    const char* argv[] = {"/bin/sleep", "5", nullptr};
+    const char* argv[] = {"/bin/sleep", "60", nullptr};
     REQUIRE(posix_spawn(&pid, "/bin/sleep", nullptr, nullptr, const_cast<char**>(argv), environ) == 0);
+    CHECK_FALSE(flags(pid) & (PROC_FLAG_DARWINBG | PROC_FLAG_EXT_DARWINBG));
     CoreSet set;
     set.whole      = false;
     set.background = true;
     CHECK(restrictProcess(pid, set).empty());
-    CHECK(inBackground(pid));
+    CHECK_MESSAGE(inBackground(pid), "flags ", flags(pid));
     kill(pid, SIGKILL);
     int status = 0;
     waitpid(pid, &status, 0);
@@ -368,11 +378,10 @@ TEST_CASE("cores: a running process kept on a set, with the engines it starts af
     // The engines a tournament's process starts, found on fastchess' list: each gets it.
     pid_t engine = 0;
     REQUIRE(posix_spawn(&engine, "/bin/sleep", nullptr, nullptr, const_cast<char**>(argv), environ) == 0);
-    CHECK(getpriority(PRIO_DARWIN_PROCESS, engine) == 0);
     fastchess::process_list.push(fastchess::ProcessInformation{engine, -1});
     {
         BackgroundEngines background;
-        CHECK(inBackground(engine));
+        CHECK_MESSAGE(inBackground(engine), "flags ", flags(engine));
     }
     fastchess::process_list.remove_if(
         [engine](const fastchess::ProcessInformation& p) { return p.identifier == engine; });
