@@ -1677,8 +1677,9 @@ void App::drawSetupSummary() {
     const int concurrency  = fcg::setupConcurrency(setup_, topology_);
     if (const auto seconds = plannedSeconds(setup_, topology_)) {
         ImGui::Spacing();
-        ImGui::TextWrapped("%s",
-                           trf("About {} with {} games at a time", ui::formatDuration(*seconds), concurrency).c_str());
+        ImGui::TextWrapped("%s", trn("About {} with {} game at a time", "About {} with {} games at a time",
+                                     static_cast<uint64_t>(concurrency), ui::formatDuration(*seconds), concurrency)
+                                     .c_str());
         itemHelp(concurrencyRule(false));
     }
 

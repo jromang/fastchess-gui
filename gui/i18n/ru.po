@@ -422,8 +422,11 @@ msgstr "API-токен (с правом study:write)"
 msgid "About {} games if the change is worth elo0, {} if it is worth elo1."
 msgstr "Партий: около {}, если изменение стоит elo0, около {} — если elo1."
 
-msgid "About {} with {} games at a time"
-msgstr "Около {}; одновременных партий: {}"
+msgid "About {} with {} game at a time"
+msgid_plural "About {} with {} games at a time"
+msgstr[0] "Около {}; одновременных партий: {}"
+msgstr[1] "Около {}; одновременных партий: {}"
+msgstr[2] "Около {}; одновременных партий: {}"
 
 msgid "About {} {}"
 msgstr "Примерно {} {}"

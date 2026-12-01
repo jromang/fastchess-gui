@@ -418,8 +418,10 @@ msgstr "Jeton d'API (avec la permission study:write)"
 msgid "About {} games if the change is worth elo0, {} if it is worth elo1."
 msgstr "Environ {} parties si le changement vaut elo0, {} s'il vaut elo1."
 
-msgid "About {} with {} games at a time"
-msgstr "Environ {} avec {} parties simultanées"
+msgid "About {} with {} game at a time"
+msgid_plural "About {} with {} games at a time"
+msgstr[0] "Environ {} avec {} partie à la fois"
+msgstr[1] "Environ {} avec {} parties à la fois"
 
 msgid "About {} {}"
 msgstr "Environ {} {}"

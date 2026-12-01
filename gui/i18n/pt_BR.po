@@ -418,8 +418,10 @@ msgstr "Token de API (com o escopo study:write)"
 msgid "About {} games if the change is worth elo0, {} if it is worth elo1."
 msgstr "Cerca de {} partidas se a mudança valer elo0, {} se valer elo1."
 
-msgid "About {} with {} games at a time"
-msgstr "Cerca de {} com {} partidas simultâneas"
+msgid "About {} with {} game at a time"
+msgid_plural "About {} with {} games at a time"
+msgstr[0] "Cerca de {} com {} partida por vez"
+msgstr[1] "Cerca de {} com {} partidas por vez"
 
 msgid "About {} {}"
 msgstr "Cerca de {} {}"

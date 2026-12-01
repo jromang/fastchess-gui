@@ -418,8 +418,10 @@ msgstr ""
 msgid "About {} games if the change is worth elo0, {} if it is worth elo1."
 msgstr ""
 
-msgid "About {} with {} games at a time"
-msgstr ""
+msgid "About {} with {} game at a time"
+msgid_plural "About {} with {} games at a time"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "About {} {}"
 msgstr ""

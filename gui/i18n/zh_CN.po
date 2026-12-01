@@ -414,8 +414,9 @@ msgstr "API 令牌（需要 study:write 权限）"
 msgid "About {} games if the change is worth elo0, {} if it is worth elo1."
 msgstr "如果改动价值 elo0，约需 {} 局；如果价值 elo1，约需 {} 局。"
 
-msgid "About {} with {} games at a time"
-msgstr "约 {}，同时进行 {} 局"
+msgid "About {} with {} game at a time"
+msgid_plural "About {} with {} games at a time"
+msgstr[0] "约 {}，同时进行 {} 局"
 
 msgid "About {} {}"
 msgstr "约 {} {}"
