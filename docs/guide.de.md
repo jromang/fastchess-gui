@@ -860,7 +860,7 @@ spielt es; **Zur Warteschlange hinzufügen** hebt es für später auf (siehe
 [Warteschlange und Neustart](#warteschlange-und-neustart)).
 
 ### Die Zusammenfassung und ihre Prüfungen
-<!-- en: the-summary-and-its-checks 5609344a -->
+<!-- en: the-summary-and-its-checks d0557940 -->
 
 Die Zusammenfassung gibt den Speicher an, den die Hashtabellen belegen können: zwei Engine-Prozesse pro gleichzeitig
 gespielter Partie und die Engines, die auf ihre nächste Partie warten, jeweils mit ihrem `Hash`. Übersteigt dieser
@@ -879,11 +879,14 @@ Befehlspalette listet dieselben Behebungen auf):
 - ein Programm oder ein Arbeitsverzeichnis, das nicht gefunden wird: *Engine öffnen* (ihre Karte auf der Seite
   Engines), *Suchen…*; ein Eröffnungsbuch, das nicht gefunden wird: *Suchen…*;
 - eine Engine, deren eigene `Threads` (ihre Einstellung, sonst ihr Standard: Manche Engines nehmen jeden Kern) über
-  der Hälfte der Hardware-Threads liegen oder über den Threads, die jeder Partie bei der Zahl gleichzeitiger Partien
-  zustehen (mit einer Uhr gemessen an den physischen Kernen): *Threads auf N senken* setzt die Option der Engine in der Bibliothek, *Engine
-  öffnen*. `Threads`, die die Einrichtung über die Maschine hinaus vorgibt, bekommen *Threads auf N senken* dort, wo
-  sie vorgegeben werden (die Zelle des Teilnehmers, die gemeinsamen Einstellungen). Die Teilnehmerliste markiert eine
-  solche Engine mit einem *!*, die Engines des Matches werden darunter gekennzeichnet;
+  den Threads liegen, die jeder Partie bei der Zahl gleichzeitiger Partien zustehen (mit einer Uhr und mehreren
+  Partien gleichzeitig gemessen an den physischen Kernen; eine Partie allein hat alle Hardware-Threads, ihre beiden
+  Engines denken abwechselnd), oder über der Hälfte der Hardware-Threads, wenn mehrere Partien gleichzeitig laufen:
+  *Threads auf N senken* setzt die Option der Engine in der Bibliothek, *Engine öffnen*. `Threads`, die die
+  Einrichtung über die Maschine hinaus vorgibt, bekommen *Threads auf N senken* dort, wo sie vorgegeben werden (die
+  Zelle des Teilnehmers, die gemeinsamen Einstellungen). Wenn eine Partie nach der anderen sie fassen würde, setzt
+  *Eine Partie nach der anderen* stattdessen die Parallelität auf 1, und die Engines behalten ihre Threads. Die
+  Teilnehmerliste markiert eine solche Engine mit einem *!*, die Engines des Matches werden darunter gekennzeichnet;
 - ein Optionswert, den eine Engine ablehnt (außerhalb ihres Bereichs, keiner ihrer Auswahlwerte, eine Option, die sie
   nicht mehr hat): fastchess sendet ihn nicht, und die Engine spielt mit ihrem Standard;
 - die Syzygy-Tablebases, die das Turnier verwendet: die Ordner der Abschätzung und das, worauf der `SyzygyPath` jeder
@@ -1067,7 +1070,7 @@ verloren ist; eine feste Zeit pro Zug (`go movetime`, mit derselben Toleranz); e
 eine feste Tiefe in Halbzügen (`go depth`), bei der keine Engine durch Zeit verlieren kann.
 
 ### Parallelität
-<!-- en: concurrency ca1929dc -->
+<!-- en: concurrency 2a1855c3 -->
 
 Die Zahl der gleichzeitig gespielten Partien. Im automatischen Modus wird sie beim Start ermittelt:
 
@@ -1092,8 +1095,11 @@ Die Zeile der Einrichtung und der Hinweis unter dem Feld sagen, welche Regel die
 (standardmäßig aus; nicht unter macOS, das keine hat) bindet jede Partie an einen Prozessor unter den gewählten Kernen,
 den sich ihre beiden Engines teilen, da sie nie gleichzeitig denken. fastchess unterstützt das nur für Engines mit einem
 Thread, daher wird es automatisch ausgeschaltet, wenn eine Engine `Threads` > 1 hat. Eine Warnung erscheint, wenn
-Parallelität × Threads die Hardware-Threads übersteigt (oder, mit einer Uhr, die physischen Kerne). *Spielen auf* wählt
-die Maschine, auf der das Turnier spielt (siehe [Ein Turnier auf einer Maschine](#ein-turnier-auf-einer-maschine)).
+Parallelität × Threads die Hardware-Threads übersteigt (oder, mit einer Uhr und mehreren Partien gleichzeitig, die
+physischen Kerne). Eine Partie allein darf alle Hardware-Threads nutzen: Ihre beiden Engines denken abwechselnd und
+bremsen keine andere Partie, daher sagt die Zeile unter dem Feld nur, dass Hyperthreading über die physischen Kerne
+hinaus wenig Geschwindigkeit bringt. *Spielen auf* wählt die Maschine, auf der das Turnier spielt (siehe [Ein Turnier
+auf einer Maschine](#ein-turnier-auf-einer-maschine)).
 ### Eröffnungen
 <!-- en: openings 44656411 -->
 
@@ -1171,7 +1177,7 @@ Remis (ab einer Zugnummer, für N aufeinanderfolgende Züge, unter einer Bewertu
   Züge mit einer falschen PV werden im Tab Partien markiert und ins Protokoll geschrieben.
 
 ### Tipps für die Einstellungen
-<!-- en: tips-for-the-settings 62afdb4d -->
+<!-- en: tips-for-the-settings bdbfc7b7 -->
 
 - **Zwei Versionen einer Engine vergleichen**: ein SPRT, Verbesserung [0, 3] für eine Änderung, die etwas bringen
   soll, keine Verschlechterung [-5, 0] für eine Vereinfachung oder ein Aufräumen. Zuerst eine kurze Bedenkzeit
@@ -1182,7 +1188,8 @@ Remis (ab einer Zugnummer, für N aufeinanderfolgende Züge, unter einer Bewertu
   Hardware-Thread spielen.
 - **Threads**: 1 pro Engine zum Testen; viele Partien mit je einem Thread liefern mehr Ergebnisse pro Stunde als wenige
   Partien mit vielen Threads. Gib jeder Engine dieselben `Threads` und denselben `Hash` unter
-  *Engine-Einstellungen*.
+  *Engine-Einstellungen*. Um zu sehen, wie zwei Engines eine Stellung mit der ganzen Maschine spielen, gib ihnen alle
+  Hardware-Threads und stelle *Parallelität* auf 1: Sie denken nie in der Zeit des Gegners, also abwechselnd.
 - **Hash**: genug für die Bedenkzeit (16 bis 64 MB bei 10+0.1, 256 MB bei 40/15 und länger); die Zusammenfassung sagt,
   wenn der Hash der Partien nicht mehr in den Speicher passt.
 - **Abschätzung**: Das Standardprofil spart in langen Turnieren Zeit, ohne die Ergebnisse stark zu verändern; lass sie
@@ -2259,7 +2266,7 @@ fastchess-gui --version
   oder die Variante `fischerandom` (WinBoard) haben; die Zusammenfassung nennt die, die sie nicht haben.
 
 ### Verlorene oder fragwürdige Partien
-<!-- en: games-are-lost-or-look-wrong f8a7cc97 -->
+<!-- en: games-are-lost-or-look-wrong 0a9cef29 -->
 
 - **Eine Engine verliert früh in ihren Partien durch Zeit.** Häufiger ist sie falsch eingerichtet, als dass sie
   schlecht spielt: zu viele Threads für die Kerne, die die Partien haben, ein Hash, der zu groß ist, um rechtzeitig reserviert
@@ -2267,7 +2274,8 @@ fastchess-gui --version
   entferne das Häkchen bei *Die Engine für jede Partie neu starten*, erhöhe *Start-Timeout*; die Karte *Zustand* und
   *TF* in der Übersicht zeigen die Zeitverluste.
 - **Die Engines wirken langsamer, als sie sein sollten.** Zu viele Partien gleichzeitig: Lass *Parallelität* auf
-  automatisch, und halte Parallelität × Threads innerhalb der physischen Kerne. *Prozessornutzung* in der Übersicht
+  automatisch, und halte Parallelität × Threads innerhalb der physischen Kerne (eine Partie allein darf alle
+  Hardware-Threads nehmen). *Prozessornutzung* in der Übersicht
   nennt eine Engine, die mehr Kerne nutzt als ihre `Threads` oder auf der Zeit ihres Gegners denkt.
 - **Die Zusammenfassung warnt, dass der Speicher nicht reicht.** Die Hashtabellen der Partien würden nicht in den
   freien Speicher passen: Senke den `Hash` (unter *Engine-Einstellungen* oder den der genannten Engine) oder die

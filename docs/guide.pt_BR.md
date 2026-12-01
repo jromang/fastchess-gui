@@ -823,7 +823,7 @@ biblioteca](#participantes-e-a-biblioteca) funcionam ali. **Iniciar** cria o tor
 o guarda para depois (veja [Fila e relançamento](#fila-e-relançamento)).
 
 ### O resumo e suas verificações
-<!-- en: the-summary-and-its-checks 5609344a -->
+<!-- en: the-summary-and-its-checks d0557940 -->
 
 O resumo dá a memória que as tabelas de hash podem ocupar: dois processos de engine por partida jogada ao mesmo
 tempo, e os engines que aguardam a próxima partida, cada um com o seu `Hash`. Acima da memória livre ele avisa (o
@@ -841,11 +841,14 @@ mesmas correções):
 - um programa ou uma pasta de trabalho não encontrados: *Abrir o engine* (a ficha dele na página Engines),
   *Localizar…*; um livro de aberturas não encontrado: *Localizar…*;
 - um engine cujas próprias `Threads` (a configuração dele, senão o padrão: alguns engines ocupam todos os núcleos)
-  passam da metade das threads de hardware, ou das threads que cada partida tem com as partidas jogadas ao mesmo
-  tempo (os núcleos físicos, com relógio): *Baixar Threads para N* define a opção do engine na biblioteca, *Abrir o
-  engine*. `Threads` dadas pela configuração além do que a máquina tem recebem *Baixar Threads* onde são dadas (a
-  célula do participante, as configurações comuns). A lista de participantes marca um engine assim com um *!*, os
-  engines do match são sinalizados abaixo deles;
+  passam das threads que cada partida tem com as partidas jogadas ao mesmo tempo (os núcleos físicos, com relógio e
+  várias partidas ao mesmo tempo; todas as threads de hardware para uma partida sozinha, cujos dois engines pensam
+  um de cada vez), ou da metade das threads de hardware quando várias partidas são jogadas ao mesmo tempo: *Baixar
+  Threads para N* define a opção do engine na biblioteca, *Abrir o engine*. `Threads` dadas pela configuração além do
+  que a máquina tem recebem *Baixar Threads* onde são dadas (a célula do participante, as configurações comuns).
+  Quando uma partida por vez as comportaria, *Jogar uma partida por vez* põe o paralelismo em 1, e os engines mantêm
+  as suas threads. A lista de participantes marca um engine assim com um *!*, os engines do match são sinalizados
+  abaixo deles;
 - um valor de opção que um engine recusa (fora da faixa, que não é uma das escolhas, uma opção que ele não tem mais):
   o fastchess não o envia, e o engine joga com o padrão dele;
 - as tablebases Syzygy que o torneio usa: as pastas da adjudicação e aquilo para onde aponta o `SyzygyPath` de cada
@@ -1019,7 +1022,7 @@ tempo; um tempo fixo por lance (`go movetime`, com a mesma margem); um número f
 profundidade fixa em meios-lances (`go depth`), com a qual nenhum engine pode perder por tempo.
 
 ### Paralelismo
-<!-- en: concurrency ca1929dc -->
+<!-- en: concurrency 2a1855c3 -->
 
 O número de partidas jogadas ao mesmo tempo. No modo automático, ele é medido na inicialização:
 
@@ -1043,8 +1046,10 @@ A linha e o texto sob o campo dizem qual regra escolheu o número. *Afinidade de
 macOS, que não a tem) fixa cada partida num processador, entre os núcleos escolhidos, compartilhado pelos seus dois
 engines, já que eles nunca pensam ao mesmo tempo. O fastchess só a suporta para engines de uma thread, então ela é
 desligada automaticamente quando um engine tem `Threads` > 1. Um aviso aparece quando paralelismo × threads passa das
-threads de hardware (ou, com relógio, dos núcleos físicos). *Jogar em* escolhe a máquina em que o torneio é jogado (veja
-[Um torneio numa máquina](#um-torneio-numa-máquina)).
+threads de hardware (ou, com relógio e várias partidas ao mesmo tempo, dos núcleos físicos). Uma partida sozinha pode
+usar todas as threads de hardware: os seus dois engines pensam um de cada vez e não atrasam nenhuma outra partida, então
+a linha sob o campo só diz que além dos núcleos físicos o hyperthreading acrescenta pouca velocidade. *Jogar em*
+escolhe a máquina em que o torneio é jogado (veja [Um torneio numa máquina](#um-torneio-numa-máquina)).
 ### Aberturas
 <!-- en: openings 44656411 -->
 
@@ -1122,7 +1127,7 @@ tablebases Syzygy.
   dela; os lances com uma PV errada são marcados na aba Partidas e gravados no log.
 
 ### Dicas para as configurações
-<!-- en: tips-for-the-settings 62afdb4d -->
+<!-- en: tips-for-the-settings bdbfc7b7 -->
 
 - **Comparar duas versões de um engine**: um SPRT, ganho [0, 3] para uma alteração feita para ganhar força, não
   regressão [-5, 0] para uma simplificação ou uma limpeza. Primeiro um controle de tempo curto (10+0.1), depois um
@@ -1133,7 +1138,8 @@ tablebases Syzygy.
   hardware podem jogar.
 - **Threads**: 1 por engine para testes; muitas partidas de uma thread cada dão mais resultados por hora do que
   poucas partidas de muitas threads. Dê a todos os engines as mesmas `Threads` e o mesmo `Hash` em *Configurações dos
-  engines*.
+  engines*. Para ver como dois engines jogam uma posição com a máquina inteira, dê a eles todas as threads de hardware
+  e ponha o *Paralelismo* em 1: eles nunca pensam no tempo do adversário, então pensam um de cada vez.
 - **Hash**: o suficiente para o controle de tempo (16 a 64 MB em 10+0.1, 256 MB em 40/15 e mais longos); o resumo
   avisa quando o hash das partidas não cabe mais na memória.
 - **Adjudicação**: o perfil padrão economiza tempo em torneios longos sem mudar muito os resultados; deixe-a
@@ -2162,7 +2168,7 @@ fastchess-gui --version
   (UCI) ou a variante `fischerandom` (WinBoard); o resumo nomeia os que não têm.
 
 ### Partidas perdidas ou que parecem erradas
-<!-- en: games-are-lost-or-look-wrong f8a7cc97 -->
+<!-- en: games-are-lost-or-look-wrong 0a9cef29 -->
 
 - **Um engine perde por tempo no início das partidas.** Na maioria das vezes ele está mal configurado, e não jogando
   mal: threads demais para os núcleos que as partidas têm, um hash grande demais para alocar a tempo, uma rede
@@ -2170,7 +2176,8 @@ fastchess-gui --version
   cada partida*, aumente *Tempo limite de início*; o cartão *Saúde* e o *TF* da visão geral mostram as perdas por
   tempo.
 - **Os engines parecem mais lentos do que deveriam.** Partidas demais ao mesmo tempo: deixe o *Paralelismo*
-  automático, e mantenha paralelismo × threads dentro dos núcleos físicos. *Uso do processador* na visão geral nomeia
+  automático, e mantenha paralelismo × threads dentro dos núcleos físicos (uma partida sozinha pode tomar todas as
+  threads de hardware). *Uso do processador* na visão geral nomeia
   um engine que usa mais núcleos do que as suas `Threads`, ou que pensa no tempo do adversário.
 - **O resumo avisa que a memória não vai bastar.** As tabelas de hash das partidas não caberiam na memória livre:
   reduza o `Hash` (em *Configurações dos engines*, ou o do engine que ele nomeia) ou o paralelismo.

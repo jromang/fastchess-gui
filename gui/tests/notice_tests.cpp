@@ -55,19 +55,45 @@ TEST_CASE("threads: an engine whose own Threads are high is flagged, with Lower 
     REQUIRE(notices.size() == 1);
     CHECK(contains(notices[0].text, "Alpha"));
     CHECK(contains(notices[0].text, "16 threads"));
-    REQUIRE(notices[0].fixes.size() == 2);
+    REQUIRE(notices[0].fixes.size() == 3);
     CHECK(notices[0].fixes[0].kind == Fix::Kind::LowerEngineThreads);
     CHECK(notices[0].fixes[0].engine == "Alpha");
     CHECK(notices[0].fixes[0].value == 1);
     CHECK(notices[0].fixes[1].kind == Fix::Kind::OpenEngine);
+    // Its 16 threads fit in the machine's 16 when the games are played one after the other.
+    CHECK(notices[0].fixes[2].kind == Fix::Kind::OneGameAtATime);
+    CHECK(notices[0].fixes[2].value == 1);
     CHECK(threadNotice(setup, 0, engines, machine).has_value());
     CHECK_FALSE(threadNotice(setup, 1, engines, machine).has_value());
 
-    // One game at a time: half the hardware threads is the limit, and what Lower Threads gives.
-    setup.concurrency = 1;
-    notices           = threadNotices(setup, engines, machine);
+    // Two games at a time without a clock: 8 threads for each game, and the engine still takes 16.
+    setup.limit       = LimitKind::Nodes;
+    setup.concurrency = 2;
+    CHECK(threadsPerGame(setup, machine) == 8);
+    notices = threadNotices(setup, engines, machine);
     REQUIRE(notices.size() == 1);
     CHECK(notices[0].fixes[0].value == 8);
+    // More than half the hardware threads, though they would fit: flagged with several games at once.
+    engines[0].setOption("Threads", "10");
+    setup.concurrency = 1;
+    CHECK(threadNotices(setup, engines, machine).empty());
+    setup.concurrency = 2;
+    setup.limit       = LimitKind::Time;
+    CHECK(threadsPerGame(setup, machine) == 4);
+    notices = threadNotices(setup, engines, machine);
+    REQUIRE(notices.size() == 1);
+    CHECK(notices[0].fixes[0].value == 4);
+
+    // One game at a time: every hardware thread, a clock or not (#152); above them, Lower Threads to 16.
+    setup.concurrency = 1;
+    engines[0].setOption("Threads", "16");
+    CHECK(threadsPerGame(setup, machine) == 16);
+    CHECK(threadNotices(setup, engines, machine).empty());
+    engines[0].setOption("Threads", "24");
+    notices = threadNotices(setup, engines, machine);
+    REQUIRE(notices.size() == 1);
+    REQUIRE(notices[0].fixes.size() == 2);  // no Play one game at a time: it is one already
+    CHECK(notices[0].fixes[0].value == 16);
     engines[0].setOption("Threads", "8");
     CHECK(threadNotices(setup, engines, machine).empty());
 
@@ -88,10 +114,12 @@ TEST_CASE("threads: Threads given by the setup beyond the machine, with Lower Th
     auto notices = threadNotices(setup, engines, machine);
     REQUIRE(notices.size() == 1);
     CHECK(contains(notices[0].text, "Beta"));
-    REQUIRE(notices[0].fixes.size() == 1);
+    CHECK(contains(notices[0].text, "8 physical cores"));
+    REQUIRE(notices[0].fixes.size() == 2);
     CHECK(notices[0].fixes[0].kind == Fix::Kind::LowerParticipantThreads);
     CHECK(notices[0].fixes[0].index == 1);
     CHECK(notices[0].fixes[0].value == 2);
+    CHECK(notices[0].fixes[1].kind == Fix::Kind::OneGameAtATime);
 
     // The common Threads: one notice for them all.
     setup.participants[1].threads = 0;
@@ -104,6 +132,51 @@ TEST_CASE("threads: Threads given by the setup beyond the machine, with Lower Th
     setup.common_threads = 4;
     setup.limit          = LimitKind::Nodes;
     CHECK(threadNotices(setup, engines, machine).empty());
+}
+
+TEST_CASE("threads: a game alone may take every hardware thread, its engines thinking in turn (#152)") {
+    // 16 cores, 32 threads: both engines given every hardware thread, one game at a time, neither pondering.
+    const CpuTopology machine{32, 16};
+    std::vector<EngineEntry> engines{engine("Alpha"), engine("Beta")};
+    MatchSetup setup;
+    setup.engine_a       = "Alpha";
+    setup.engine_b       = "Beta";
+    setup.limit          = LimitKind::Time;
+    setup.common_threads = 32;
+
+    // The automatic concurrency, 15 games with a clock: flagged, with both ways out.
+    auto notices = threadNotices(setup, engines, machine);
+    REQUIRE(notices.size() == 1);
+    CHECK(contains(notices[0].text, "15 games × 32 threads exceed the 16 physical cores"));
+    REQUIRE(notices[0].fixes.size() == 2);
+    CHECK(notices[0].fixes[0].kind == Fix::Kind::LowerCommonThreads);
+    CHECK(notices[0].fixes[0].value == 1);
+    CHECK(notices[0].fixes[1].kind == Fix::Kind::OneGameAtATime);
+
+    // One game at a time: nothing to say.
+    setup.concurrency_auto = false;
+    setup.concurrency      = 1;
+    CHECK(threadsPerGame(setup, machine) == 32);
+    CHECK(threadNotices(setup, engines, machine).empty());
+    CHECK_FALSE(threadNotice(setup, 0, engines, machine).has_value());
+
+    // Beyond the hardware threads, still flagged; playing alone already, Lower Threads only.
+    setup.common_threads = 48;
+    notices              = threadNotices(setup, engines, machine);
+    REQUIRE(notices.size() == 1);
+    CHECK(contains(notices[0].text, "1 games × 48 threads exceed the 32 hardware threads"));
+    REQUIRE(notices[0].fixes.size() == 1);
+    CHECK(notices[0].fixes[0].value == 32);
+
+    // The engines' own Threads, 32 each: the same.
+    setup.common_threads = 0;
+    engines[0].setOption("Threads", "32");
+    engines[1].setOption("Threads", "32");
+    CHECK(threadNotices(setup, engines, machine).empty());
+    setup.concurrency_auto = true;
+    notices                = threadNotices(setup, engines, machine);
+    REQUIRE(notices.size() == 2);
+    CHECK(notices[0].fixes.back().kind == Fix::Kind::OneGameAtATime);
 }
 
 TEST_CASE("threads: a match flags its engines too, one notice for an engine playing both sides") {

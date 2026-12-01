@@ -202,11 +202,14 @@ int setupConcurrency(const MatchSetup& setup, const CpuTopology& topology) {
 }
 
 int threadsPerGame(const MatchSetup& setup, const CpuTopology& topology) {
-    // On the cores chosen.
+    // On the cores chosen. A game alone slows no other down: its two engines think in turn, and every hardware thread
+    // is its (#152). With a clock, the games played at once share the physical cores.
     const auto cores   = setupCores(setup, topology);
-    const int hardware = clockFree(setup.limit) ? (cores.whole ? topology.logical : cores.threads)
-                                                : (cores.whole ? topology.physical : cores.cores);
-    return std::max(1, hardware / concurrencyOf(setup, topology));
+    const int games    = concurrencyOf(setup, topology);
+    const bool threads = clockFree(setup.limit) || games == 1;
+    const int hardware =
+        threads ? (cores.whole ? topology.logical : cores.threads) : (cores.whole ? topology.physical : cores.cores);
+    return std::max(1, hardware / games);
 }
 
 ParticipantThreads participantThreads(const MatchSetup& setup, const ParticipantSetup& participant,
@@ -230,11 +233,19 @@ std::optional<Notice> threadNotice(const MatchSetup& setup, std::size_t index, c
 
     const auto [threads, from] = participantThreads(setup, participant, *engine);
     const int per_game         = threadsPerGame(setup, topology);
-    const int half             = std::max(1, topology.logical / 2);
     const int games            = concurrencyOf(setup, topology);
-    const bool clock           = !clockFree(setup.limit);
-    const int lower            = std::min(per_game, half);
-    const auto& name           = engine->name;
+    // With several games at once, an engine that takes more than half the hardware threads (some take every core by
+    // default) is flagged even where the cores would hold it; a game alone may take them all (#152).
+    const int half   = games == 1 ? per_game : std::max(1, topology.logical / 2);
+    const bool clock = !clockFree(setup.limit);
+    const int lower  = std::min(per_game, half);
+    const auto& name = engine->name;
+    const auto cores = setupCores(setup, topology);
+    const int all    = cores.whole ? topology.logical : cores.threads;
+    // Played one game at a time, its threads would fit: offered after Lower Threads.
+    const auto alone = [&](std::vector<Fix>& fixes) {
+        if (games > 1 && threads <= all) fixes.push_back(oneGameAtATimeFix(threads));
+    };
 
     Notice n;
     if (from == ParticipantThreads::From::Engine) {
@@ -251,13 +262,16 @@ std::optional<Notice> threadNotice(const MatchSetup& setup, std::size_t index, c
             TR("Some engines take every core by default. Games played at the same time then slow each other "
                "down, and the engines lose on time or play weaker than they are.");
         n.fixes = {lowerEngineThreadsFix(name, lower), openEngineFix(name)};
+        alone(n.fixes);
         return n;
     }
 
     if (threads <= per_game) return std::nullopt;
-    const int hardware  = clock ? topology.physical : topology.logical;
-    const auto resource = clock ? trn("{} physical core", "{} physical cores", hardware, hardware)
-                                : trn("{} hardware thread", "{} hardware threads", hardware, hardware);
+    // One game at a time counts the hardware threads, a clock or not (threadsPerGame()).
+    const bool physical = clock && games > 1;
+    const int hardware  = physical ? (cores.whole ? topology.physical : cores.cores) : all;
+    const auto resource = physical ? trn("{} physical core", "{} physical cores", hardware, hardware)
+                                   : trn("{} hardware thread", "{} hardware threads", hardware, hardware);
     if (from == ParticipantThreads::From::Common) {
         n.text = trf("Threads {} of the common settings: {} games × {} threads exceed the {}.", threads, games, threads,
                      resource);
@@ -269,6 +283,7 @@ std::optional<Notice> threadNotice(const MatchSetup& setup, std::size_t index, c
         if (setup.format != TournamentFormat::Match)
             n.fixes = {lowerParticipantThreadsFix(name, static_cast<int>(index), per_game)};
     }
+    alone(n.fixes);
     return n;
 }
 

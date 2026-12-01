@@ -3227,6 +3227,9 @@ msgstr "Одни часы для обоих движков. Снимите фл�
 msgid "One game"
 msgstr "Одна партия"
 
+msgid "One game at a time: its two engines think in turn, so each may use every hardware thread. Beyond the {} physical cores, the hyperthreads add little speed; both engines get the same."
+msgstr "По одной партии: два её движка думают по очереди, поэтому каждый может использовать все аппаратные потоки. Сверх {} физических ядер гиперпоточность добавляет мало скорости; оба движка получают одинаково."
+
 msgid "One game per core chosen ({}): the program and the system keep the other cores."
 msgstr "Одна партия на выбранное ядро ({}): остальные ядра остаются программе и системе."
 
@@ -3538,6 +3541,9 @@ msgstr "Всё равно играть"
 
 msgid "Play games again"
 msgstr "Переиграть партии"
+
+msgid "Play one game at a time"
+msgstr "Играть по одной партии"
 
 msgid "Play the pair again from another opening"
 msgstr "Переиграть пару из другого дебюта"
@@ -5488,6 +5494,9 @@ msgstr "Этот турнир показан в другом окне."
 
 msgid "This tournament was started without \"Restart an engine that crashes\" (setup, PGN and misc): ending a game stops the engine on move, which would stop the tournament. Set the result once the game is over, in the Games tab."
 msgstr "Этот турнир запущен без «Перезапускать вылетевший движок» (настройка, PGN и прочее): завершение партии останавливает движок, чей ход, а это остановило бы турнир. Задайте результат, когда партия закончится, на вкладке «Партии»."
+
+msgid "This tournament: Concurrency set to 1. The engines keep their {} threads, and the games are played one after the other, each engine thinking in turn on every hardware thread."
+msgstr "Этот турнир: параллельность 1. Движки сохраняют свои {} потоков, а партии играются одна за другой, каждый движок думает в свою очередь на всех аппаратных потоках."
 
 msgid "This tournament: its Run on, in Concurrency."
 msgstr "Этот турнир: его поле «Где играть» в разделе «Параллельность»."

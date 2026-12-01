@@ -3207,6 +3207,9 @@ msgstr "双方引擎共用一个棋钟。取消勾选可为各自设置棋钟，
 msgid "One game"
 msgstr "单局"
 
+msgid "One game at a time: its two engines think in turn, so each may use every hardware thread. Beyond the {} physical cores, the hyperthreads add little speed; both engines get the same."
+msgstr "一次只下一局：它的两个引擎轮流思考，因此每个引擎都可以使用全部硬件线程。超出 {} 个物理核心之后，超线程带来的速度提升很少；两个引擎得到的是一样的。"
+
 msgid "One game per core chosen ({}): the program and the system keep the other cores."
 msgstr "每个所选核心一局（{}）：其余核心留给本程序和系统。"
 
@@ -3516,6 +3519,9 @@ msgstr "仍然开始"
 
 msgid "Play games again"
 msgstr "重下对局"
+
+msgid "Play one game at a time"
+msgstr "一次只下一局"
 
 msgid "Play the pair again from another opening"
 msgstr "用另一个开局重下这一对"
@@ -5434,6 +5440,9 @@ msgstr "该锦标赛正显示在另一个窗口中。"
 
 msgid "This tournament was started without \"Restart an engine that crashes\" (setup, PGN and misc): ending a game stops the engine on move, which would stop the tournament. Set the result once the game is over, in the Games tab."
 msgstr "此赛事启动时未开启“重启崩溃的引擎”（设置，PGN 及其他）：结束对局会停止轮到走子的引擎，这会使赛事停止。请在对局结束后，在“对局”标签页设定结果。"
+
+msgid "This tournament: Concurrency set to 1. The engines keep their {} threads, and the games are played one after the other, each engine thinking in turn on every hardware thread."
+msgstr "本锦标赛：并发设为 1。引擎保留各自的 {} 个线程，对局一局接一局地进行，每个引擎轮到时使用全部硬件线程思考。"
 
 msgid "This tournament: its Run on, in Concurrency."
 msgstr "本锦标赛：其“运行于”，位于“并发”中。"

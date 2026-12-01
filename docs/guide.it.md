@@ -840,7 +840,7 @@ libreria](#partecipanti-e-libreria). **Avvia** crea il torneo e lo gioca; **Mett
 [Coda e rilancio](#coda-e-rilancio)).
 
 ### Il riepilogo e i suoi controlli
-<!-- en: the-summary-and-its-checks 5609344a -->
+<!-- en: the-summary-and-its-checks d0557940 -->
 
 Il riepilogo indica la memoria che possono occupare le tabelle hash: due processi di motore per ogni partita giocata
 in contemporanea, e i motori in attesa della loro prossima partita, ciascuno con il suo `Hash`. Oltre la memoria
@@ -858,11 +858,13 @@ dei comandi elenca le stesse soluzioni):
 - un programma o una cartella di lavoro non trovati: *Apri il motore* (la sua scheda nella pagina Motori),
   *Individua…*; un libro di aperture non trovato: *Individua…*;
 - un motore il cui `Threads` proprio (la sua impostazione, altrimenti il suo predefinito: alcuni motori prendono tutti
-  i core) supera la metà dei thread hardware, o i thread di cui dispone ogni partita con le partite giocate
-  insieme (i core fisici con un orologio): *Abbassa Threads a N* imposta l'opzione del motore nella libreria, *Apri il
-  motore*. I `Threads` dati dalla configurazione oltre le capacità della macchina ricevono *Abbassa Threads* dove sono
-  dati (la cella del partecipante, le impostazioni comuni). L'elenco dei partecipanti marca un motore del genere con
-  un *!*, i motori del match sono segnalati sotto di essi;
+  i core) supera i thread di cui dispone ogni partita con le partite giocate insieme (i core fisici con un orologio e
+  più partite insieme; tutti i thread hardware per una partita da sola, i cui due motori pensano a turno), o la metà
+  dei thread hardware quando si giocano più partite insieme: *Abbassa Threads a N* imposta l'opzione del motore nella
+  libreria, *Apri il motore*. I `Threads` dati dalla configurazione oltre le capacità della macchina ricevono *Abbassa
+  Threads* dove sono dati (la cella del partecipante, le impostazioni comuni). Quando una partita alla volta li
+  conterrebbe, *Gioca una partita alla volta* porta invece il parallelismo a 1, e i motori tengono i loro thread.
+  L'elenco dei partecipanti marca un motore del genere con un *!*, i motori del match sono segnalati sotto di essi;
 - un valore di opzione che un motore rifiuta (fuori dal suo intervallo, non tra le sue scelte, un'opzione che non ha
   più): fastchess non lo invia, e il motore gioca con il suo predefinito;
 - le tablebase Syzygy che usa il torneo: le cartelle dell'aggiudicazione e ciò a cui punta il `SyzygyPath` di ogni
@@ -1037,7 +1039,7 @@ tempo; un tempo fisso per mossa (`go movetime`, con lo stesso margine); un numer
 profondità fissa in semimosse (`go depth`), con cui nessun motore può perdere per tempo.
 
 ### Parallelismo
-<!-- en: concurrency ca1929dc -->
+<!-- en: concurrency 2a1855c3 -->
 
 Il numero di partite giocate contemporaneamente. In modalità automatica viene misurato all'avvio:
 
@@ -1061,8 +1063,10 @@ La riga e la linea sotto il campo dicono quale regola ha scelto il numero. *Affi
 predefinita; non su macOS, che non ne dispone) vincola ogni partita a un processore, tra i core scelti, condiviso dai
 suoi due motori perché non pensano mai nello stesso momento. fastchess la supporta solo per motori a un thread, quindi
 viene disattivata automaticamente quando un motore ha `Threads` > 1. Compare un avviso quando parallelismo × thread
-supera i thread hardware (o, con un orologio, i core fisici). *Gioca su* sceglie la macchina su cui gioca il torneo
-(vedi [Un torneo su una macchina](#un-torneo-su-una-macchina)).
+supera i thread hardware (o, con un orologio e più partite insieme, i core fisici). Una partita da sola può usare tutti
+i thread hardware: i suoi due motori pensano a turno e non rallentano nessun'altra partita, quindi la riga sotto il
+campo dice solo che oltre i core fisici l'hyperthreading aggiunge poca velocità. *Gioca su* sceglie la macchina su cui
+gioca il torneo (vedi [Un torneo su una macchina](#un-torneo-su-una-macchina)).
 ### Aperture
 <!-- en: openings 44656411 -->
 
@@ -1139,7 +1143,7 @@ una valutazione, facoltativamente con entrambi i motori d'accordo), un numero ma
   prima mossa; le mosse con una PV errata sono segnate nella scheda Partite e scritte nel log.
 
 ### Consigli per le impostazioni
-<!-- en: tips-for-the-settings 62afdb4d -->
+<!-- en: tips-for-the-settings bdbfc7b7 -->
 
 - **Confrontare due versioni di un motore**: un SPRT, miglioramento [0, 3] per una modifica pensata per guadagnare,
   non regressione [-5, 0] per una semplificazione o una pulizia del codice. Prima una cadenza breve (10+0.1), poi una
@@ -1148,7 +1152,9 @@ una valutazione, facoltativamente con entrambi i motori d'accordo), un numero ma
 - **Parallelismo**: lascialo automatico. Con un orologio, più partite dei core fisici meno uno fanno rallentare i
   motori a vicenda, e i risultati si falsano; con nodi o una profondità per mossa, può giocare ogni thread hardware.
 - **Threads**: 1 per motore per i test; molte partite da un thread ciascuna danno più risultati all'ora di poche
-  partite da molti thread. Dai a ogni motore gli stessi `Threads` e `Hash` in *Impostazioni dei motori*.
+  partite da molti thread. Dai a ogni motore gli stessi `Threads` e `Hash` in *Impostazioni dei motori*. Per vedere
+  come due motori giocano una posizione con tutta la macchina, dai loro tutti i thread hardware e porta *Parallelismo*
+  a 1: non pensano mai sul tempo dell'avversario, quindi pensano a turno.
 - **Hash**: abbastanza per la cadenza (da 16 a 64 MB a 10+0.1, 256 MB a 40/15 e oltre); il riepilogo dice quando
   l'hash delle partite non entra più nella memoria.
 - **Aggiudicazione**: il profilo standard fa risparmiare tempo nei tornei lunghi senza cambiare molto i risultati;
@@ -2192,7 +2198,7 @@ fastchess-gui --version
   `UCI_Chess960` (UCI) o la variante `fischerandom` (WinBoard); il riepilogo nomina quelli che non le hanno.
 
 ### Partite perse o che sembrano sbagliate
-<!-- en: games-are-lost-or-look-wrong f8a7cc97 -->
+<!-- en: games-are-lost-or-look-wrong 0a9cef29 -->
 
 - **Un motore perde per tempo all'inizio delle sue partite.** Più spesso è configurato male che non gioca male: troppi
   thread per i core di cui dispongono le partite, un hash troppo grande per essere allocato in tempo, una rete
@@ -2200,7 +2206,8 @@ fastchess-gui --version
   motore a ogni partita*, aumenta *Timeout di avvio*; la scheda *Affidabilità* e la colonna *TF* della panoramica
   mostrano le sconfitte per tempo.
 - **I motori sembrano più lenti di quanto dovrebbero.** Troppe partite insieme: lascia *Parallelismo* automatico, e
-  mantieni parallelismo × thread entro i core fisici. *Uso del processore* nella panoramica nomina un motore che usa
+  mantieni parallelismo × thread entro i core fisici (una partita da sola può prendere tutti i thread hardware). *Uso
+  del processore* nella panoramica nomina un motore che usa
   più core dei suoi `Threads`, o pensa sul tempo del suo avversario.
 - **Il riepilogo avvisa che la memoria non basta.** Le tabelle hash delle partite non entrerebbero nella memoria
   libera: abbassa l'`Hash` (in *Impostazioni dei motori*, o quello del motore che nomina) o il parallelismo.

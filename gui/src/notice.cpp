@@ -119,6 +119,15 @@ Fix setMarginFix(int milliseconds) {
     return f;
 }
 
+Fix oneGameAtATimeFix(int threads) {
+    auto f  = make(Fix::Kind::OneGameAtATime, TR("Play one game at a time"),
+                   trf("This tournament: Concurrency set to 1. The engines keep their {} threads, and the games are "
+                       "played one after the other, each engine thinking in turn on every hardware thread.",
+                       threads));
+    f.value = 1;
+    return f;
+}
+
 Fix enterPassphraseFix(const std::string& machine_id) {
     auto f = make(Fix::Kind::EnterPassphrase, TR("Enter it now…"),
                   TR("Kept in memory until fastchess-gui ends, never saved."));
@@ -140,6 +149,7 @@ const char* noticeTopic(const Notice& notice) {
             case Fix::Kind::LowerEngineThreads:
             case Fix::Kind::LowerParticipantThreads:
             case Fix::Kind::LowerCommonThreads:
+            case Fix::Kind::OneGameAtATime:
             case Fix::Kind::LocateTablebases:
             case Fix::Kind::LowerTablebasePieces:
                 return guide::topics::TroubleGames;

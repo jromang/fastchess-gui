@@ -766,11 +766,14 @@ lists the same fixes):
 
 - a program or a working directory not found: *Open the engine* (its card on the Engines page), *Locate…*; an
   opening book not found: *Locate…*;
-- an engine whose own `Threads` (its setting, else its default: some engines take every core) is above half the
-  hardware threads, or above the threads each game has with the games played at once (the physical cores with a
-  clock): *Lower Threads to N* sets the engine's option in the library, *Open the engine*. `Threads` given by the
-  setup beyond the machine get *Lower Threads* where they are given (the participant's cell, the common settings).
-  The participants list marks such an engine with a *!*, the match's engines are flagged under them;
+- an engine whose own `Threads` (its setting, else its default: some engines take every core) is above the threads
+  each game has with the games played at once (the physical cores with a clock and several games at once; every
+  hardware thread for a game alone, whose two engines think in turn), or above half the hardware threads when
+  several games play at once: *Lower Threads to N* sets the engine's option in the library, *Open the engine*.
+  `Threads` given by the setup beyond the machine get *Lower Threads* where they are given (the participant's cell,
+  the common settings). When one game at a time would hold them, *Play one game at a time* sets the concurrency to 1
+  instead, the engines keeping their threads. The participants list marks such an engine with a *!*, the match's
+  engines are flagged under them;
 - an option value an engine refuses (out of its range, not one of its choices, an option it no longer has):
   fastchess does not send it, and the engine plays with its default;
 - the Syzygy tablebases the tournament uses: the adjudication's folders and what each engine's `SyzygyPath` points
@@ -949,8 +952,10 @@ The row and the line under the field say which rule chose the number. *CPU affin
 which has none) pins every game to one processor, among the cores chosen, shared by its two engines since they never
 think at the same time.
 fastchess only supports it for single-threaded engines, so it is turned off automatically when an engine has
-`Threads` > 1. A warning appears when concurrency × threads exceeds the hardware threads (or, with a clock, the
-physical cores). *Run on* chooses the machine the tournament plays on (see [A tournament on a
+`Threads` > 1. A warning appears when concurrency × threads exceeds the hardware threads (or, with a clock and
+several games at once, the physical cores). A game alone may use every hardware thread: its two engines think in
+turn and slow no other game down, so the line under the field only says that beyond the physical cores the
+hyperthreads add little speed. *Run on* chooses the machine the tournament plays on (see [A tournament on a
 machine](#a-tournament-on-a-machine)).
 
 ### Openings
@@ -1028,7 +1033,9 @@ optionally both engines agreeing), a maximum number of moves, and Syzygy tableba
 - **Concurrency**: leave it automatic. With a clock, more games than physical cores less one make the engines slow
   each other down, and the results drift; with nodes or a depth per move, every hardware thread may play.
 - **Threads**: 1 per engine for testing; many games of one thread each give more results per hour than few games
-  of many threads. Give every engine the same `Threads` and `Hash` in *Engine settings*.
+  of many threads. Give every engine the same `Threads` and `Hash` in *Engine settings*. To see how two engines play
+  a position with all the machine, give them every hardware thread and set *Concurrency* to 1: they never ponder, so
+  they think in turn.
 - **Hash**: enough for the time control (16 to 64 MB at 10+0.1, 256 MB at 40/15 and longer); the summary says when
   the games' hash no longer fits in the memory.
 - **Adjudication**: the standard profile saves time in long tournaments without changing the results much; leave it
@@ -1954,7 +1961,7 @@ fastchess-gui --version
   Lower its `Threads` and `Hash`, untick *Restart the engine for every game*, raise *Start timeout*; the *Health*
   card and the overview's *TF* show the losses on time.
 - **The engines seem slower than they should be.** Too many games at once: leave *Concurrency* automatic, and keep
-  concurrency × threads within the physical cores. *Processor use* in the overview names an engine that uses more
+  concurrency × threads within the physical cores (a game alone may take every hardware thread). *Processor use* in the overview names an engine that uses more
   cores than its `Threads`, or thinks on its opponent's time.
 - **The summary warns that the memory will not do.** The games' hash tables would not fit in the free memory: lower
   the `Hash` (in *Engine settings*, or of the engine it names) or the concurrency.

@@ -3217,6 +3217,9 @@ msgstr "Eine Uhr für beide Engines. Entferne den Haken, um jeder Engine ihre ei
 msgid "One game"
 msgstr "Eine Partie"
 
+msgid "One game at a time: its two engines think in turn, so each may use every hardware thread. Beyond the {} physical cores, the hyperthreads add little speed; both engines get the same."
+msgstr "Eine Partie nach der anderen: Ihre beiden Engines denken abwechselnd, also darf jede alle Hardware-Threads nutzen. Über die {} physischen Kerne hinaus bringt Hyperthreading wenig Geschwindigkeit; beide Engines bekommen dasselbe."
+
 msgid "One game per core chosen ({}): the program and the system keep the other cores."
 msgstr "Eine Partie pro gewähltem Kern ({}): Das Programm und das System behalten die anderen Kerne."
 
@@ -3527,6 +3530,9 @@ msgstr "Trotzdem spielen"
 
 msgid "Play games again"
 msgstr "Partien neu spielen"
+
+msgid "Play one game at a time"
+msgstr "Eine Partie nach der anderen"
 
 msgid "Play the pair again from another opening"
 msgstr "Das Paar mit einer anderen Eröffnung neu spielen"
@@ -5461,6 +5467,9 @@ msgstr "Dieses Turnier wird in einem anderen Fenster angezeigt."
 
 msgid "This tournament was started without \"Restart an engine that crashes\" (setup, PGN and misc): ending a game stops the engine on move, which would stop the tournament. Set the result once the game is over, in the Games tab."
 msgstr "Dieses Turnier wurde ohne „Eine abgestürzte Engine neu starten“ gestartet (Einstellungen, PGN und Sonstiges): Das Beenden einer Partie stoppt die Engine am Zug, was das Turnier stoppen würde. Setze das Ergebnis, sobald die Partie vorbei ist, im Reiter Partien."
+
+msgid "This tournament: Concurrency set to 1. The engines keep their {} threads, and the games are played one after the other, each engine thinking in turn on every hardware thread."
+msgstr "Dieses Turnier: Parallelität auf 1 gesetzt. Die Engines behalten ihre {} Threads, und die Partien werden nacheinander gespielt, jede Engine denkt abwechselnd auf allen Hardware-Threads."
 
 msgid "This tournament: its Run on, in Concurrency."
 msgstr "Dieses Turnier: sein „Spielen auf“, unter Parallelität."

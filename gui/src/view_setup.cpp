@@ -1211,11 +1211,20 @@ void App::setupConcurrency() {
         ImGui::TextColored(ImVec4(0.95f, 0.65f, 0.3f, 1), TR("%d games × %d threads > %d available threads."), value,
                            threads, threads_on);
         ImGui::PopTextWrapPos();
-    } else if (!fixed_nodes && value * threads > cores_on) {
+    } else if (!fixed_nodes && value > 1 && value * threads > cores_on) {
         ImGui::PushTextWrapPos(0);
         ImGui::TextColored(ImVec4(0.95f, 0.65f, 0.3f, 1),
                            TR("With a clock, %d games × %d threads exceed the %d physical cores."), value, threads,
                            cores_on);
+        ImGui::PopTextWrapPos();
+    } else if (!fixed_nodes && threads > cores_on) {
+        // A game alone: no other game to slow down, its engines think in turn (#152). Said, not warned.
+        ImGui::PushTextWrapPos(0);
+        ImGui::TextDisabled("%s", trf("One game at a time: its two engines think in turn, so each may use every "
+                                      "hardware thread. Beyond the {} physical cores, the hyperthreads add little "
+                                      "speed; both engines get the same.",
+                                      cores_on)
+                                      .c_str());
         ImGui::PopTextWrapPos();
     }
 

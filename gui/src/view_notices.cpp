@@ -39,6 +39,7 @@ void App::drawSetupNotices(std::vector<Notice> notices, const char* id) {
                 case Fix::Kind::LowerTablebasePieces:
                 case Fix::Kind::SetRunOn:
                 case Fix::Kind::SetMargin:
+                case Fix::Kind::OneGameAtATime:
                     return run_->running();
                 case Fix::Kind::LocateProgram:
                 case Fix::Kind::LocateDir:
@@ -182,6 +183,11 @@ void App::applyFix(const Fix& fix) {
             break;
         case Fix::Kind::SetMargin:
             setup_.tc_margin_ms = fix.value;
+            saveSetupSoon();
+            break;
+        case Fix::Kind::OneGameAtATime:
+            setup_.concurrency_auto = false;
+            setup_.concurrency      = fix.value;
             saveSetupSoon();
             break;
         case Fix::Kind::EnterPassphrase:

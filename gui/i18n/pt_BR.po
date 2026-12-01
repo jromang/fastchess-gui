@@ -3217,6 +3217,9 @@ msgstr "Um relógio para os dois engines. Desmarque para dar um a cada, para han
 msgid "One game"
 msgstr "Uma partida"
 
+msgid "One game at a time: its two engines think in turn, so each may use every hardware thread. Beyond the {} physical cores, the hyperthreads add little speed; both engines get the same."
+msgstr "Uma partida por vez: os seus dois engines pensam um de cada vez, então cada um pode usar todas as threads de hardware. Além dos {} núcleos físicos, o hyperthreading acrescenta pouca velocidade; os dois engines recebem o mesmo."
+
 msgid "One game per core chosen ({}): the program and the system keep the other cores."
 msgstr "Uma partida por núcleo escolhido ({}): o programa e o sistema ficam com os outros núcleos."
 
@@ -3527,6 +3530,9 @@ msgstr "Jogar mesmo assim"
 
 msgid "Play games again"
 msgstr "Jogar partidas de novo"
+
+msgid "Play one game at a time"
+msgstr "Jogar uma partida por vez"
 
 msgid "Play the pair again from another opening"
 msgstr "Jogar o par de novo a partir de outra abertura"
@@ -5461,6 +5467,9 @@ msgstr "Este torneio está sendo mostrado em outra janela."
 
 msgid "This tournament was started without \"Restart an engine that crashes\" (setup, PGN and misc): ending a game stops the engine on move, which would stop the tournament. Set the result once the game is over, in the Games tab."
 msgstr "Este torneio foi iniciado sem \"Reiniciar um engine que der crash\" (configuração, PGN e outros): encerrar uma partida para o engine da vez, o que pararia o torneio. Defina o resultado quando a partida terminar, na aba Partidas."
+
+msgid "This tournament: Concurrency set to 1. The engines keep their {} threads, and the games are played one after the other, each engine thinking in turn on every hardware thread."
+msgstr "Este torneio: Paralelismo em 1. Os engines mantêm as suas {} threads, e as partidas são jogadas uma depois da outra, cada engine pensando na sua vez em todas as threads de hardware."
 
 msgid "This tournament: its Run on, in Concurrency."
 msgstr "Este torneio: seu “Jogar em”, em Paralelismo."

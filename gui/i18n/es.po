@@ -3217,6 +3217,9 @@ msgstr "Un reloj para ambos motores. Desmárcalo para dar a cada uno el suyo, pa
 msgid "One game"
 msgstr "Una partida"
 
+msgid "One game at a time: its two engines think in turn, so each may use every hardware thread. Beyond the {} physical cores, the hyperthreads add little speed; both engines get the same."
+msgstr "Una partida a la vez: sus dos motores piensan por turnos, así que cada uno puede usar todos los hilos de hardware. Más allá de los {} núcleos físicos, el hyperthreading añade poca velocidad; ambos motores reciben lo mismo."
+
 msgid "One game per core chosen ({}): the program and the system keep the other cores."
 msgstr "Una partida por núcleo elegido ({}): el programa y el sistema se quedan con los demás núcleos."
 
@@ -3527,6 +3530,9 @@ msgstr "Jugar de todos modos"
 
 msgid "Play games again"
 msgstr "Volver a jugar partidas"
+
+msgid "Play one game at a time"
+msgstr "Jugar una partida a la vez"
 
 msgid "Play the pair again from another opening"
 msgstr "Volver a jugar el par desde otra apertura"
@@ -5461,6 +5467,9 @@ msgstr "Este torneo se muestra en otra ventana."
 
 msgid "This tournament was started without \"Restart an engine that crashes\" (setup, PGN and misc): ending a game stops the engine on move, which would stop the tournament. Set the result once the game is over, in the Games tab."
 msgstr "Este torneo se inició sin «Reiniciar un motor que se cuelga» (preparación, PGN y otros): terminar una partida detiene el motor que mueve, lo que detendría el torneo. Fija el resultado cuando la partida haya terminado, en la pestaña Partidas."
+
+msgid "This tournament: Concurrency set to 1. The engines keep their {} threads, and the games are played one after the other, each engine thinking in turn on every hardware thread."
+msgstr "Este torneo: Concurrencia a 1. Los motores conservan sus {} hilos, y las partidas se juegan una tras otra, cada motor pensando por turnos en todos los hilos de hardware."
 
 msgid "This tournament: its Run on, in Concurrency."
 msgstr "Este torneo: su «Jugar en», en Concurrencia."

@@ -3217,6 +3217,9 @@ msgstr ""
 msgid "One game"
 msgstr ""
 
+msgid "One game at a time: its two engines think in turn, so each may use every hardware thread. Beyond the {} physical cores, the hyperthreads add little speed; both engines get the same."
+msgstr ""
+
 msgid "One game per core chosen ({}): the program and the system keep the other cores."
 msgstr ""
 
@@ -3526,6 +3529,9 @@ msgid "Play anyway"
 msgstr ""
 
 msgid "Play games again"
+msgstr ""
+
+msgid "Play one game at a time"
 msgstr ""
 
 msgid "Play the pair again from another opening"
@@ -5460,6 +5466,9 @@ msgid "This tournament is shown in another window."
 msgstr ""
 
 msgid "This tournament was started without \"Restart an engine that crashes\" (setup, PGN and misc): ending a game stops the engine on move, which would stop the tournament. Set the result once the game is over, in the Games tab."
+msgstr ""
+
+msgid "This tournament: Concurrency set to 1. The engines keep their {} threads, and the games are played one after the other, each engine thinking in turn on every hardware thread."
 msgstr ""
 
 msgid "This tournament: its Run on, in Concurrency."

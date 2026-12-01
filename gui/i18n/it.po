@@ -3217,6 +3217,9 @@ msgstr "Un orologio per entrambi i motori. Togli la spunta per darne uno a ciasc
 msgid "One game"
 msgstr "Una partita"
 
+msgid "One game at a time: its two engines think in turn, so each may use every hardware thread. Beyond the {} physical cores, the hyperthreads add little speed; both engines get the same."
+msgstr "Una partita alla volta: i suoi due motori pensano a turno, quindi ognuno può usare tutti i thread hardware. Oltre i {} core fisici, l'hyperthreading aggiunge poca velocità; entrambi i motori ricevono lo stesso."
+
 msgid "One game per core chosen ({}): the program and the system keep the other cores."
 msgstr "Una partita per core scelto ({}): il programma e il sistema tengono gli altri core."
 
@@ -3527,6 +3530,9 @@ msgstr "Gioca comunque"
 
 msgid "Play games again"
 msgstr "Rigioca partite"
+
+msgid "Play one game at a time"
+msgstr "Gioca una partita alla volta"
 
 msgid "Play the pair again from another opening"
 msgstr "Rigiocare la coppia da un'altra apertura"
@@ -5461,6 +5467,9 @@ msgstr "Questo torneo è mostrato in un'altra finestra."
 
 msgid "This tournament was started without \"Restart an engine that crashes\" (setup, PGN and misc): ending a game stops the engine on move, which would stop the tournament. Set the result once the game is over, in the Games tab."
 msgstr "Questo torneo è stato avviato senza «Riavvia un motore che va in crash» (preparazione, PGN e varie): terminare una partita ferma il motore al tratto, il che fermerebbe il torneo. Fissa il risultato quando la partita è finita, nella scheda Partite."
+
+msgid "This tournament: Concurrency set to 1. The engines keep their {} threads, and the games are played one after the other, each engine thinking in turn on every hardware thread."
+msgstr "Questo torneo: Parallelismo a 1. I motori tengono i loro {} thread, e le partite si giocano una dopo l'altra, ogni motore che pensa a turno su tutti i thread hardware."
 
 msgid "This tournament: its Run on, in Concurrency."
 msgstr "Questo torneo: il suo «Gioca su», in Parallelismo."

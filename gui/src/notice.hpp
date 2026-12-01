@@ -27,6 +27,7 @@ struct Fix {
         TestMachine,              // the test of the connection to the machine whose id is `path`
         SetRunOn,                 // the setup's Run on set to the machine whose id is `path` (empty: this computer)
         SetMargin,                // the setup's time margin set to `value` milliseconds
+        OneGameAtATime,           // the setup's concurrency set by hand to 1, its engines keeping their Threads (#152)
         EnterPassphrase,          // the passphrase of the key of the machine whose id is `path` asked
     };
     Kind kind;
@@ -58,6 +59,8 @@ struct Fix {
 [[nodiscard]] Fix testMachineFix(const std::string& machine_id, const std::string& machine_name);
 [[nodiscard]] Fix setRunOnFix(const std::string& machine_id, const std::string& machine_name);
 [[nodiscard]] Fix setMarginFix(int milliseconds);
+// Play one game at a time: the engines keep their `threads`, the games played one after the other (#152).
+[[nodiscard]] Fix oneGameAtATimeFix(int threads);
 [[nodiscard]] Fix enterPassphraseFix(const std::string& machine_id);
 
 struct Notice {

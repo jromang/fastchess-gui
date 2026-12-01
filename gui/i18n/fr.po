@@ -3217,6 +3217,9 @@ msgstr "Une pendule pour les deux moteurs. Décoche la case pour donner à chacu
 msgid "One game"
 msgstr "Une partie"
 
+msgid "One game at a time: its two engines think in turn, so each may use every hardware thread. Beyond the {} physical cores, the hyperthreads add little speed; both engines get the same."
+msgstr "Une partie à la fois : ses deux moteurs réfléchissent chacun à leur tour, chacun peut donc utiliser tous les threads matériels. Au-delà des {} cœurs physiques, l'hyperthreading n'ajoute que peu de vitesse ; les deux moteurs ont la même chose."
+
 msgid "One game per core chosen ({}): the program and the system keep the other cores."
 msgstr "Une partie par cœur choisi ({}) : le programme et le système gardent les autres cœurs."
 
@@ -3527,6 +3530,9 @@ msgstr "Jouer quand même"
 
 msgid "Play games again"
 msgstr "Rejouer des parties"
+
+msgid "Play one game at a time"
+msgstr "Jouer une partie à la fois"
 
 msgid "Play the pair again from another opening"
 msgstr "Rejouer la paire depuis une autre ouverture"
@@ -5461,6 +5467,9 @@ msgstr "Ce tournoi est affiché dans une autre fenêtre."
 
 msgid "This tournament was started without \"Restart an engine that crashes\" (setup, PGN and misc): ending a game stops the engine on move, which would stop the tournament. Set the result once the game is over, in the Games tab."
 msgstr "Ce tournoi a été lancé sans « Relancer un moteur qui plante » (préparation, PGN et divers) : terminer une partie arrête le moteur au trait, ce qui arrêterait le tournoi. Fixe le résultat une fois la partie finie, dans l'onglet Parties."
+
+msgid "This tournament: Concurrency set to 1. The engines keep their {} threads, and the games are played one after the other, each engine thinking in turn on every hardware thread."
+msgstr "Ce tournoi : Parallélisme mis à 1. Les moteurs gardent leurs {} threads, et les parties se jouent l'une après l'autre, chaque moteur réfléchissant à son tour sur tous les threads matériels."
 
 msgid "This tournament: its Run on, in Concurrency."
 msgstr "Ce tournoi : son « Jouer sur », dans Parallélisme."
