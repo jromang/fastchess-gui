@@ -5,7 +5,9 @@
 #include <cctype>
 #include <chrono>
 #include <fstream>
+#include <optional>
 #include <system_error>
+#include <utility>
 
 #include <fmt/include/fmt/format.h>
 #include <json.hpp>
@@ -112,6 +114,9 @@ class BookVisitor : public chess::pgn::Visitor {
         result_      = -1;
         white_elo_   = 0;
         black_elo_   = 0;
+        stopped_     = false;
+        before_.reset();
+        saved_.clear();
         game_.clear();
     }
 
@@ -133,7 +138,10 @@ class BookVisitor : public chess::pgn::Visitor {
     void startMoves() override {}
 
     void move(std::string_view san, std::string_view) override {
-        if (bad_ || ply_ >= plies_) return;
+        if (bad_) return;
+        // What a variation that starts after this move replaces it with: the line as it was before it.
+        if (options_.variations) before_ = Line{board_, ply_, set_, stopped_};
+        if (stopped_ || ply_ >= plies_) return;
         if (!set_) {
             set_ = true;
             board_.set960(chess960_ok_);
@@ -149,12 +157,45 @@ class BookVisitor : public chess::pgn::Visitor {
         } catch (const std::exception&) {
         }
         if (move == chess::Move::NO_MOVE || move == chess::Move::NULL_MOVE) {
-            bad_ = true;
+            // In a variation, its line stops there; the game itself is left out.
+            if (saved_.empty()) {
+                bad_ = true;
+            } else {
+                stopped_ = true;
+            }
             return;
         }
-        game_.push_back({board_.hash(), polyglotMove(move), board_.sideToMove() == chess::Color::WHITE});
+        const Played played{board_.hash(), polyglotMove(move), board_.sideToMove() == chess::Color::WHITE};
+        // A variation's moves count as the game's: each (position, move) once per game.
+        if (saved_.empty() || std::find(game_.begin(), game_.end(), played) == game_.end()) game_.push_back(played);
         playForBook(board_, move);
         ++ply_;
+    }
+
+    // With variations (#154): a variation replaces the move before it, played from the position before that move,
+    // then the line it left goes on.
+    void startVariation() override {
+        saved_.push_back({Line{board_, ply_, set_, stopped_}, before_});
+        if (before_) {
+            board_   = before_->board;
+            ply_     = before_->ply;
+            set_     = before_->set;
+            stopped_ = before_->stopped;
+        } else {
+            stopped_ = true;  // a variation before any move: nothing it replaces
+        }
+        before_.reset();
+    }
+
+    void endVariation() override {
+        if (saved_.empty()) return;
+        const auto& [line, before] = saved_.back();
+        board_                     = line.board;
+        ply_                       = line.ply;
+        set_                       = line.set;
+        stopped_                   = line.stopped;
+        before_                    = before;
+        saved_.pop_back();
     }
 
     void endPgn() override {
@@ -182,6 +223,15 @@ class BookVisitor : public chess::pgn::Visitor {
         uint64_t key  = 0;
         uint16_t move = 0;
         bool white    = false;  // played by White
+        bool operator==(const Played&) const = default;
+    };
+
+    // Where a line is: the main line, or a variation.
+    struct Line {
+        chess::Board board;
+        int ply      = 0;
+        bool set     = false;
+        bool stopped = false;
     };
 
     MoveCounts& counts_;
@@ -199,6 +249,9 @@ class BookVisitor : public chess::pgn::Visitor {
     int result_       = -1;     // White's score: 2 a win, 1 a draw, 0 a loss; -1 unknown
     int white_elo_    = 0;      // 0 unknown
     int black_elo_    = 0;
+    bool stopped_     = false;    // a variation's move could not be read: the rest of the variation is left out
+    std::optional<Line> before_;  // with variations: what one starting now would start from
+    std::vector<std::pair<Line, std::optional<Line>>> saved_;  // the lines the open variations left, and their before_
     std::vector<Played> game_;
 };
 
@@ -292,6 +345,7 @@ PgnBookStats pgnToPolyglot(const fs::path& pgn, const fs::path& bin, const PgnBo
     MoveCounts counts;
     BookVisitor visitor(counts, stats, options);
     chess::pgn::StreamParser parser(in);
+    parser.setParseVariations(options.variations);
     double read = 0;  // the share reported last
     for (uint64_t n = 1; parser.readNextGame(visitor); ++n) {
         // Where the parser is in the file, every few games: it reads ahead by blocks, which is close enough.
@@ -347,7 +401,7 @@ PgnBookStats pgnToPolyglot(const fs::path& pgn, const fs::path& bin, const PgnBo
     return stats;
 }
 
-fs::path pgnBookCacheFile(const std::string& pgn, int depth, bool chess960) {
+fs::path pgnBookCacheFile(const std::string& pgn, int depth, bool chess960, bool variations) {
     std::error_code ec;
     const auto file = fs::absolute(fs::path(pgn), ec).lexically_normal();
     if (ec) return {};
@@ -360,8 +414,9 @@ fs::path pgnBookCacheFile(const std::string& pgn, int depth, bool chess960) {
     // conversion's version, should it change).
     const auto& native = file.native();
     auto h             = fnv(native.data(), native.size() * sizeof(native[0]));
-    const auto rest =
-        fmt::format("|{}|{}|{}|{}|v1", size, time.time_since_epoch().count(), pgnBookPlies(depth), chess960 ? 1 : 0);
+    // With its variations, a book of its own; without them, the name it always had.
+    const auto rest = fmt::format("|{}|{}|{}|{}|v1{}", size, time.time_since_epoch().count(), pgnBookPlies(depth),
+                                  chess960 ? 1 : 0, variations ? "|variations" : "");
     h = fnv(rest.data(), rest.size(), h);
     std::string stem;
     for (const auto c : file.stem().u8string()) {
@@ -372,8 +427,8 @@ fs::path pgnBookCacheFile(const std::string& pgn, int depth, bool chess960) {
     return cacheDir() / fmt::format("{}{}{:016x}.bin", stem, stem.empty() ? "" : "-", h);
 }
 
-std::optional<PreparedBook> cachedPgnBook(const std::string& pgn, int depth, bool chess960) {
-    const auto bin = pgnBookCacheFile(pgn, depth, chess960);
+std::optional<PreparedBook> cachedPgnBook(const std::string& pgn, int depth, bool chess960, bool variations) {
+    const auto bin = pgnBookCacheFile(pgn, depth, chess960, variations);
     std::error_code ec;
     if (bin.empty() || !fs::is_regular_file(bin, ec)) return std::nullopt;
     PreparedBook book;
@@ -396,26 +451,32 @@ std::optional<PreparedBook> cachedPgnBook(const std::string& pgn, int depth, boo
     return book;
 }
 
-PreparedBook preparePgnBook(const std::string& pgn, int depth, bool chess960, const BookProgress& progress) {
-    if (auto cached = cachedPgnBook(pgn, depth, chess960)) return *cached;
-    const auto bin = pgnBookCacheFile(pgn, depth, chess960);
+PreparedBook preparePgnBook(const std::string& pgn, int depth, bool chess960, bool variations,
+                            const BookProgress& progress) {
+    if (auto cached = cachedPgnBook(pgn, depth, chess960, variations)) return *cached;
+    const auto bin = pgnBookCacheFile(pgn, depth, chess960, variations);
     if (bin.empty()) throw std::runtime_error(fmt::format("file not found: {}", pgn));
 
     PreparedBook book;
     book.file = bin.string();
     try {
-        book.stats = pgnToPolyglot(pgn, bin, pgnBookPlies(depth), chess960, progress);
+        PgnBookOptions options;
+        options.plies      = pgnBookPlies(depth);
+        options.chess960   = chess960;
+        options.variations = variations;
+        book.stats         = pgnToPolyglot(pgn, bin, options, progress);
     } catch (const BookCancelled&) {
         throw;
     } catch (const std::exception&) {
         // Another program made the same book meanwhile, and reads it (Windows does not replace a file being read):
         // that one is as good.
-        if (auto cached = cachedPgnBook(pgn, depth, chess960)) return *cached;
+        if (auto cached = cachedPgnBook(pgn, depth, chess960, variations)) return *cached;
         throw;
     }
     const nlohmann::json j = {{"pgn", pgn},
                               {"plies", pgnBookPlies(depth)},
                               {"chess960", chess960},
+                              {"variations", variations},
                               {"games", book.stats.games},
                               {"skipped", book.stats.skipped},
                               {"positions", book.stats.positions},
@@ -425,10 +486,10 @@ PreparedBook preparePgnBook(const std::string& pgn, int depth, bool chess960, co
     return book;
 }
 
-std::string ownBookFile(const std::string& book, int depth, bool chess960) {
+std::string ownBookFile(const std::string& book, int depth, bool chess960, bool variations) {
     if (!isPgnBook(book)) return book;
-    if (const auto cached = cachedPgnBook(book, depth, chess960)) return cached->file;
-    return pgnBookCacheFile(book, depth, chess960).string();
+    if (const auto cached = cachedPgnBook(book, depth, chess960, variations)) return cached->file;
+    return pgnBookCacheFile(book, depth, chess960, variations).string();
 }
 
 void keepCachedBook(const std::string& file) {

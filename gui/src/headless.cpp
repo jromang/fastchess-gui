@@ -119,14 +119,15 @@ void onSignal(int) { fastchess::atomic::stop = true; }
 bool preparePgnBooks(const std::vector<OwnBookNeed>& needs) {
     for (const auto& need : needs) {
         const auto file                        = std::filesystem::path(need.path).filename().string();
-        std::optional<tour::PreparedBook> book = tour::cachedPgnBook(need.path, need.depth, need.chess960);
+        std::optional<tour::PreparedBook> book =
+            tour::cachedPgnBook(need.path, need.depth, need.chess960, need.variations);
         if (!book) {
             std::printf("Preparing the book of %s from %s, %d plies of its games: ", need.participant.c_str(),
                         file.c_str(), tour::pgnBookPlies(need.depth));
             std::fflush(stdout);
             int shown = 0;
             try {
-                book = tour::preparePgnBook(need.path, need.depth, need.chess960, [&](double share) {
+                book = tour::preparePgnBook(need.path, need.depth, need.chess960, need.variations, [&](double share) {
                     for (; shown + 10 <= static_cast<int>(share * 100); std::fflush(stdout)) {
                         shown += 10;
                         std::printf("%d%% ", shown);
@@ -763,7 +764,8 @@ int runControlled(const std::string& target, const Storage& storage, const Headl
     }
     // Its PGN books, turned into Polyglot books when their files changed since (the window prepared them already).
     for (const auto& need : pgnBookNeeds(state->spec())) {
-        if (const auto problem = pgnBookProblem(need.path, need.depth, need.chess960); !problem.empty()) {
+        if (const auto problem = pgnBookProblem(need.path, need.depth, need.chess960, need.variations);
+            !problem.empty()) {
             end.error = fmt::format("the book of {} cannot be used: {}", need.participant, problem);
             console.add(end.error, true);
             return finish(2);

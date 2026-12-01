@@ -520,16 +520,16 @@ WinBoard.
 - `FCG_WB2UCI_LOG=FILE` dans l'environnement écrit dans `FILE` chaque ligne échangée avec les moteurs WinBoard.
 
 ## Livres
-<!-- en: books 4cf13005 -->
+<!-- en: books 2043b6fe -->
 
 **Ajouter…** enregistre un livre d'ouvertures (EPD, PGN ou Polyglot `.bin`) sous un nom, avec une description ; pour
-un livre PGN, le nombre de demi-coups gardés, pour un livre Polyglot, la profondeur jusqu'à laquelle ses lignes sont
-suivies. La section *Ouvertures* de la configuration propose ensuite les livres de la bibliothèque par leur nom, avec
+un livre PGN, le nombre de demi-coups gardés et *Variantes comme lignes à part entière* (voir
+[Ouvertures](#ouvertures)), pour un livre Polyglot, la profondeur jusqu'à laquelle ses lignes sont suivies. La section *Ouvertures* de la configuration propose ensuite les livres de la bibliothèque par leur nom, avec
 leur nombre d'ouvertures (tout autre fichier peut encore être choisi). *Retirer* sort un livre de la bibliothèque et
 laisse le fichier tranquille.
 
 ### Vérifier un livre
-<!-- en: checking-a-book 96eee229 -->
+<!-- en: checking-a-book 8d3b230e -->
 
 Le livre choisi est lu en arrière-plan, avec les lecteurs de fastchess lui-même (ses ouvertures sont donc exactement
 celles qu'un tournoi joue), et vérifié :
@@ -546,11 +546,14 @@ ou mal formée d'une autre façon, un roi qui pourrait être pris, une partie PG
 un avertissement par livre ; elles sont comptées ici comme des positions illégales. Une partie PGN dont les coups ne
 se lisent plus à partir d'un point (un coup mal formé ou ambigu) garde les coups d'avant. Les lignes d'un livre PGN
 qui commencent par `%` (lignes d'échappement, dont la norme PGN fait des commentaires ; les livres AVT en ont) sont
-ignorées, par les tournois aussi, et la page Livres les compte (*lignes commençant par %, ignorées*).
+ignorées, par les tournois aussi, et la page Livres les compte (*lignes commençant par %, ignorées*). Un livre PGN lu
+sans ses variantes compte celles qu'un tournoi ne jouerait pas (*variantes non jouées*, et dans combien de parties) ;
+avec *Variantes comme lignes à part entière*, elles font partie de ses ouvertures, et sont vérifiées comme les autres.
 
 Ses ouvertures sont listées en dessous, toutes ou seulement celles qui ont un problème, avec une recherche par
 morceau de FEN ou par coups (un livre PGN montre ses coups en SAN) ; un clic montre la position sur un échiquier.
-*L'utiliser pour le prochain tournoi* le met dans la configuration (avec Chess960 pour un livre Chess960).
+*L'utiliser pour le prochain tournoi* le met dans la configuration (avec ses variantes comme lignes à part entière si
+c'est coché, et Chess960 pour un livre Chess960).
 *Enregistrer une copie nettoyée…* écrit un livre EPD sans les positions illégales, les doublons et les parties finies
 (et, si c'est coché, les positions aux couleurs inversées), et l'ajoute à la bibliothèque. *Lancer comme suite de
 tests…* ouvre un livre EPD dans **Suites**.
@@ -1093,7 +1096,7 @@ ralentissent aucune autre partie, si bien que la ligne sous le champ dit seuleme
 l'hyperthreading n'ajoute que peu de vitesse. *Jouer sur* choisit la machine sur laquelle le tournoi joue (voir [Un
 tournoi sur une machine](#un-tournoi-sur-une-machine)).
 ### Ouvertures
-<!-- en: openings 44656411 -->
+<!-- en: openings 288ab6b7 -->
 
 Un livre EPD, PGN ou Polyglot (`.bin`) (une suite d'ouvertures), l'ordre aléatoire ou séquentiel, le nombre de
 demi-coups gardés d'un livre PGN, l'indice de départ et la graine aléatoire (0 = un nouvel ordre pour chaque tournoi).
@@ -1112,6 +1115,19 @@ partagent le meilleur poids), 100 tous les coups à égalité (les coups rares r
 poids au carré et 50 prend leurs racines carrées. Il choisit aussi les coups des livres propres des participants, et est
 affiché pour eux même avec un livre EPD ou PGN ; le résumé l'indique, et la ligne sous les copies du classement donne le
 livre avec sa profondeur et, pour un livre Polyglot, ce hasard.
+
+*Variantes comme lignes à part entière* (un livre PGN ; désactivé par défaut) fait aussi de chaque variante de ses
+parties une ouverture : les coups qui la précèdent, puis les siens jusqu'à sa fin, après la ligne principale de la
+partie, variantes imbriquées comprises ; une ligne que les demi-coups ramènent à une autre déjà donnée par sa partie ne
+vient qu'une fois. Sans cela, seule la ligne principale de chaque partie est jouée, et le résumé dit combien de
+variantes ne sont pas jouées, avec *Jouer ses variantes*. Les lignes sont écrites une fois dans `<book>-lines.pgn`
+dans le dossier du tournoi, coupées aux demi-coups, et jouées comme n'importe quel livre PGN, que la ligne sous le
+classement nomme avec ses variantes. Pour essayer plusieurs coups dans une position, écris-les comme variantes d'une
+seule partie (`12...Qc7 (12...d6) (12...d5) (12...f6) (12...O-O)`), décoche *Ordre aléatoire*, et chacun est joué
+aussi souvent que les autres, dans l'ordre du livre, deux fois chacun avec les couleurs inversées ; l'onglet
+*Ouvertures* donne ensuite les résultats de chacun. Les livres PGN propres aux participants comptent eux aussi
+les coups de leurs variantes, comme ceux de leurs parties (chaque coup une fois par partie) ; la case leur est
+montrée même sans livre PGN.
 
 Dans un toutes rondes, un gauntlet, un suisse ou un match par équipes, *La même ouverture pour toutes les paires d'une
 ronde* donne la même ouverture à chaque paire de parties d'une ronde (échiquier par échiquier, un cycle est une ronde :

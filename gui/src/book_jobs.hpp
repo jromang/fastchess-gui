@@ -47,13 +47,13 @@ class PgnBookJobs {
 
     // Where the book of `pgn` for `depth` stands. Asking is wanting: what shows a book asks at each frame, and so
     // does a start waiting for it; the next poll() starts its conversion when nothing else is being converted.
-    Status want(const std::string& pgn, int depth, bool chess960);
+    Status want(const std::string& pgn, int depth, bool chess960, bool variations = false);
 
     // A conversion that failed is done again when it is next asked for: the failure may have passed (a full disk,
     // a cache folder that could not be written, a file another program held). For what the user asks: a start, "Try
     // again"; never by itself, as what shows a book asks for it at each frame, and a PGN file that gives no move would
     // be read again and again.
-    void retry(const std::string& pgn, int depth, bool chess960);
+    void retry(const std::string& pgn, int depth, bool chess960, bool variations = false);
 
     // At each frame, after the frame's want(): collects the conversion that ended, cancels the one nobody asked
     // for since the last poll (a depth changed meanwhile, the book replaced), starts the next one asked for.
@@ -67,6 +67,7 @@ class PgnBookJobs {
         std::string pgn;
         int plies                          = 0;
         bool chess960                      = false;
+        bool variations                    = false;
         auto operator<=>(const Key&) const = default;
     };
     struct Book {

@@ -8,6 +8,8 @@
 
 #include <fmt/include/fmt/format.h>
 
+#include <tour/pgn_book.hpp>
+
 #include "engines.hpp"
 #include "i18n.hpp"
 #include "run.hpp"
@@ -407,6 +409,20 @@ std::optional<Notice> bookNotice(const MatchSetup& setup) {
     std::error_code ec;
     if (setup.book.empty() || fs::is_regular_file(setup.book, ec)) return std::nullopt;
     return Notice{Notice::Level::Error, trf("Opening book not found: {}", setup.book), {}, {locateBookFix()}};
+}
+
+std::optional<Notice> variationsNotice(const MatchSetup& setup, const tour::VariationCount& count) {
+    if (setup.book_variations || !tour::isPgnBook(setup.book) || count.variations == 0) return std::nullopt;
+    const auto n = static_cast<uint64_t>(count.variations);
+    return Notice{Notice::Level::Warning,
+                  // The plural follows the variations; the games are said so that their number needs none.
+                  trn("{} variation of the book is not played (in {} of its games): only the main line of each game "
+                      "is.",
+                      "{} variations of the book are not played (in {} of its games): only the main line of each game "
+                      "is.",
+                      n, n, count.games),
+                  {},
+                  {playVariationsFix()}};
 }
 
 std::optional<StartupFailure> startupFailure(const std::vector<std::string>& lines) {

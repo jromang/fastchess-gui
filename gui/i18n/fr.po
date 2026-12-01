@@ -1616,6 +1616,12 @@ msgstr "Chaque ronde, ce sont deux parties couleurs inversées contre un moteur 
 msgid "Each round pairs engines with similar scores, never twice the same; for large fields. The list order is the seeding."
 msgstr "Chaque ronde apparie des moteurs aux scores proches, jamais deux fois les mêmes ; pour les grands plateaux. L'ordre de la liste fait le classement de départ."
 
+msgid "Each variation of the book's games is an opening too: the moves before it, then its own, after the game's main line. Without it, only the main line of each game is played. Candidate moves written as variations of one game are each played as often as the others."
+msgstr "Chaque variante des parties du livre est aussi une ouverture : les coups qui la précèdent, puis les siens, après la ligne principale de la partie. Sans cela, seule la ligne principale de chaque partie est jouée. Des coups candidats écrits comme variantes d'une seule partie sont chacun joués aussi souvent que les autres."
+
+msgid "Each variation of the book's games is an opening too: the moves before it, then its own, after the game's main line. Without it, only the main line of each game is played. Candidate moves written as variations of one game are each played as often as the others. The participants' own PGN books count the moves of their variations too, as those of their games."
+msgstr "Chaque variante des parties du livre est aussi une ouverture : les coups qui la précèdent, puis les siens, après la ligne principale de la partie. Sans cela, seule la ligne principale de chaque partie est jouée. Des coups candidats écrits comme variantes d'une seule partie sont chacun joués aussi souvent que les autres. Les livres PGN propres aux participants comptent aussi les coups de leurs variantes, comme ceux de leurs parties."
+
 msgid "Edit in place"
 msgstr "Modifier sur place"
 
@@ -2364,6 +2370,11 @@ msgstr "En arrière-plan, repris où il s'est arrêté s'il est coupé ; le SHA-
 
 msgid "In the guide: {}"
 msgstr "Dans le guide : {}"
+
+msgid "In {} game. Only the main line of each game is played: tick Variations as lines of their own to play each variation as an opening too."
+msgid_plural "In {} games. Only the main line of each game is played: tick Variations as lines of their own to play each variation as an opening too."
+msgstr[0] "Dans {} partie. Seule la ligne principale de chaque partie est jouée : coche Variantes comme lignes à part entière pour jouer aussi chaque variante comme une ouverture."
+msgstr[1] "Dans {} parties. Seule la ligne principale de chaque partie est jouée : coche Variantes comme lignes à part entière pour jouer aussi chaque variante comme une ouverture."
 
 msgid "Inaccuracy"
 msgstr "Imprécision"
@@ -3531,6 +3542,9 @@ msgstr "Jouer quand même"
 msgid "Play games again"
 msgstr "Rejouer des parties"
 
+msgid "Play its variations"
+msgstr "Jouer ses variantes"
+
 msgid "Play one game at a time"
 msgstr "Jouer une partie à la fois"
 
@@ -3701,8 +3715,8 @@ msgstr "Mettre les participants sélectionnés dans l'équipe B."
 msgid "Puts an engine of the library on this machine's list: then give its path there, or copy it there."
 msgstr "Met un moteur de la bibliothèque dans la liste de cette machine : donne ensuite son chemin là-bas, ou copie-le là-bas."
 
-msgid "Puts it in the Openings of the New tournament page, with its plies, and Chess960 for a book of Chess960 positions."
-msgstr "Le met dans les Ouvertures de la page Nouveau tournoi, avec ses demi-coups, et Chess960 pour un livre de positions Chess960."
+msgid "Puts it in the Openings of the New tournament page, with its plies, its variations as lines of their own if ticked, and Chess960 for a book of Chess960 positions."
+msgstr "Le met dans les Ouvertures de la page Nouveau tournoi, avec ses demi-coups, ses variantes comme lignes à part entière si c'est coché, et Chess960 pour un livre de positions Chess960."
 
 msgid "Puts this card away for good; the quick start stays in the guide."
 msgstr "Range cette carte pour de bon ; le démarrage rapide reste dans le guide."
@@ -5468,6 +5482,9 @@ msgstr "Ce tournoi est affiché dans une autre fenêtre."
 msgid "This tournament was started without \"Restart an engine that crashes\" (setup, PGN and misc): ending a game stops the engine on move, which would stop the tournament. Set the result once the game is over, in the Games tab."
 msgstr "Ce tournoi a été lancé sans « Relancer un moteur qui plante » (préparation, PGN et divers) : terminer une partie arrête le moteur au trait, ce qui arrêterait le tournoi. Fixe le résultat une fois la partie finie, dans l'onglet Parties."
 
+msgid "This tournament's Openings: Variations as lines of their own, each variation an opening of its own after its game's main line."
+msgstr "Les Ouvertures de ce tournoi : Variantes comme lignes à part entière, chaque variante une ouverture à part entière après la ligne principale de sa partie."
+
 msgid "This tournament: Concurrency set to 1. The engines keep their {} threads, and the games are played one after the other, each engine thinking in turn on every hardware thread."
 msgstr "Ce tournoi : Parallélisme mis à 1. Les moteurs gardent leurs {} threads, et les parties se jouent l'une après l'autre, chaque moteur réfléchissant à son tour sur tous les threads matériels."
 
@@ -5723,6 +5740,9 @@ msgstr "Valeur"
 
 msgid "Variance ratio"
 msgstr "Rapport des variances"
+
+msgid "Variations as lines of their own"
+msgstr "Variantes comme lignes à part entière"
 
 msgid "Varnish %.0f %%"
 msgstr "Vernis %.0f %%"
@@ -6494,6 +6514,9 @@ msgstr[1] "son livre {}, {} demi-coups"
 msgid "own books off"
 msgstr "livres propres coupés"
 
+msgid "own books with their variations"
+msgstr "livres propres avec leurs variantes"
+
 msgid "own books: {}"
 msgstr "livres propres : {}"
 
@@ -6701,6 +6724,12 @@ msgstr "utilise {:.0f} % d'un cœur pendant que son adversaire réfléchit"
 
 msgid "uses {:.1f} cores while it thinks, with {} thread(s)"
 msgstr "utilise {:.1f} cœurs quand il réfléchit, avec {} thread(s)"
+
+msgid "variations as lines"
+msgstr "variantes comme lignes"
+
+msgid "variations not played"
+msgstr "variantes non jouées"
 
 msgid "voided"
 msgstr "annulée"
@@ -7697,6 +7726,11 @@ msgid "{} unbalanced opening: its game pair is played again from another one."
 msgid_plural "{} unbalanced openings: their game pairs are played again from others."
 msgstr[0] "{} ouverture déséquilibrée : sa paire de parties est rejouée depuis une autre."
 msgstr[1] "{} ouvertures déséquilibrées : leurs paires de parties sont rejouées depuis d'autres."
+
+msgid "{} variation of the book is not played (in {} of its games): only the main line of each game is."
+msgid_plural "{} variations of the book are not played (in {} of its games): only the main line of each game is."
+msgstr[0] "{} variante du livre n'est pas jouée (parties concernées : {}) : seule la ligne principale de chaque partie l'est."
+msgstr[1] "{} variantes du livre ne sont pas jouées (parties concernées : {}) : seule la ligne principale de chaque partie l'est."
 
 msgid "{} voided game, left out"
 msgid_plural "{} voided games, left out"

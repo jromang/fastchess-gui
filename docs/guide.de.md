@@ -521,16 +521,16 @@ WinBoard-Engines.
 - `FCG_WB2UCI_LOG=FILE` in der Umgebung schreibt jede mit WinBoard-Engines ausgetauschte Zeile in `FILE`.
 
 ## Bücher
-<!-- en: books 4cf13005 -->
+<!-- en: books 2043b6fe -->
 
 **Hinzufügen…** nimmt ein Eröffnungsbuch (EPD, PGN oder Polyglot `.bin`) unter einem Namen auf, mit einer
-Beschreibung; bei einem PGN-Buch die Zahl der übernommenen Halbzüge, bei einem Polyglot-Buch die Tiefe, bis zu der
-seinen Linien gefolgt wird. Der Abschnitt *Eröffnungen* der Einrichtung bietet dann die Bücher der Bibliothek nach Namen
+Beschreibung; bei einem PGN-Buch die Zahl der übernommenen Halbzüge und *Varianten als eigene Linien* (siehe
+[Eröffnungen](#eröffnungen)), bei einem Polyglot-Buch die Tiefe, bis zu der seinen Linien gefolgt wird. Der Abschnitt *Eröffnungen* der Einrichtung bietet dann die Bücher der Bibliothek nach Namen
 an, mit ihrer Zahl an Eröffnungen (jede andere Datei lässt sich weiterhin wählen). *Entfernen* nimmt ein Buch aus der
 Bibliothek und lässt die Datei unberührt.
 
 ### Ein Buch prüfen
-<!-- en: checking-a-book 96eee229 -->
+<!-- en: checking-a-book 8d3b230e -->
 
 Das gewählte Buch wird im Hintergrund gelesen, mit den eigenen Lesern von fastchess (seine Eröffnungen sind also
 genau die, die ein Turnier spielt), und geprüft:
@@ -548,11 +548,14 @@ FEN-Tag), mit einer Warnung pro Buch; sie werden hier als illegale Stellungen ge
 ab einer Stelle nicht mehr lesen lassen (ein fehlerhafter oder mehrdeutiger Zug), behält die Züge davor. Die Zeilen
 eines PGN-Buchs, die mit `%` beginnen (Escape-Zeilen, die der PGN-Standard zu Kommentaren macht; die AVT-Bücher haben
 welche), werden ignoriert, auch von den Turnieren, und die Seite Bücher zählt sie (*Zeilen, die mit % beginnen,
-ignoriert*).
+ignoriert*). Ein PGN-Buch, das ohne seine Varianten gelesen wird, zählt die, die ein Turnier nicht spielen würde
+(*nicht gespielte Varianten*, und in wie vielen Partien); mit *Varianten als eigene Linien* gehören sie zu seinen
+Eröffnungen und werden wie die anderen geprüft.
 
 Seine Eröffnungen werden darunter aufgelistet, alle oder nur die mit einem Problem, durchsuchbar nach einem Teil einer
 FEN oder nach Zügen (ein PGN-Buch zeigt seine Züge in SAN); ein Klick zeigt die Stellung auf einem Brett. *Für das
-nächste Turnier verwenden* übernimmt es in die Einrichtung (mit Chess960 bei einem Chess960-Buch). *Bereinigte Kopie
+nächste Turnier verwenden* übernimmt es in die Einrichtung (mit seinen Varianten als eigenen Linien, falls angehakt,
+und mit Chess960 bei einem Chess960-Buch). *Bereinigte Kopie
 speichern…* schreibt ein EPD-Buch ohne die illegalen Stellungen, die Duplikate und die beendeten Partien (und, falls
 angehakt, ohne die Stellungen mit vertauschten Farben) und fügt es zur Bibliothek hinzu. *Als Testsuite ausführen…*
 öffnet ein EPD-Buch in **Suiten**.
@@ -1101,7 +1104,7 @@ bremsen keine andere Partie, daher sagt die Zeile unter dem Feld nur, dass Hyper
 hinaus wenig Geschwindigkeit bringt. *Spielen auf* wählt die Maschine, auf der das Turnier spielt (siehe [Ein Turnier
 auf einer Maschine](#ein-turnier-auf-einer-maschine)).
 ### Eröffnungen
-<!-- en: openings 44656411 -->
+<!-- en: openings 288ab6b7 -->
 
 Ein EPD-, PGN- oder Polyglot-Buch (`.bin`), also eine Eröffnungssammlung, zufällige oder sequenzielle Reihenfolge, die
 Zahl der aus einem PGN-Buch übernommenen Halbzüge, der Startindex und der Zufallsstartwert (0 = eine neue Reihenfolge
@@ -1121,6 +1124,19 @@ seltenen Züge kommen zurück); dazwischen quadriert −50 die Gewichte, und 50 
 die Züge der eigenen Bücher der Teilnehmer und wird für sie auch bei einem EPD- oder PGN-Buch angezeigt; die
 Zusammenfassung nennt ihn, und die Schlusszeile der Tabellenkopien gibt das Buch mit seiner Tiefe an und, bei einem
 Polyglot-Buch, diesen Zufall.
+
+*Varianten als eigene Linien* (ein PGN-Buch; standardmäßig aus) macht auch jede Variante seiner Partien zu einer
+Eröffnung: die Züge vor ihr, dann ihre eigenen bis zu ihrem Ende, nach der Hauptlinie der Partie, verschachtelte
+Varianten eingeschlossen; eine Linie, die die Halbzüge auf eine schon von ihrer Partie gegebene kürzen, kommt nur
+einmal. Ohne das wird nur die Hauptlinie jeder Partie gespielt, und die Zusammenfassung sagt, wie viele Varianten nicht
+gespielt werden, mit *Seine Varianten spielen*. Die Linien werden einmal nach `<book>-lines.pgn` im Turnierordner
+geschrieben, an den Halbzügen gekürzt, und wie jedes PGN-Buch gespielt, das die Zeile unter der Tabelle mit seinen
+Varianten nennt. Um mehrere Züge in einer Stellung zu probieren, schreib sie als Varianten einer Partie
+(`12...Qc7 (12...d6) (12...d5) (12...f6) (12...O-O)`), nimm den Haken bei *Zufällige Reihenfolge* weg, und jeder wird
+so oft gespielt wie die anderen, in der Reihenfolge des Buchs, jeder zweimal mit vertauschten Farben; der Reiter
+*Eröffnungen* gibt dann die Ergebnisse jedes einzelnen. Die eigenen PGN-Bücher der Teilnehmer zählen damit auch
+die Züge ihrer Varianten, wie die ihrer Partien (jeden Zug einmal je Partie); für sie wird das Kästchen auch ohne
+PGN-Buch gezeigt.
 
 In einem Rundenturnier, einem Gauntlet, einem Schweizer System oder einem Mannschaftskampf gibt *Dieselbe Eröffnung
 für alle Paare einer Runde* jedem Partiepaar einer Runde dieselbe Eröffnung (bei Brett gegen Brett ist ein Zyklus eine

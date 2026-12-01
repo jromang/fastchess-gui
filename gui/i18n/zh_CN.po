@@ -1610,6 +1610,12 @@ msgstr "每轮是与得分相近的引擎交换颜色下的两局对局。"
 msgid "Each round pairs engines with similar scores, never twice the same; for large fields. The list order is the seeding."
 msgstr "每轮让得分相近的引擎配对，同一对手不会相遇两次；适用于参赛者较多的情况。列表顺序即为种子排序。"
 
+msgid "Each variation of the book's games is an opening too: the moves before it, then its own, after the game's main line. Without it, only the main line of each game is played. Candidate moves written as variations of one game are each played as often as the others."
+msgstr "开局库对局中的每个变化也成为一个开局：先是变化之前的着法，然后是变化自己的着法，排在该对局主线之后。不勾选时，每局对局只下主线。写成同一局对局变化的候选着法，每一步都会和其他各步下得一样多。"
+
+msgid "Each variation of the book's games is an opening too: the moves before it, then its own, after the game's main line. Without it, only the main line of each game is played. Candidate moves written as variations of one game are each played as often as the others. The participants' own PGN books count the moves of their variations too, as those of their games."
+msgstr "开局库对局中的每个变化也成为一个开局：先是变化之前的着法，然后是变化自己的着法，排在该对局主线之后。不勾选时，每局对局只下主线。写成同一局对局变化的候选着法，每一步都会和其他各步下得一样多。参赛者的专属 PGN 开局库也会计入其变化中的着法，与对局中的着法一样。"
+
 msgid "Edit in place"
 msgstr "就地编辑"
 
@@ -2357,6 +2363,10 @@ msgstr "在后台进行，中断后从停止处继续；之后在那里检查每
 
 msgid "In the guide: {}"
 msgstr "指南中的说明：{}"
+
+msgid "In {} game. Only the main line of each game is played: tick Variations as lines of their own to play each variation as an opening too."
+msgid_plural "In {} games. Only the main line of each game is played: tick Variations as lines of their own to play each variation as an opening too."
+msgstr[0] "分布在 {} 局对局中。每局对局只下主线：勾选“变化作为独立的开局”，每个变化也会作为一个开局来下。"
 
 msgid "Inaccuracy"
 msgstr "缓着"
@@ -3520,6 +3530,9 @@ msgstr "仍然开始"
 msgid "Play games again"
 msgstr "重下对局"
 
+msgid "Play its variations"
+msgstr "下它的变化"
+
 msgid "Play one game at a time"
 msgstr "一次只下一局"
 
@@ -3689,8 +3702,8 @@ msgstr "把选中的参赛者放入 B 队。"
 msgid "Puts an engine of the library on this machine's list: then give its path there, or copy it there."
 msgstr "将引擎库中的一个引擎加入此机器的列表：然后填写它在那台机器上的路径，或将其复制过去。"
 
-msgid "Puts it in the Openings of the New tournament page, with its plies, and Chess960 for a book of Chess960 positions."
-msgstr "将其放入“新建锦标赛”页面的“开局”中，连同其半回合数；若为 Chess960 局面的开局库，则同时启用 Chess960。"
+msgid "Puts it in the Openings of the New tournament page, with its plies, its variations as lines of their own if ticked, and Chess960 for a book of Chess960 positions."
+msgstr "把它放入新建锦标赛页面的开局中，带上它的半回合数、如果勾选了也带上变化作为独立的开局，Chess960 局面的开局库会同时开启 Chess960。"
 
 msgid "Puts this card away for good; the quick start stays in the guide."
 msgstr "永久隐藏此卡片；快速入门仍在指南中。"
@@ -5441,6 +5454,9 @@ msgstr "该锦标赛正显示在另一个窗口中。"
 msgid "This tournament was started without \"Restart an engine that crashes\" (setup, PGN and misc): ending a game stops the engine on move, which would stop the tournament. Set the result once the game is over, in the Games tab."
 msgstr "此赛事启动时未开启“重启崩溃的引擎”（设置，PGN 及其他）：结束对局会停止轮到走子的引擎，这会使赛事停止。请在对局结束后，在“对局”标签页设定结果。"
 
+msgid "This tournament's Openings: Variations as lines of their own, each variation an opening of its own after its game's main line."
+msgstr "本锦标赛的开局：变化作为独立的开局，每个变化都在其对局主线之后作为一个独立的开局。"
+
 msgid "This tournament: Concurrency set to 1. The engines keep their {} threads, and the games are played one after the other, each engine thinking in turn on every hardware thread."
 msgstr "本锦标赛：并发设为 1。引擎保留各自的 {} 个线程，对局一局接一局地进行，每个引擎轮到时使用全部硬件线程思考。"
 
@@ -5694,6 +5710,9 @@ msgstr "值"
 
 msgid "Variance ratio"
 msgstr "方差比"
+
+msgid "Variations as lines of their own"
+msgstr "变化作为独立的开局"
 
 msgid "Varnish %.0f %%"
 msgstr "清漆 %.0f %%"
@@ -6458,6 +6477,9 @@ msgstr[0] "专属开局库 {}，{} 个半回合"
 msgid "own books off"
 msgstr "关闭自带开局库"
 
+msgid "own books with their variations"
+msgstr "专属开局库含变化"
+
 msgid "own books: {}"
 msgstr "专属开局库：{}"
 
@@ -6663,6 +6685,12 @@ msgstr "对手思考时占用一个核心的 {:.0f} %"
 
 msgid "uses {:.1f} cores while it thinks, with {} thread(s)"
 msgstr "思考时占用 {:.1f} 个核心，使用 {} 个线程"
+
+msgid "variations as lines"
+msgstr "变化作为开局"
+
+msgid "variations not played"
+msgstr "未下的变化"
 
 msgid "voided"
 msgstr "已作废"
@@ -7581,6 +7609,10 @@ msgstr[0] "{} 个失衡"
 msgid "{} unbalanced opening: its game pair is played again from another one."
 msgid_plural "{} unbalanced openings: their game pairs are played again from others."
 msgstr[0] "{} 个失衡开局：其对局对改用另一个开局重下。"
+
+msgid "{} variation of the book is not played (in {} of its games): only the main line of each game is."
+msgid_plural "{} variations of the book are not played (in {} of its games): only the main line of each game is."
+msgstr[0] "开局库中有 {} 个变化不会被下（涉及 {} 局对局）：每局对局只下主线。"
 
 msgid "{} voided game, left out"
 msgid_plural "{} voided games, left out"

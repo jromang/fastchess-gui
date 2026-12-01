@@ -5,6 +5,8 @@
 
 #include <imgui.h>
 
+#include <tour/pgn_book.hpp>
+
 #include "app.hpp"
 #include "i18n.hpp"
 #include "setup_checks.hpp"
@@ -19,6 +21,12 @@ std::vector<Notice> App::setupNotices() {
     };
     append(threadNotices(setup_, engines_, topology_));
     append(optionNotices(setup_, engines_));
+    // The variations of a PGN book it would not play, counted on a worker thread (#154).
+    if (!setup_.book_variations && tour::isPgnBook(setup_.book)) {
+        if (const auto* count = variation_checks_.get(setup_.book)) {
+            if (auto n = variationsNotice(setup_, *count)) notices.push_back(std::move(*n));
+        }
+    }
     // The tablebases, as their last check found them: each path is read on a worker thread.
     if (auto none = adjudicationFolderNotice(setup_)) notices.push_back(std::move(*none));
     for (const auto& use : tablebaseUses(setup_, engines_)) {
@@ -40,6 +48,7 @@ void App::drawSetupNotices(std::vector<Notice> notices, const char* id) {
                 case Fix::Kind::SetRunOn:
                 case Fix::Kind::SetMargin:
                 case Fix::Kind::OneGameAtATime:
+                case Fix::Kind::PlayVariations:
                     return run_->running();
                 case Fix::Kind::LocateProgram:
                 case Fix::Kind::LocateDir:
@@ -188,6 +197,10 @@ void App::applyFix(const Fix& fix) {
         case Fix::Kind::OneGameAtATime:
             setup_.concurrency_auto = false;
             setup_.concurrency      = fix.value;
+            saveSetupSoon();
+            break;
+        case Fix::Kind::PlayVariations:
+            setup_.book_variations = true;
             saveSetupSoon();
             break;
         case Fix::Kind::EnterPassphrase:

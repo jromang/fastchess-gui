@@ -145,7 +145,8 @@ this repository still builds unchanged.
 | ![The Board page: a game analysed by Gaia and Stockfish, its graph and this move](docs/screenshots/board.png) | ![The review of a game: each side's accuracy, the key moments, who saw the turning point first](docs/screenshots/review.png) |
 
 - **Opening books**: EPD, PGN or Polyglot, in a library; each book checked for illegal, duplicate, mirrored and
-  finished positions, browsed on a board, and cleaned. A Chess324 book of start positions written by the program,
+  finished positions, browsed on a board, and cleaned; a PGN book's variations played as lines of their own, candidate
+  moves each as often as the others. A Chess324 book of start positions written by the program,
   and Polyglot books built from PGN files (depth, minimum games, weights by score or count, a rating filter). A
   randomness for the Polyglot books, the tournament's and the engines' own, from the best move only to every move
   alike. Results by opening after a tournament: the unbalanced, the drawish and the decisive ones, exported as EPD;

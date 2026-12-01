@@ -388,3 +388,62 @@ TEST_CASE("PGN book options: weights by score for the side that moved, and the p
     CHECK_THROWS_AS(pgnToPolyglot(pgn, bin, bookOptions(40, 1, W::Count, 3000)), EmptyPgnBook);
     fs::remove_all(dir);
 }
+
+TEST_CASE("PGN book options: the variations' moves counted too, as the game's, each once per game (#154)") {
+    const auto dir = fs::temp_directory_path() / "fcg-pgn-book-variations";
+    fs::remove_all(dir);
+    fs::create_directories(dir);
+    const auto pgn = dir / "candidates.pgn";
+    // Candidate moves as variations: one nested, one given twice, one with a move that cannot be read.
+    std::ofstream(pgn, std::ios::binary)
+        << "[Event \"a\"]\n[Result \"1-0\"]\n\n"
+           "1. e4 e5 (1... c5 2. Nf3 (2. Nc3 Nc6) d6) (1... e6 2. d4 (2. Zz9) d5) (1... c5 2. Nf3) 2. Nf3 1-0\n\n"
+           "[Event \"b\"]\n[Result \"0-1\"]\n\n1. d4 (1. e4 e5) d5 0-1\n";
+    const auto bin = dir / "candidates.bin";
+
+    // Without them: the main lines only.
+    PgnBookOptions options;
+    auto stats = pgnToPolyglot(pgn, bin, options);
+    CHECK(stats.games == 2);
+    auto raw = readRaw(bin);
+    CHECK(weightOf(raw, polyglotKey(""), "e2e4") == 1);
+    CHECK(weightOf(raw, polyglotKey("e2e4"), "c7c5") == -1);
+
+    options.variations = true;
+    stats              = pgnToPolyglot(pgn, bin, options);
+    CHECK(stats.games == 2);
+    CHECK(stats.skipped == 0);  // the move that cannot be read ends its variation only
+    raw = readRaw(bin);
+    CHECK(weightOf(raw, polyglotKey(""), "e2e4") == 2);  // a's main line, b's variation
+    CHECK(weightOf(raw, polyglotKey(""), "d2d4") == 1);
+    CHECK(weightOf(raw, polyglotKey("e2e4"), "e7e5") == 2);
+    CHECK(weightOf(raw, polyglotKey("e2e4"), "c7c5") == 1);  // twice in a: once
+    CHECK(weightOf(raw, polyglotKey("e2e4"), "e7e6") == 1);
+    CHECK(weightOf(raw, polyglotKey("e2e4 c7c5"), "g1f3") == 1);
+    CHECK(weightOf(raw, polyglotKey("e2e4 c7c5"), "b1c3") == 1);  // nested
+    CHECK(weightOf(raw, polyglotKey("e2e4 c7c5 b1c3"), "b8c6") == 1);
+    CHECK(weightOf(raw, polyglotKey("e2e4 c7c5 g1f3"), "d7d6") == 1);  // its variation goes on after the nested one
+    CHECK(weightOf(raw, polyglotKey("e2e4 e7e6 d2d4"), "d7d5") == 1);
+    CHECK(weightOf(raw, polyglotKey("e2e4 e7e5"), "g1f3") == 1);  // and the main line after them
+
+    // By score: a variation's moves weigh as the game's, for the side that played them.
+    options.weight = PgnBookOptions::Weight::Score;
+    (void)pgnToPolyglot(pgn, bin, options);
+    raw = readRaw(bin);
+    CHECK(weightOf(raw, polyglotKey(""), "e2e4") == 2);       // White won a, lost b
+    CHECK(weightOf(raw, polyglotKey("e2e4"), "e7e5") == 2);   // Black lost a, won b
+    CHECK(weightOf(raw, polyglotKey("e2e4"), "c7c5") == -1);  // only in a, lost: weighs nothing
+
+    // The plies count from the game's start, in the variations too.
+    options            = PgnBookOptions{};
+    options.variations = true;
+    options.plies      = 2;
+    (void)pgnToPolyglot(pgn, bin, options);
+    raw = readRaw(bin);
+    CHECK(weightOf(raw, polyglotKey("e2e4"), "c7c5") == 1);
+    CHECK(entriesAt(raw, polyglotKey("e2e4 c7c5")) == 0);
+
+    // A book of its own in the cache.
+    CHECK(pgnBookCacheFile(pgn.string(), 12, false, true) != pgnBookCacheFile(pgn.string(), 12, false));
+    fs::remove_all(dir);
+}

@@ -139,6 +139,12 @@ void to_json(nlohmann::json& j, const TournamentSpec& s) {
         j["polyglot_book"]  = s.polyglot_book;
         j["polyglot_plies"] = s.polyglot_plies;
     }
+    // Older versions play the PGN book of its lines as they would any: no new version.
+    if (!s.variations_book.empty()) {
+        j["variations_book"]  = s.variations_book;
+        j["variations_plies"] = s.variations_plies;
+    }
+    if (s.own_book_variations) j["own_book_variations"] = true;
     if (s.book_randomness != 0) j["book_randomness"] = s.book_randomness;
     if (s.sprt_bias != 0) j["sprt_bias"] = s.sprt_bias;
     if (s.sprt_min_games != 0) j["sprt_min_games"] = s.sprt_min_games;
@@ -188,6 +194,9 @@ void from_json(const nlohmann::json& j, TournamentSpec& s) {
     if (j.contains("book")) j.at("book").get_to(s.book);
     s.polyglot_book         = j.value("polyglot_book", std::string{});
     s.polyglot_plies        = j.value("polyglot_plies", 0);
+    s.variations_book       = j.value("variations_book", std::string{});
+    s.variations_plies      = j.value("variations_plies", -1);
+    s.own_book_variations   = j.value("own_book_variations", false);
     s.book_randomness       = std::clamp(j.value("book_randomness", 0), -100, 100);
     s.sprt_bias             = j.value("sprt_bias", 0.0);
     s.sprt_min_games        = j.value("sprt_min_games", uint64_t{0});

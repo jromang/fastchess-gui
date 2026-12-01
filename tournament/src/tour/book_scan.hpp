@@ -15,6 +15,8 @@
 #include <game/book/epd_reader.hpp>
 #include <game/book/pgn_reader.hpp>
 
+#include "pgn_lines.hpp"
+
 namespace fcg::tour {
 
 enum BookFlag : uint8_t {
@@ -37,10 +39,11 @@ class BookScan {
     BookScan() = default;
 
     // Reads `file` (.epd, .pgn, or a Polyglot .bin followed to `plies`); `plies` also cuts the games of a PGN book
-    // (-1: all of them, 8 for Polyglot). `done` counts the openings checked, for a progress display; the scan stops
-    // early, incomplete, when `cancel` is set. Throws std::runtime_error with a readable message.
+    // (-1: all of them, 8 for Polyglot), and `variations` makes each variation of its games an opening of its own
+    // (#154). `done` counts the openings checked, for a progress display; the scan stops early, incomplete, when
+    // `cancel` is set. Throws std::runtime_error with a readable message.
     BookScan(const std::filesystem::path& file, int plies, const std::atomic<bool>* cancel = nullptr,
-             std::atomic<std::size_t>* done = nullptr);
+             std::atomic<std::size_t>* done = nullptr, bool variations = false);
 
     [[nodiscard]] Kind kind() const noexcept { return kind_; }
     [[nodiscard]] bool chess960() const noexcept { return chess960_; }
@@ -54,6 +57,9 @@ class BookScan {
     // moves by fastchess-gui 0.4.13 and earlier, which could then play some of its openings from a wrong position.
     [[nodiscard]] std::size_t escapeLines() const noexcept { return escape_lines_; }
 
+    // The variations of a PGN book read without them: not played, only the main line of each game is (#154).
+    [[nodiscard]] const VariationCount& unplayedVariations() const noexcept { return unplayed_; }
+
     // Opening `i`, in the book's order.
     [[nodiscard]] BookItem item(std::size_t i) const;
 
@@ -66,8 +72,10 @@ class BookScan {
     Kind kind_                = Kind::Epd;
     bool chess960_            = false;
     std::size_t escape_lines_ = 0;
+    VariationCount unplayed_;
     std::size_t left_out_     = 0;  // by fastchess' reader, the position invalid
-    std::variant<fastchess::book::EpdReader, fastchess::book::PgnReader, std::vector<std::string>> book_;
+    // An EPD book, the openings of a PGN book, or the positions of a Polyglot book.
+    std::variant<fastchess::book::EpdReader, std::vector<fastchess::book::Opening>, std::vector<std::string>> book_;
     std::vector<uint8_t> flags_;
 };
 

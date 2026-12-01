@@ -376,7 +376,8 @@ const std::string& TournamentState::ownBookFileOf(const Participant& p) {
     const auto key = std::pair{p.book, p.book_depth};
     auto it        = own_book_files_.find(key);
     if (it == own_book_files_.end()) {
-        return own_book_files_.emplace(key, ownBookFile(p.book, p.book_depth, frc())).first->second;
+        return own_book_files_.emplace(key, ownBookFile(p.book, p.book_depth, frc(), spec_.own_book_variations))
+            .first->second;
     }
     if (isPgnBook(p.book)) {
         std::error_code ec;
@@ -385,7 +386,7 @@ const std::string& TournamentState::ownBookFileOf(const Participant& p) {
         } else {
             // Not there when the tournament was opened (a resume prepares its books after opening it), or removed
             // since: asked again.
-            it->second = ownBookFile(p.book, p.book_depth, frc());
+            it->second = ownBookFile(p.book, p.book_depth, frc(), spec_.own_book_variations);
         }
     }
     return it->second;

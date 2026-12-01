@@ -181,7 +181,7 @@ void interruptEngineProcesses();
 
 // Why the PGN book `path` cannot be a participant's own for `depth`, empty when it can: turned into a Polyglot book
 // now, unless the cache has it (tour/pgn_book.hpp).
-[[nodiscard]] std::string pgnBookProblem(const std::string& path, int depth, bool chess960);
+[[nodiscard]] std::string pgnBookProblem(const std::string& path, int depth, bool chess960, bool variations);
 
 // The PGN books of the participants of a setup, or of a tournament, which are turned into Polyglot books before
 // it starts. Those of a tournament's active participants only: one withdrawn or replaced plays no more games, and

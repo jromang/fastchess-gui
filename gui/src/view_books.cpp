@@ -344,10 +344,11 @@ void App::startBookScan(int index) {
     reading.path   = books_[index].path;
     reading.cancel = std::make_shared<std::atomic<bool>>(false);
     reading.done   = std::make_shared<std::atomic<std::size_t>>(0);
-    reading.result = std::async(std::launch::async, [path = reading.path, plies = books_[index].plies,
-                                                     cancel = reading.cancel, done = reading.done] {
-        return std::make_shared<tour::BookScan>(path, plies, cancel.get(), done.get());
-    });
+    reading.result = std::async(
+        std::launch::async, [path = reading.path, plies = books_[index].plies, variations = books_[index].variations,
+                             cancel = reading.cancel, done = reading.done] {
+            return std::make_shared<tour::BookScan>(path, plies, cancel.get(), done.get(), variations);
+        });
     book_reading_  = std::move(reading);
     book_scan_.reset();
     book_scan_index_ = index;
@@ -516,6 +517,17 @@ void App::drawBookDetail(BookEntry& book) {
         ui::help(polyglot ? trf("How deep the lines of the book are followed; -1 = {}.", POLYGLOT_PLIES).c_str()
                           : TR("For a PGN book: number of plies kept. -1 = all."));
     }
+    if (tour::isPgnBook(book.path)) {
+        ui::label("", label);
+        if (ImGui::Checkbox(TR("Variations as lines of their own"), &book.variations)) {
+            changed = true;
+            startBookScan(selected_book_);  // other openings
+        }
+        ui::help(
+            TR("Each variation of the book's games is an opening too: the moves before it, then its own, after the "
+               "game's main line. Without it, only the main line of each game is played. Candidate moves written as "
+               "variations of one game are each played as often as the others."));
+    }
 
     // What the reading found.
     ImGui::Spacing();
@@ -547,6 +559,21 @@ void App::drawBookDetail(BookEntry& book) {
             ImGui::SameLine();
             ImGui::TextUnformatted(trf("{}: {}", text, ui::formatCount(n)).c_str());
         }
+        // The variations a tournament would not play, unless asked to (#154).
+        if (const auto& unplayed = scan.unplayedVariations(); unplayed.variations > 0) {
+            ImGui::PushStyleColor(ImGuiCol_Text, ui::WARN);
+            ImGui::TextUnformatted("!");
+            ImGui::PopStyleColor();
+            ImGui::SameLine();
+            ImGui::TextUnformatted(
+                trf("{}: {}", TR("variations not played"), ui::formatCount(unplayed.variations)).c_str());
+            ui::help(trn("In {} game. Only the main line of each game is played: tick Variations as lines of their "
+                         "own to play each variation as an opening too.",
+                         "In {} games. Only the main line of each game is played: tick Variations as lines of their "
+                         "own to play each variation as an opening too.",
+                         unplayed.games, ui::formatCount(unplayed.games))
+                         .c_str());
+        }
         // Escape lines are skipped now, but earlier versions read them as moves: worth knowing for past results.
         if (const auto n = scan.escapeLines()) {
             ImGui::PushStyleColor(ImGuiCol_Text, ui::WARN);
@@ -561,15 +588,16 @@ void App::drawBookDetail(BookEntry& book) {
 
         ImGui::Spacing();
         if (ImGui::Button(TR("Use it for the next tournament"))) {
-            setup_.book       = book.path;
-            setup_.book_plies = book.plies;
+            setup_.book            = book.path;
+            setup_.book_plies      = book.plies;
+            setup_.book_variations = book.variations;
             if (scan.chess960()) setup_.chess960 = true;
             saveSetupSoon();
             Console::instance().add(trf("{} will be the book of the next tournament.", book.name));
         }
         tip(
-            TR("Puts it in the Openings of the New tournament page, with its plies, and Chess960 for a book of "
-               "Chess960 positions."));
+            TR("Puts it in the Openings of the New tournament page, with its plies, its variations as lines of "
+               "their own if ticked, and Chess960 for a book of Chess960 positions."));
         if (fs::path(book.path).extension() == ".epd") {
             ImGui::SameLine();
             if (ImGui::Button(TR("Run as a test suite…"))) openSuite(book.path);

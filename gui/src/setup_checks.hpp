@@ -8,6 +8,7 @@
 #include <vector>
 
 #include <tour/budget.hpp>
+#include <tour/pgn_lines.hpp>
 
 #include "cores.hpp"
 #include "machines.hpp"
@@ -94,6 +95,10 @@ struct BudgetLimit {
 
 // The setup's opening book, given and not found, with Locate…; nullopt otherwise.
 [[nodiscard]] std::optional<Notice> bookNotice(const MatchSetup& setup);
+
+// The setup's PGN book has variations (`count`, tour::countVariations()) it would not play, Variations as lines of
+// their own not ticked: only the main line of each game is (#154). With Play its variations.
+[[nodiscard]] std::optional<Notice> variationsNotice(const MatchSetup& setup, const tour::VariationCount& count);
 
 // The engine that could not start, as fastchess says it in the log when it gives up and stops the tournament
 // ("Fatal; Alpha engine startup failure: \"…\""): its name and why. The last one of `lines`; nullopt when none says.

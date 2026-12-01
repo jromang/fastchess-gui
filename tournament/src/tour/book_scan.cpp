@@ -130,7 +130,8 @@ uint64_t positionKey(const chess::Board& board, bool mirror) {
 
 }  // namespace
 
-BookScan::BookScan(const fs::path& file, int plies, const std::atomic<bool>* cancel, std::atomic<std::size_t>* done) {
+BookScan::BookScan(const fs::path& file, int plies, const std::atomic<bool>* cancel, std::atomic<std::size_t>* done,
+                   bool variations) {
     std::error_code ec;
     if (!fs::is_regular_file(file, ec)) throw std::runtime_error("file not found: " + file.string());
 
@@ -150,9 +151,17 @@ BookScan::BookScan(const fs::path& file, int plies, const std::atomic<bool>* can
         const auto h = lower(head);
         chess960_    = h.find("[variant \"chess960\"]") != std::string::npos ||
                        h.find("[variant \"fischerandom\"]") != std::string::npos;
-        fastchess::book::PgnReader reader(file.string(), plies, chess960_);
-        left_out_     = reader.skipped();
-        book_         = std::move(reader);
+        // As a tournament plays it: fastchess' reader, or the book of its lines (pgn_lines.hpp).
+        if (variations) {
+            auto lines = readPgnLines(file, plies, chess960_);
+            left_out_  = lines.skipped;
+            book_      = std::move(lines.openings);
+        } else {
+            fastchess::book::PgnReader reader(file.string(), plies, chess960_);
+            left_out_ = reader.skipped();
+            book_     = std::move(reader.get());
+            unplayed_ = countVariations(file);
+        }
         escape_lines_ = countEscapeLines(file);
     } else if (ext == ".epd") {
         kind_ = Kind::Epd;
@@ -165,10 +174,10 @@ BookScan::BookScan(const fs::path& file, int plies, const std::atomic<bool>* can
 
     const auto n = std::visit(
         [](const auto& b) -> std::size_t {
-            if constexpr (std::is_same_v<std::decay_t<decltype(b)>, std::vector<std::string>>) {
-                return b.size();
-            } else {
+            if constexpr (std::is_same_v<std::decay_t<decltype(b)>, fastchess::book::EpdReader>) {
                 return b.get().size();
+            } else {
+                return b.size();
             }
         },
         book_);
@@ -229,7 +238,7 @@ std::string BookScan::position(std::size_t i) const {
     if (const auto* epd = std::get_if<fastchess::book::EpdReader>(&book_)) return epdPosition(epd->get()[i].view());
     if (const auto* fens = std::get_if<std::vector<std::string>>(&book_)) return (*fens)[i];
 
-    const auto& opening = std::get<fastchess::book::PgnReader>(book_).get()[i];
+    const auto& opening = std::get<std::vector<fastchess::book::Opening>>(book_)[i];
     chess::Board board;
     board.set960(chess960_);
     board.setFen(opening.fen_epd);
@@ -241,8 +250,8 @@ BookItem BookScan::item(std::size_t i) const {
     BookItem out;
     out.fen   = position(i);
     out.flags = flags_.at(i);
-    if (const auto* pgn = std::get_if<fastchess::book::PgnReader>(&book_)) {
-        const auto& opening = pgn->get()[i];
+    if (const auto* pgn = std::get_if<std::vector<fastchess::book::Opening>>(&book_)) {
+        const auto& opening = (*pgn)[i];
         chess::Board board;
         board.set960(chess960_);
         board.setFen(opening.fen_epd);

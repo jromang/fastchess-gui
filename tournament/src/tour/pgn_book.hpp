@@ -70,6 +70,11 @@ struct PgnBookOptions {
     // Only the moves of a player rated at least this, by the game's WhiteElo or BlackElo tag for the side that
     // plays them (a player without one is below it); 0: every move.
     int min_elo = 0;
+    // The moves of each game's variations counted too, nested ones included (#154): a variation is played from the
+    // position before the move it replaces, `plies` counted from the game's start, and its moves count as the game's
+    // (its result, its players' ratings), each (position, move) once per game. A move a variation cannot read ends
+    // that variation only. Without it, the main line of each game only.
+    bool variations = false;
 };
 
 // The conversion was cancelled (its progress callback returned false).
@@ -118,21 +123,24 @@ struct PreparedBook {
 };
 
 // Where the Polyglot book of `pgn` for `depth` is kept in the cache, whether it is there or not; empty when the PGN
-// file cannot be found.
-[[nodiscard]] std::filesystem::path pgnBookCacheFile(const std::string& pgn, int depth, bool chess960);
+// file cannot be found. With `variations`, the book that counts the moves of its variations too (#154), kept apart.
+[[nodiscard]] std::filesystem::path pgnBookCacheFile(const std::string& pgn, int depth, bool chess960,
+                                                     bool variations = false);
 
 // The Polyglot book of `pgn` for `depth`, when the cache has it for the file as it is now.
-[[nodiscard]] std::optional<PreparedBook> cachedPgnBook(const std::string& pgn, int depth, bool chess960);
+[[nodiscard]] std::optional<PreparedBook> cachedPgnBook(const std::string& pgn, int depth, bool chess960,
+                                                        bool variations = false);
 
 // The same, made now when the cache does not have it (see pgnToPolyglot(), which throws as it does).
-PreparedBook preparePgnBook(const std::string& pgn, int depth, bool chess960, const BookProgress& progress = {});
+PreparedBook preparePgnBook(const std::string& pgn, int depth, bool chess960, bool variations = false,
+                            const BookProgress& progress = {});
 
 // The Polyglot book a participant's own `book` plays from: the book itself when it is one; for a PGN book, the one
 // it was turned into, from the cache. Not made here: when the PGN book was not prepared, the place it would be (the
 // adapter then reports that it cannot read it). A tournament asks for its participants' books when it is opened,
 // right after their preparation, and keeps the answers while it is open, so that a PGN file changed meanwhile does
 // not change the book its games play from (nor makes them look for one never made).
-[[nodiscard]] std::string ownBookFile(const std::string& book, int depth, bool chess960);
+[[nodiscard]] std::string ownBookFile(const std::string& book, int depth, bool chess960, bool variations = false);
 
 // Marks the cached Polyglot book `file` used, when it was last marked more than a day ago: kept by
 // pruneBookCache() for another while. A tournament does so at each game of a participant whose book it is, so that

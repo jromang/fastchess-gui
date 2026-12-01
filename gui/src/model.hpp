@@ -208,6 +208,7 @@ struct BookEntry {
     std::string path;
     std::string description;
     int plies = -1;  // PGN: plies kept, -1 all; Polyglot: depth, -1 the default
+    bool variations = false;  // PGN: each variation of its games an opening of its own too (#154)
 
     // What the last reading found; positions is 0 until the book has been read.
     tour::FileFingerprint file;
@@ -215,8 +216,8 @@ struct BookEntry {
     uint64_t problems  = 0;  // illegal, duplicate, mirrored or finished positions
     bool chess960      = false;
 };
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(BookEntry, name, path, description, plies, file, positions, problems,
-                                                chess960)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(BookEntry, name, path, description, plies, variations, file, positions,
+                                                problems, chess960)
 
 enum class MatchMode { Fixed = 0, Infinite = 1, Sprt = 2 };
 enum class TournamentFormat { Match = 0, RoundRobin = 1, Gauntlet = 2, Swiss = 3, Knockout = 4, TeamMatch = 5 };
@@ -322,6 +323,8 @@ struct MatchSetup {
     std::string book;
     bool book_random       = true;
     int book_plies         = -1;
+    // A PGN book: each variation of its games an opening of its own too, not only their main lines (#154).
+    bool book_variations   = false;
     int book_start         = 1;
     bool chess960          = false;  // Fischer random; without a book, the 960 starting positions
     bool opening_per_round = false;  // round robin, gauntlet, Swiss: one opening for every pair of a round
@@ -472,6 +475,7 @@ void to_json(BasicJsonType& nlohmann_json_j, const MatchSetup& nlohmann_json_t) 
     NLOHMANN_JSON_TO(colours)
     NLOHMANN_JSON_TO(live_white_score)
     NLOHMANN_JSON_TO(big_lines)
+    NLOHMANN_JSON_TO(book_variations)
     if (!nlohmann_json_t.machine.empty()) nlohmann_json_j["machine"] = nlohmann_json_t.machine;
 }
 template <typename BasicJsonType,
@@ -487,6 +491,7 @@ void from_json(const BasicJsonType& nlohmann_json_j, MatchSetup& nlohmann_json_t
     NLOHMANN_JSON_FROM_WITH_DEFAULT(colours)
     NLOHMANN_JSON_FROM_WITH_DEFAULT(live_white_score)
     NLOHMANN_JSON_FROM_WITH_DEFAULT(big_lines)
+    NLOHMANN_JSON_FROM_WITH_DEFAULT(book_variations)
     NLOHMANN_JSON_FROM_WITH_DEFAULT(machine)
 }
 #undef FCG_MATCH_SETUP_FIELDS_1
@@ -656,8 +661,9 @@ struct StartGate {
 struct OwnBookNeed {
     std::string participant;  // the name it plays under
     std::string path;
-    int depth     = 0;
-    bool chess960 = false;
+    int depth       = 0;
+    bool chess960   = false;
+    bool variations = false;  // its games' variations counted too (#154)
 };
 
 // A start put off (see startGate). `key` names what it starts: "start", "queue", "resume:" and the folder, "test:"

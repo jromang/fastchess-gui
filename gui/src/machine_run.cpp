@@ -157,6 +157,7 @@ std::string remoteSpec(const tour::TournamentSpec& local, const Machine& machine
     out.conditions.opening.file = there(out.conditions.opening.file);
     out.book                    = {};
     out.polyglot_book           = there(out.polyglot_book);
+    out.variations_book         = there(out.variations_book);
     if (!out.conditions.tb_adjudication.syzygy_dirs.empty()) out.conditions.tb_adjudication.syzygy_dirs = syzygy;
     for (auto& [name, value] : out.forced_options) {
         if (name == "SyzygyPath" && !value.empty()) value = syzygy;

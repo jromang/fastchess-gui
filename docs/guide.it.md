@@ -509,15 +509,16 @@ pensiero, abbandono. I motori marcati ↔ nell'elenco sono motori WinBoard.
 - `FCG_WB2UCI_LOG=FILE` nell'ambiente scrive in `FILE` ogni riga scambiata con i motori WinBoard.
 
 ## Libri
-<!-- en: books 4cf13005 -->
+<!-- en: books 2043b6fe -->
 
 **Aggiungi…** registra un libro di aperture (EPD, PGN o Polyglot `.bin`) con un nome e una descrizione; per un libro
-PGN il numero di semimosse tenute, per un libro Polyglot la profondità fino a cui vengono seguite le sue linee. La
+PGN il numero di semimosse tenute e *Varianti come linee a sé* (vedi [Aperture](#aperture)), per un libro Polyglot la
+profondità fino a cui vengono seguite le sue linee. La
 sezione *Aperture* della configurazione propone poi i libri della libreria per nome, con il loro numero di aperture
 (si può comunque scegliere qualsiasi altro file). *Rimuovi* toglie un libro dalla libreria e lascia stare il file.
 
 ### Verificare un libro
-<!-- en: checking-a-book 96eee229 -->
+<!-- en: checking-a-book 8d3b230e -->
 
 Il libro scelto viene letto in background, con i lettori propri di fastchess (così le sue aperture sono esattamente
 quelle che gioca un torneo), e verificato:
@@ -534,11 +535,14 @@ malformata, un re che potrebbe essere catturato, una partita PGN il cui tag FEN 
 libro; qui vengono contate come posizioni illegali. Una partita PGN le cui mosse smettono di essere lette (una mossa
 malformata o ambigua) tiene le mosse precedenti. Le righe di un libro PGN che iniziano con `%` (righe di escape, che
 lo standard PGN rende commenti; i libri AVT ne hanno alcune) vengono ignorate, anche dai tornei, e la pagina Libri le
-conta (*righe che iniziano con %, ignorate*).
+conta (*righe che iniziano con %, ignorate*). Un libro PGN letto senza le sue varianti conta quelle che un torneo non
+giocherebbe (*varianti non giocate*, e in quante partite); con *Varianti come linee a sé*, fanno parte delle sue
+aperture, e sono controllate come le altre.
 
 Le sue aperture sono elencate sotto, tutte o solo quelle con un problema, ricercabili per parte di un FEN o per mosse
 (un libro PGN mostra le sue mosse in SAN); un clic mostra la posizione su una scacchiera. *Usalo per il prossimo
-torneo* lo mette nella configurazione (con Chess960 per un libro Chess960). *Salva una copia ripulita…* scrive un
+torneo* lo mette nella configurazione (con le sue varianti come linee a sé se spuntato, e Chess960 per un libro
+Chess960). *Salva una copia ripulita…* scrive un
 libro EPD senza le posizioni illegali, i duplicati e le partite finite (e, se spuntato, le posizioni a colori
 invertiti), e lo aggiunge alla libreria. *Esegui come suite di test…* apre un libro EPD in **Suite**.
 
@@ -1068,7 +1072,7 @@ i thread hardware: i suoi due motori pensano a turno e non rallentano nessun'alt
 campo dice solo che oltre i core fisici l'hyperthreading aggiunge poca velocità. *Gioca su* sceglie la macchina su cui
 gioca il torneo (vedi [Un torneo su una macchina](#un-torneo-su-una-macchina)).
 ### Aperture
-<!-- en: openings 44656411 -->
+<!-- en: openings 288ab6b7 -->
 
 Un libro EPD, PGN o Polyglot (`.bin`) (una suite di aperture), ordine casuale o sequenziale, il numero di semimosse
 tenute da un libro PGN, l'indice di partenza e il seme casuale (0 = un nuovo ordine per ogni torneo). Ogni apertura
@@ -1087,6 +1091,18 @@ meno che più mosse non condividano il peso migliore), 100 tutte le mosse allo s
 metà strada, −50 eleva i pesi al quadrato e 50 ne prende la radice quadrata. Sceglie anche le mosse dei libri propri
 dei partecipanti, e viene mostrata per loro anche con un libro EPD o PGN; il riepilogo la indica, e la riga sotto le
 copie della classifica dà il libro con la sua profondità e, per un libro Polyglot, questa casualità.
+
+*Varianti come linee a sé* (un libro PGN; disattivato per impostazione predefinita) fa anche di ogni variante delle sue
+partite un'apertura: le mosse prima di essa, poi le sue fino alla fine, dopo la linea principale della partita,
+varianti annidate comprese; una linea che le semimosse riducono a una già data dalla sua partita compare una sola
+volta. Senza, viene giocata solo la linea principale di ogni partita, e il riepilogo dice quante varianti non vengono
+giocate, con *Gioca le sue varianti*. Le linee vengono scritte una volta in `<book>-lines.pgn` nella cartella del
+torneo, tagliate alle semimosse, e giocate come qualsiasi libro PGN, che la riga sotto la classifica nomina con le sue
+varianti. Per provare più mosse in una posizione, scrivile come varianti di una sola partita
+(`12...Qc7 (12...d6) (12...d5) (12...f6) (12...O-O)`), togli la spunta a *Ordine casuale*, e ognuna viene giocata
+tanto quanto le altre, nell'ordine del libro, due volte ciascuna a colori invertiti; la scheda *Aperture* dà poi i
+risultati di ognuna. Anche i libri PGN propri dei partecipanti contano con essa le mosse delle loro varianti, come
+quelle delle loro partite (ogni mossa una volta per partita); viene mostrata per loro anche senza un libro PGN.
 
 In un girone all'italiana, un gauntlet, un sistema svizzero o un incontro a squadre, *La stessa apertura per tutte le
 coppie di un turno* dà a ogni coppia di partite di un turno la stessa apertura (scacchiera per scacchiera, un ciclo è

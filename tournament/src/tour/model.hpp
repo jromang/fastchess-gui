@@ -140,6 +140,14 @@ struct TournamentSpec {
     // book, and in the tournaments of 0.5.9 and earlier.
     std::string polyglot_book;
     int polyglot_plies = 0;
+    // A PGN book whose variations are played as lines of their own (#154): its file, and the plies its lines were cut
+    // at (-1: none). conditions.opening.file is then the PGN book of its lines, written to the tournament's folder
+    // (pgn_lines.hpp), which an earlier version plays as any PGN book. Empty otherwise.
+    std::string variations_book;
+    int variations_plies = -1;
+    // The participants' own PGN books count the moves of their games' variations too (#154, PgnBookOptions). An
+    // earlier version prepares them without: its participants then play the main lines of their books.
+    bool own_book_variations = false;
     // How the moves of a Polyglot book are chosen, the tournament's and the participants' own: from -100, the best
     // move only, through 0, by their weights, to 100, every move alike (choiceWeights() in polyglot.hpp).
     int book_randomness = 0;

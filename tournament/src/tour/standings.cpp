@@ -642,6 +642,11 @@ std::string bookText(const TournamentSpec& spec) {
         return fmt::format("{} ({} plies, {})", std::filesystem::path(spec.polyglot_book).filename().string(),
                            spec.polyglot_plies, randomnessLabel(spec.book_randomness));
     }
+    if (!spec.variations_book.empty()) {
+        auto text = std::filesystem::path(spec.variations_book).filename().string();
+        return spec.variations_plies > 0 ? fmt::format("{} ({} plies, variations)", text, spec.variations_plies)
+                                         : text + " (variations)";
+    }
     if (opening.file.empty()) return {};
     auto text = std::filesystem::path(opening.file).filename().string();
     if (opening.format == fastchess::FormatType::PGN && opening.plies > 0) {

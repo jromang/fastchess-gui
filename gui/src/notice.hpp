@@ -28,6 +28,7 @@ struct Fix {
         SetRunOn,                 // the setup's Run on set to the machine whose id is `path` (empty: this computer)
         SetMargin,                // the setup's time margin set to `value` milliseconds
         OneGameAtATime,           // the setup's concurrency set by hand to 1, its engines keeping their Threads (#152)
+        PlayVariations,           // the setup's PGN book played with its variations as lines of their own (#154)
         EnterPassphrase,          // the passphrase of the key of the machine whose id is `path` asked
     };
     Kind kind;
@@ -61,6 +62,8 @@ struct Fix {
 [[nodiscard]] Fix setMarginFix(int milliseconds);
 // Play one game at a time: the engines keep their `threads`, the games played one after the other (#152).
 [[nodiscard]] Fix oneGameAtATimeFix(int threads);
+// Play its variations: Variations as lines of their own ticked in the setup's Openings (#154).
+[[nodiscard]] Fix playVariationsFix();
 [[nodiscard]] Fix enterPassphraseFix(const std::string& machine_id);
 
 struct Notice {

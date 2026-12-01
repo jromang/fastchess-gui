@@ -128,6 +128,12 @@ Fix oneGameAtATimeFix(int threads) {
     return f;
 }
 
+Fix playVariationsFix() {
+    return make(Fix::Kind::PlayVariations, TR("Play its variations"),
+                TR("This tournament's Openings: Variations as lines of their own, each variation an opening of its "
+                   "own after its game's main line."));
+}
+
 Fix enterPassphraseFix(const std::string& machine_id) {
     auto f = make(Fix::Kind::EnterPassphrase, TR("Enter it now…"),
                   TR("Kept in memory until fastchess-gui ends, never saved."));
@@ -154,6 +160,7 @@ const char* noticeTopic(const Notice& notice) {
             case Fix::Kind::LowerTablebasePieces:
                 return guide::topics::TroubleGames;
             case Fix::Kind::LocateBook:
+            case Fix::Kind::PlayVariations:
                 if (!topic) topic = guide::topics::Openings;
                 break;
             case Fix::Kind::ChangeTournamentsFolder:

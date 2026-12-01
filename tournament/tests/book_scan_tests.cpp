@@ -139,3 +139,21 @@ TEST_CASE("chess text: a king in check by three pieces is not a legal position")
     REQUIRE(board.setFen("4k3/8/3N4/8/8/8/8/4R2K b - - 0 1"));  // two, a double check
     CHECK(legalPosition(board));
 }
+
+TEST_CASE("book scan: a PGN book's variations, counted when not played, read as openings when asked (#154)") {
+    const auto book = write("fcg-scan-variations.pgn",
+                            "[Event \"?\"]\n\n1. e4 e5 (1... c5) (1... e6 2. d4 (2. d3)) 2. Nf3 *\n\n"
+                            "[Event \"?\"]\n\n1. d4 d5 *\n");
+    const BookScan main(book, -1);
+    CHECK(main.size() == 2);
+    CHECK(main.unplayedVariations().variations == 3);
+    CHECK(main.unplayedVariations().games == 1);
+
+    const BookScan all(book, -1, nullptr, nullptr, true);
+    REQUIRE(all.size() == 5);
+    CHECK(all.unplayedVariations().variations == 0);
+    CHECK(all.item(1).san == std::vector<std::string>{"e4", "c5"});
+    CHECK(all.item(2).san == std::vector<std::string>{"e4", "e6", "d4"});
+    CHECK(all.item(3).san == std::vector<std::string>{"e4", "e6", "d3"});
+    CHECK(all.count(BOOK_DUPLICATE) == 0);
+}

@@ -348,7 +348,7 @@ bool App::startAfterReads(const std::string& key, std::vector<std::string> needs
     }
     start_error_.clear();
     // A book that could not be prepared is tried again by each start asked for: what made it fail may have passed.
-    for (const auto& need : books) pgn_books_.retry(need.path, need.depth, need.chess960);
+    for (const auto& need : books) pgn_books_.retry(need.path, need.depth, need.chess960, need.variations);
     pending_start_         = PendingStart{};
     pending_start_->key    = key;
     pending_start_->needs  = std::move(needs);
@@ -386,7 +386,7 @@ bool App::advanceStart() {
     // it, as a read that failed.
     std::vector<std::string> books;
     for (const auto& need : pending.books) {
-        const auto status = pgn_books_.want(need.path, need.depth, need.chess960);
+        const auto status = pgn_books_.want(need.path, need.depth, need.chess960, need.variations);
         if (status.state == PgnBookJobs::Status::State::Failed) {
             start_error_ = trf("The book of {} cannot be used: {}", need.participant, status.error);
             Console::instance().add(start_error_, true);

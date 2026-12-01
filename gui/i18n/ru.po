@@ -1622,6 +1622,12 @@ msgstr "Каждый тур — две партии с переменой цве
 msgid "Each round pairs engines with similar scores, never twice the same; for large fields. The list order is the seeding."
 msgstr "В каждом туре встречаются движки с близкими результатами, никогда дважды одни и те же; для больших составов. Порядок списка задаёт посев."
 
+msgid "Each variation of the book's games is an opening too: the moves before it, then its own, after the game's main line. Without it, only the main line of each game is played. Candidate moves written as variations of one game are each played as often as the others."
+msgstr "Каждый вариант партий книги тоже становится дебютом: ходы до него, затем его собственные, после главной линии партии. Без этого играется только главная линия каждой партии. Ходы-кандидаты, записанные как варианты одной партии, играются каждый столько же раз, сколько остальные."
+
+msgid "Each variation of the book's games is an opening too: the moves before it, then its own, after the game's main line. Without it, only the main line of each game is played. Candidate moves written as variations of one game are each played as often as the others. The participants' own PGN books count the moves of their variations too, as those of their games."
+msgstr "Каждый вариант партий книги тоже становится дебютом: ходы до него, затем его собственные, после главной линии партии. Без этого играется только главная линия каждой партии. Ходы-кандидаты, записанные как варианты одной партии, играются каждый столько же раз, сколько остальные. Собственные PGN-книги участников тоже учитывают ходы своих вариантов, как и ходы своих партий."
+
 msgid "Edit in place"
 msgstr "Изменить здесь"
 
@@ -2371,6 +2377,12 @@ msgstr "В фоновом режиме, с продолжением с мест�
 
 msgid "In the guide: {}"
 msgstr "В руководстве: {}"
+
+msgid "In {} game. Only the main line of each game is played: tick Variations as lines of their own to play each variation as an opening too."
+msgid_plural "In {} games. Only the main line of each game is played: tick Variations as lines of their own to play each variation as an opening too."
+msgstr[0] "В {} партии. Играется только главная линия каждой партии: отметьте «Варианты как отдельные линии», чтобы играть и каждый вариант как дебют."
+msgstr[1] "В {} партиях. Играется только главная линия каждой партии: отметьте «Варианты как отдельные линии», чтобы играть и каждый вариант как дебют."
+msgstr[2] "В {} партиях. Играется только главная линия каждой партии: отметьте «Варианты как отдельные линии», чтобы играть и каждый вариант как дебют."
 
 msgid "Inaccuracy"
 msgstr "Неточность"
@@ -3542,6 +3554,9 @@ msgstr "Всё равно играть"
 msgid "Play games again"
 msgstr "Переиграть партии"
 
+msgid "Play its variations"
+msgstr "Играть его варианты"
+
 msgid "Play one game at a time"
 msgstr "Играть по одной партии"
 
@@ -3713,8 +3728,8 @@ msgstr "Перевести выбранных участников в коман
 msgid "Puts an engine of the library on this machine's list: then give its path there, or copy it there."
 msgstr "Добавляет движок из библиотеки в список этой машины: затем укажите его путь там или скопируйте его туда."
 
-msgid "Puts it in the Openings of the New tournament page, with its plies, and Chess960 for a book of Chess960 positions."
-msgstr "Ставит её в раздел «Дебюты» страницы «Новый турнир», с её полуходами, и включает Chess960 для книги позиций Chess960."
+msgid "Puts it in the Openings of the New tournament page, with its plies, its variations as lines of their own if ticked, and Chess960 for a book of Chess960 positions."
+msgstr "Помещает её в раздел «Дебюты» страницы «Новый турнир», с её полуходами, её вариантами как отдельными линиями, если отмечено, и с Chess960 для книги позиций Chess960."
 
 msgid "Puts this card away for good; the quick start stays in the guide."
 msgstr "Убирает эту карточку насовсем; «Быстрый старт» остаётся в руководстве."
@@ -5495,6 +5510,9 @@ msgstr "Этот турнир показан в другом окне."
 msgid "This tournament was started without \"Restart an engine that crashes\" (setup, PGN and misc): ending a game stops the engine on move, which would stop the tournament. Set the result once the game is over, in the Games tab."
 msgstr "Этот турнир запущен без «Перезапускать вылетевший движок» (настройка, PGN и прочее): завершение партии останавливает движок, чей ход, а это остановило бы турнир. Задайте результат, когда партия закончится, на вкладке «Партии»."
 
+msgid "This tournament's Openings: Variations as lines of their own, each variation an opening of its own after its game's main line."
+msgstr "Дебюты этого турнира: Варианты как отдельные линии, каждый вариант — отдельный дебют после главной линии своей партии."
+
 msgid "This tournament: Concurrency set to 1. The engines keep their {} threads, and the games are played one after the other, each engine thinking in turn on every hardware thread."
 msgstr "Этот турнир: параллельность 1. Движки сохраняют свои {} потоков, а партии играются одна за другой, каждый движок думает в свою очередь на всех аппаратных потоках."
 
@@ -5752,6 +5770,9 @@ msgstr "Значение"
 
 msgid "Variance ratio"
 msgstr "Отношение дисперсий"
+
+msgid "Variations as lines of their own"
+msgstr "Варианты как отдельные линии"
 
 msgid "Varnish %.0f %%"
 msgstr "Лак %.0f %%"
@@ -6530,6 +6551,9 @@ msgstr[2] "собственная книга {}, {} полуходов"
 msgid "own books off"
 msgstr "собственные книги выключены"
 
+msgid "own books with their variations"
+msgstr "собственные книги с их вариантами"
+
 msgid "own books: {}"
 msgstr "собственные книги: {}"
 
@@ -6739,6 +6763,12 @@ msgstr "использует {:.0f} % ядра, пока думает сопер
 
 msgid "uses {:.1f} cores while it thinks, with {} thread(s)"
 msgstr "использует {:.1f} ядра, пока думает; потоков: {}"
+
+msgid "variations as lines"
+msgstr "варианты как линии"
+
+msgid "variations not played"
+msgstr "несыгранные варианты"
 
 msgid "voided"
 msgstr "аннулирована"
@@ -7813,6 +7843,12 @@ msgid_plural "{} unbalanced openings: their game pairs are played again from oth
 msgstr[0] "{} неравный дебют: его пара партий переигрывается из другого."
 msgstr[1] "{} неравных дебюта: их пары партий переигрываются из других."
 msgstr[2] "{} неравных дебютов: их пары партий переигрываются из других."
+
+msgid "{} variation of the book is not played (in {} of its games): only the main line of each game is."
+msgid_plural "{} variations of the book are not played (in {} of its games): only the main line of each game is."
+msgstr[0] "{} вариант книги (партий: {}) не играется: играется только главная линия каждой партии."
+msgstr[1] "{} варианта книги (партий: {}) не играются: играется только главная линия каждой партии."
+msgstr[2] "{} вариантов книги (партий: {}) не играются: играется только главная линия каждой партии."
 
 msgid "{} voided game, left out"
 msgid_plural "{} voided games, left out"

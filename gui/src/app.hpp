@@ -50,6 +50,7 @@
 #include "tablebases.hpp"
 #include "topology.hpp"
 #include "ui.hpp"
+#include "variation_checks.hpp"
 
 #include <tour/book_scan.hpp>
 #include <tour/by_opening.hpp>
@@ -594,6 +595,7 @@ class App {
     void applyFix(const Fix& fix);
     void selectEngine(const std::string& name);  // on the Engines page, as the palette opens an engine
     TablebaseChecks tb_checks_;
+    VariationChecks variation_checks_;  // the setup's PGN book, its variations counted (#154)
     void drawTemplates();
     void setupEngines();
     void setupEngineOptions();  // the settings forced on every engine

@@ -212,7 +212,8 @@ std::string App::resumeCheck(const fs::path& dir) {
         if (t->finished()) return TR("This match is already finished.");
         // Its PGN books in the cache again, made again if their files changed (the window has done it already).
         for (const auto& need : pgnBookNeeds(t->spec())) {
-            if (const auto problem = pgnBookProblem(need.path, need.depth, need.chess960); !problem.empty()) {
+            if (const auto problem = pgnBookProblem(need.path, need.depth, need.chess960, need.variations);
+                !problem.empty()) {
                 return trf("Cannot resume the match: {}",
                            trf("The book of {} cannot be used: {}", need.participant, problem));
             }

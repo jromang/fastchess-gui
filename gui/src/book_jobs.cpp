@@ -16,8 +16,8 @@ PgnBookJobs::~PgnBookJobs() {
     }
 }
 
-PgnBookJobs::Status PgnBookJobs::want(const std::string& pgn, int depth, bool chess960) {
-    const Key key{pgn, tour::pgnBookPlies(depth), chess960};
+PgnBookJobs::Status PgnBookJobs::want(const std::string& pgn, int depth, bool chess960, bool variations) {
+    const Key key{pgn, tour::pgnBookPlies(depth), chess960, variations};
     auto& book = books_[key];
     book.asked = frame_;
 
@@ -37,7 +37,7 @@ PgnBookJobs::Status PgnBookJobs::want(const std::string& pgn, int depth, bool ch
         book.size   = size;
         book.time   = time;
         book.status = {};
-        if (const auto cached = tour::cachedPgnBook(pgn, key.plies, chess960)) {
+        if (const auto cached = tour::cachedPgnBook(pgn, key.plies, chess960, variations)) {
             book.status.state = Status::State::Ready;
             book.status.stats = cached->stats;
         }
@@ -51,8 +51,8 @@ PgnBookJobs::Status PgnBookJobs::want(const std::string& pgn, int depth, bool ch
     return book.status;
 }
 
-void PgnBookJobs::retry(const std::string& pgn, int depth, bool chess960) {
-    const auto it = books_.find(Key{pgn, tour::pgnBookPlies(depth), chess960});
+void PgnBookJobs::retry(const std::string& pgn, int depth, bool chess960, bool variations) {
+    const auto it = books_.find(Key{pgn, tour::pgnBookPlies(depth), chess960, variations});
     if (it != books_.end() && it->second.status.state == Status::State::Failed) it->second.known = false;
 }
 
@@ -100,7 +100,7 @@ std::vector<PgnBookJobs::Ended> PgnBookJobs::poll() {
             job.progress = std::make_shared<std::atomic<double>>(0.0);
             job.cancel   = std::make_shared<std::atomic_bool>(false);
             job.result   = std::async(std::launch::async, [key, progress = job.progress, cancel = job.cancel] {
-                return tour::preparePgnBook(key.pgn, key.plies, key.chess960, [&](double share) {
+                return tour::preparePgnBook(key.pgn, key.plies, key.chess960, key.variations, [&](double share) {
                     *progress = share;
                     return !*cancel;
                 });
