@@ -262,6 +262,8 @@ class Run {
     [[nodiscard]] virtual tour::Allowance allowance() const { return {}; }
     [[nodiscard]] virtual tour::GameCost inFlight() const { return {}; }
     [[nodiscard]] virtual tour::Wait waiting() const { return tour::Wait::None; }
+    // The machine's id when waiting() is tour::Wait::Machine.
+    [[nodiscard]] virtual std::string waitingMachine() const { return {}; }
     // Played in a process of its own.
     [[nodiscard]] virtual bool remote() const { return false; }
     // Shown by another window, which its process talks with: this one shows it no more, and leaves it be.

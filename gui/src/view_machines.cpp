@@ -94,6 +94,32 @@ Machine* App::machineById(const std::string& id) {
     return nullptr;
 }
 
+const Machine* App::machineById(const std::string& id) const {
+    for (const auto& m : machines_) {
+        if (m.id == id) return &m;
+    }
+    return nullptr;
+}
+
+std::string App::machineLabel(const std::string& id) const {
+    const auto* m = machineById(id);
+    return !m ? id : m->name.empty() ? m->host : m->name;
+}
+
+int App::machineThreads(const std::string& id) const {
+    int threads = 0;
+    for (const auto& r : runs_) {
+        if (!r.run->running()) continue;
+        const auto used = r.run->inFlight();
+        if (r.machine_id == id) {
+            threads += used.threads;
+        } else if (const auto* there = used.on(id)) {
+            threads += there->threads;
+        }
+    }
+    return threads;
+}
+
 void App::addMachine() {
     Machine m;
     m.id   = newMachineId(machines_);

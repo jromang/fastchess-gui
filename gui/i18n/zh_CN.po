@@ -6280,6 +6280,9 @@ msgstr "对局在等待核心"
 msgid "games wait for memory"
 msgstr "对局在等待内存"
 
+msgid "games wait for {}"
+msgstr "对局在等待机器 {}"
+
 msgid "gone"
 msgstr "已移除"
 

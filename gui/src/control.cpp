@@ -1,5 +1,6 @@
 #include "control.hpp"
 
+#include <algorithm>
 #include <chrono>
 
 namespace fcg::control {
@@ -73,7 +74,7 @@ bool Status::operator==(const Status& o) const {
            running_games == o.running_games && open_pairs == o.open_pairs && running == o.running &&
            can_undo == o.can_undo && undo_lasts == o.undo_lasts && pgn_out_error == o.pgn_out_error &&
            stalled == o.stalled && in_flight == o.in_flight && allowance == o.allowance && waiting == o.waiting &&
-           machines == o.machines;
+           waiting_on == o.waiting_on && machines == o.machines;
 }
 
 nlohmann::json statusJson(const Status& s) {
@@ -92,6 +93,9 @@ nlohmann::json statusJson(const Status& s) {
                         {"allowance", allowanceJson(s.allowance)},
                         {"waiting", waitName(s.waiting)}};
     if (!s.pgn_out_error.empty()) j["pgn_out_error"] = s.pgn_out_error;
+    // Apart from in_flight, whose three numbers a window of an earlier version reads alone.
+    if (!s.in_flight.machines.empty()) j["in_flight_machines"] = machineCostsJson(s.in_flight.machines);
+    if (!s.waiting_on.empty()) j["waiting_on"] = s.waiting_on;
     if (!failures.empty()) j["start_failures"] = failures;
     if (s.stalled) j["stalled"] = true;
     if (!s.machines.empty()) {
@@ -126,6 +130,8 @@ Status statusFromJson(const nlohmann::json& j) {
     }
     s.stalled = get(j, "stalled", false);
     if (const auto it = j.find("in_flight"); it != j.end()) s.in_flight = costFromJson(*it);
+    if (const auto it = j.find("in_flight_machines"); it != j.end()) s.in_flight.machines = machineCostsFromJson(*it);
+    s.waiting_on = get(j, "waiting_on", std::string{});
     if (const auto it = j.find("allowance"); it != j.end()) s.allowance = allowanceFromJson(*it);
     s.waiting = waitFromName(get(j, "waiting", std::string{}));
     if (const auto it = j.find("machines"); it != j.end() && it->is_array()) {
@@ -371,7 +377,19 @@ fastchess::Stats statsFromJson(const nlohmann::json& j) {
 }
 
 nlohmann::json allowanceJson(const tour::Allowance& a) {
-    return {{"threads", a.threads}, {"memory", a.memory_mb}, {"gpus", a.gpus}, {"one", a.one_game_always}};
+    nlohmann::json j = {{"threads", a.threads}, {"memory", a.memory_mb}, {"gpus", a.gpus}, {"one", a.one_game_always}};
+    if (!a.machines.empty()) {
+        auto machines = nlohmann::json::array();
+        for (const auto& m : a.machines) {
+            machines.push_back({{"id", m.machine},
+                                {"threads", m.threads},
+                                {"memory", m.memory_mb},
+                                {"gpus", m.gpus},
+                                {"one", m.one_game_always}});
+        }
+        j["machines"] = std::move(machines);
+    }
+    return j;
 }
 
 tour::Allowance allowanceFromJson(const nlohmann::json& j) {
@@ -380,7 +398,42 @@ tour::Allowance allowanceFromJson(const nlohmann::json& j) {
     a.memory_mb       = get(j, "memory", int64_t{-1});
     a.gpus            = get(j, "gpus", -1);
     a.one_game_always = get(j, "one", true);
+    if (const auto it = j.find("machines"); it != j.end() && it->is_array()) {
+        for (const auto& m : *it) {
+            if (!m.is_object()) continue;
+            tour::MachineAllowance machine;
+            machine.machine         = get(m, "id", std::string{});
+            machine.threads         = get(m, "threads", -1);
+            machine.memory_mb       = get(m, "memory", int64_t{-1});
+            machine.gpus            = get(m, "gpus", -1);
+            machine.one_game_always = get(m, "one", true);
+            if (!machine.machine.empty()) a.machines.push_back(machine);
+        }
+    }
     return a;
+}
+
+nlohmann::json machineCostsJson(const std::vector<tour::MachineCost>& machines) {
+    auto out = nlohmann::json::array();
+    for (const auto& m : machines) out.push_back({{"id", m.machine}, {"cost", {m.threads, m.memory_mb, m.gpus}}});
+    return out;
+}
+
+std::vector<tour::MachineCost> machineCostsFromJson(const nlohmann::json& j) {
+    std::vector<tour::MachineCost> out;
+    if (!j.is_array()) return out;
+    for (const auto& m : j) {
+        if (!m.is_object()) continue;
+        const auto cost = costFromJson(m.value("cost", nlohmann::json()));
+        tour::MachineCost machine;
+        machine.machine   = get(m, "id", std::string{});
+        machine.threads   = cost.threads;
+        machine.memory_mb = cost.memory_mb;
+        machine.gpus      = cost.gpus;
+        if (!machine.machine.empty()) out.push_back(machine);
+    }
+    std::sort(out.begin(), out.end(), [](const auto& a, const auto& b) { return a.machine < b.machine; });
+    return out;
 }
 
 nlohmann::json costJson(const tour::GameCost& c) { return {c.threads, c.memory_mb, c.gpus}; }
@@ -437,6 +490,8 @@ const char* waitName(tour::Wait wait) {
             return "memory";
         case tour::Wait::Gpus:
             return "gpus";
+        case tour::Wait::Machine:
+            return "machine";
     }
     return "";
 }
@@ -445,6 +500,7 @@ tour::Wait waitFromName(std::string_view name) {
     if (name == "cores") return tour::Wait::Cores;
     if (name == "memory") return tour::Wait::Memory;
     if (name == "gpus") return tour::Wait::Gpus;
+    if (name == "machine") return tour::Wait::Machine;
     return tour::Wait::None;
 }
 

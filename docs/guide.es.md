@@ -1859,7 +1859,7 @@ Otros ordenadores en los que jugar torneos: una máquina de pruebas, un servidor
 programa no guarda nada secreto.
 
 ### Añadir una máquina
-<!-- en: adding-a-machine f1f15823 -->
+<!-- en: adding-a-machine 7af8ea74 -->
 
 *Añadir una máquina*, y luego, en su ficha:
 
@@ -1874,8 +1874,9 @@ programa no guarda nada secreto.
 - *Carpeta allí*: la carpeta de fastchess-gui en la máquina, para el programa, sus torneos, libros y tablas de
   finales, relativa a la carpeta personal del usuario (`fastchess-gui` por defecto) o absoluta (`/srv/fcg`,
   `D:\fcg`);
-- *Presupuesto*: los núcleos y la memoria que pueden usar a la vez los torneos de la máquina; 0 toma lo que encontró
-  la prueba, todos los hilos menos uno y el 80 % de la memoria.
+- *Presupuesto*: los núcleos y la memoria que pueden usar a la vez los torneos de la máquina y los motores de los
+  torneos de este ordenador que funcionan allí; 0 toma lo que encontró la prueba, todos los hilos menos uno y el 80 % de
+  la memoria.
 
 *Probar la conexión* inicia sesión y luego indica el sistema de la máquina, sus hilos, su memoria, el espacio libre
 donde está su carpeta, y si fastchess-gui está instalado allí, y en qué versión. La primera conexión muestra la clave
@@ -1976,7 +1977,7 @@ Ed25519 y SFTP, ambos presentes por defecto. Los comandos pasan por `sh` sea cua
 no son un problema), y por cmd en Windows, el shell por defecto de su servidor OpenSSH.
 
 ### Motores jugados desde este ordenador
-<!-- en: engines-played-from-this-computer b78d186e -->
+<!-- en: engines-played-from-this-computer 1083e2b5 -->
 
 Un motor de la biblioteca puede ejecutarse en una máquina mientras el torneo se juega aquí: un motor de GPU en la
 máquina con GPU, un motor compilado para otro sistema, una máquina reservada para un motor. En su ficha, *Se ejecuta en*
@@ -2013,7 +2014,9 @@ las partidas de sus motores se apartan y se vuelven a intentar, las demás sigue
 anula y se vuelve a jugar, anotada en el diario con su motivo (`connection to its machine lost: <machine>`);
 *Fiabilidad* la cuenta aparte, no como un cuelgue del motor. Una máquina cortada más de tres veces en una hora queda con
 sus motores apartados. Los núcleos, la memoria y las GPU de este ordenador no cuentan los motores en máquinas, solo sus
-intermediarios; el presupuesto de la máquina, que comparten sus propios torneos, aún no los cuenta.
+intermediarios: cada motor cuenta en el presupuesto de su máquina, compartido con los torneos que juegan allí, y una
+partida espera mientras la máquina de su motor está llena. La línea *Máquinas* muestra los núcleos en uso del
+presupuesto de cada máquina.
 
 ### Una máquina Windows
 <!-- en: a-windows-machine 58ae029a -->

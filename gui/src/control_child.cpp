@@ -33,6 +33,8 @@ bool searchLine(std::string_view line) {
 }  // namespace
 
 std::optional<tour::Allowance> parseAllowance(const std::string& text) {
+    // THREADS:MEMORY:GPUS:ONE, then ",ID=THREADS:MEMORY:GPUS:ONE" for each machine its engines run on (which an
+    // earlier version, reading the first four numbers alone, leaves).
     tour::Allowance a;
     long long t = 0, m = 0, one = 1;
     int g = 0;
@@ -41,12 +43,34 @@ std::optional<tour::Allowance> parseAllowance(const std::string& text) {
     a.memory_mb       = m;
     a.gpus            = g;
     a.one_game_always = one != 0;
+    for (auto comma = text.find(','); comma != std::string::npos; comma = text.find(',', comma + 1)) {
+        const auto end   = text.find(',', comma + 1);
+        const auto part  = text.substr(comma + 1, end == std::string::npos ? std::string::npos : end - comma - 1);
+        const auto equal = part.find('=');
+        if (equal == 0 || equal == std::string::npos) return std::nullopt;
+        tour::MachineAllowance machine;
+        machine.machine = part.substr(0, equal);
+        if (std::sscanf(part.c_str() + equal + 1, "%lld:%lld:%d:%lld", &t, &m, &g, &one) != 4) return std::nullopt;
+        machine.threads         = static_cast<int>(t);
+        machine.memory_mb       = m;
+        machine.gpus            = g;
+        machine.one_game_always = one != 0;
+        a.machines.push_back(machine);
+    }
     return a;
 }
 
 std::string allowanceArg(const tour::Allowance& a) {
-    return std::to_string(a.threads) + ":" + std::to_string(a.memory_mb) + ":" + std::to_string(a.gpus) + ":" +
-           (a.one_game_always ? "1" : "0");
+    const auto numbers = [](int threads, int64_t memory, int gpus, bool one) {
+        return std::to_string(threads) + ":" + std::to_string(memory) + ":" + std::to_string(gpus) + ":" +
+               (one ? "1" : "0");
+    };
+    auto out = numbers(a.threads, a.memory_mb, a.gpus, a.one_game_always);
+    for (const auto& m : a.machines) {
+        // Machine ids are a letter and hexadecimal digits (newMachineId()): nothing to escape.
+        out += "," + m.machine + "=" + numbers(m.threads, m.memory_mb, m.gpus, m.one_game_always);
+    }
+    return out;
 }
 
 // --- channel

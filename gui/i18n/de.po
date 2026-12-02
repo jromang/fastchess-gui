@@ -6315,6 +6315,9 @@ msgstr "Partien warten auf Kerne"
 msgid "games wait for memory"
 msgstr "Partien warten auf Speicher"
 
+msgid "games wait for {}"
+msgstr "Partien warten auf die Maschine {}"
+
 msgid "gone"
 msgstr "entfernt"
 

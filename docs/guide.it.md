@@ -1845,7 +1845,7 @@ li elenca. Una macchina si raggiunge con SSH: su di essa non bisogna aprire null
 programma non conserva nulla di segreto.
 
 ### Aggiungere una macchina
-<!-- en: adding-a-machine f1f15823 -->
+<!-- en: adding-a-machine 7af8ea74 -->
 
 *Aggiungi una macchina*, poi sulla sua scheda:
 
@@ -1860,8 +1860,8 @@ programma non conserva nulla di segreto.
 - *Cartella lì*: la cartella di fastchess-gui sulla macchina, per il programma, i suoi tornei, libri e tablebase,
   relativa alla cartella home dell'utente (`fastchess-gui` per impostazione predefinita) o assoluta (`/srv/fcg`,
   `D:\fcg`);
-- *Budget*: i core e la memoria che i tornei sulla macchina possono usare insieme; 0 prende ciò che ha trovato il
-  test, tutti i thread tranne uno e l'80 % della memoria.
+- *Budget*: i core e la memoria che i tornei sulla macchina, e i motori dei tornei di questo computer che vi girano,
+  possono usare insieme; 0 prende ciò che ha trovato il test, tutti i thread tranne uno e l'80 % della memoria.
 
 *Prova la connessione* accede, poi indica il sistema della macchina, i thread, la memoria, lo spazio libero dove si
 trova la sua cartella, e se fastchess-gui vi è installato, in quale versione. La prima connessione mostra la chiave
@@ -1961,7 +1961,7 @@ o Ed25519 e SFTP, entrambi presenti per impostazione predefinita. I comandi pass
 dell'utente (fish o csh vanno bene), e per cmd su Windows, la shell predefinita del suo server OpenSSH.
 
 ### Motori giocati da questo computer
-<!-- en: engines-played-from-this-computer b78d186e -->
+<!-- en: engines-played-from-this-computer 1083e2b5 -->
 
 Un motore della libreria può girare su una macchina mentre il torneo gioca qui: un motore GPU sulla macchina con le GPU,
 un motore compilato per un altro sistema, una macchina riservata a un solo motore. Sulla sua scheda, *Gira su* sceglie
@@ -1997,8 +1997,9 @@ motori vengono messe da parte e riprovate, le altre proseguono, con *Riprova* e 
 motore ha perso perché la sua connessione si è interrotta (la sua fine come disconnessione) viene annullata e rigiocata,
 scritta nel diario con il suo motivo (`connection to its machine lost: <machine>`); *Affidabilità* la conta a parte, non
 come crash del motore. I motori di una macchina disconnessa più di tre volte in un'ora vengono messi da parte. I core,
-la memoria e le GPU di questo computer non contano i motori sulle macchine, solo i loro relay; il budget della macchina,
-condiviso dai suoi tornei, non li conta ancora.
+la memoria e le GPU di questo computer non contano i motori sulle macchine, solo i loro relay: ogni motore conta nel
+budget della sua macchina, condiviso con i tornei che vi giocano, e una partita attende finché la macchina del suo
+motore è piena. La riga *Macchine* mostra i core in uso del budget di ogni macchina.
 
 ### Una macchina Windows
 <!-- en: a-windows-machine 58ae029a -->

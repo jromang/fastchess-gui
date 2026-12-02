@@ -77,6 +77,7 @@ struct Status {
     tour::GameCost in_flight;
     tour::Allowance allowance;
     tour::Wait waiting = tour::Wait::None;
+    std::string waiting_on;  // the machine's id, when it waits for a machine (tour::Wait::Machine)
     // The machines its engines run on, as its engine hub sees them: connected, playing, or why not.
     struct Machine {
         std::string id;
@@ -127,6 +128,9 @@ struct End {
 [[nodiscard]] tour::Allowance allowanceFromJson(const nlohmann::json& j);
 [[nodiscard]] nlohmann::json costJson(const tour::GameCost& cost);
 [[nodiscard]] tour::GameCost costFromJson(const nlohmann::json& j);
+// What the games in flight take of each machine their engines run on, as the status carries it.
+[[nodiscard]] nlohmann::json machineCostsJson(const std::vector<tour::MachineCost>& machines);
+[[nodiscard]] std::vector<tour::MachineCost> machineCostsFromJson(const nlohmann::json& j);
 // An engine that cannot start; its next try in seconds from now, the clocks of two processes not being the same.
 [[nodiscard]] nlohmann::json startFailureJson(const tour::StartFailures::Engine& engine);
 [[nodiscard]] tour::StartFailures::Engine startFailureFromJson(const nlohmann::json& j);

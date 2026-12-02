@@ -33,6 +33,16 @@ inline constexpr uint64_t THREAD_MB  = 8;
 // The memory one engine process takes: its Hash, PROCESS_MB and THREAD_MB per thread.
 [[nodiscard]] uint64_t processMb(const fastchess::EngineConfiguration& engine);
 
+// What a game takes of a machine its engines run on (Participant::remote), counted as for this computer: the larger
+// Threads of its engines there, the memory of their processes, their GPUs.
+struct MachineCost {
+    std::string machine;  // its id (machines.json)
+    int threads                               = 0;
+    uint64_t memory_mb                        = 0;
+    int gpus                                  = 0;
+    bool operator==(const MachineCost&) const = default;
+};
+
 // What a game takes while it is played.
 struct GameCost {
     // The engine threads it keeps busy: the Threads of the larger of its two engines, as one thinks while the other
@@ -40,30 +50,39 @@ struct GameCost {
     int threads        = 0;
     uint64_t memory_mb = 0;  // the memory of their two processes (processMb())
     int gpus           = 0;  // its engines that use a GPU (Participant::gpu)
+    // What it takes of the machines its engines run on, each once, by id; those engines take nothing of this
+    // computer but their relays' processes.
+    std::vector<MachineCost> machines;
 
-    GameCost& operator+=(const GameCost& o) {
-        threads += o.threads;
-        memory_mb += o.memory_mb;
-        gpus += o.gpus;
-        return *this;
-    }
-    GameCost& operator-=(const GameCost& o) {
-        threads -= o.threads;
-        memory_mb = memory_mb > o.memory_mb ? memory_mb - o.memory_mb : 0;
-        gpus -= o.gpus;
-        return *this;
-    }
+    GameCost& operator+=(const GameCost& o);
+    GameCost& operator-=(const GameCost& o);
+    // What it takes of the machine `id`; nullptr when nothing.
+    [[nodiscard]] const MachineCost* on(const std::string& id) const;
     bool operator==(const GameCost&) const = default;
 };
 
 // The cost of a game between two participants.
 [[nodiscard]] GameCost gameCost(const Participant& a, const Participant& b);
 
-// The cost of the heaviest game of a tournament's active participants: what one game at a time needs.
+// What a game takes of a machine, as a game of that machine's own: what share() weighs there.
+[[nodiscard]] GameCost asGame(const MachineCost& part);
+
+// The cost of the heaviest game of a tournament's active participants: what one game at a time needs. For each
+// machine its engines run on, the heaviest game between two of its engines there.
 [[nodiscard]] GameCost largestGame(const TournamentSpec& spec);
 
-// What held the last game back: the resource it waits for.
-enum class Wait { None, Cores, Memory, Gpus };
+// What held the last game back: the resource it waits for. Machine: what a machine its engines run on lets it use.
+enum class Wait { None, Cores, Memory, Gpus, Machine };
+
+// What a tournament may use of a machine its engines run on, as Allowance says it for this computer.
+struct MachineAllowance {
+    std::string machine;
+    int threads                                    = -1;
+    int64_t memory_mb                              = -1;
+    int gpus                                       = -1;
+    bool one_game_always                           = true;  // a game while none of its games has an engine there
+    bool operator==(const MachineAllowance&) const = default;
+};
 
 // What a tournament may use now; -1 is no limit (a tournament alone, run from a terminal), 0 lets no game start.
 struct Allowance {
@@ -73,10 +92,13 @@ struct Allowance {
     // A game may start when none is in flight, though it does not fit the threads or the memory: a tournament alone
     // (or the first of the window's) always plays. Never beyond the GPUs, which games do not share.
     bool one_game_always = true;
+    // What it may use of the machines its engines run on, each once; a machine not listed is no limit.
+    std::vector<MachineAllowance> machines;
 
     // Whether `game` may start with `in_flight` (`games` of them) being played; Wait::None when it may, else the
-    // resource it waits for.
-    [[nodiscard]] Wait admits(const GameCost& in_flight, int games, const GameCost& game) const;
+    // resource it waits for (Wait::Machine: the machine's id in `machine`).
+    [[nodiscard]] Wait admits(const GameCost& in_flight, int games, const GameCost& game,
+                              std::string* machine = nullptr) const;
 
     bool operator==(const Allowance&) const = default;
 };

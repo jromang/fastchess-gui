@@ -1897,7 +1897,7 @@ Andere Computer, auf denen Turniere laufen: ein Testrechner, ein Server, ein zwe
 SSH-Server, und das Programm speichert nichts Geheimes.
 
 ### Eine Maschine hinzufügen
-<!-- en: adding-a-machine f1f15823 -->
+<!-- en: adding-a-machine 7af8ea74 -->
 
 *Maschine hinzufügen*, dann auf ihrer Karte:
 
@@ -1912,8 +1912,9 @@ SSH-Server, und das Programm speichert nichts Geheimes.
 - *Ordner dort*: der Ordner von fastchess-gui auf der Maschine, für das Programm, seine Turniere, Bücher und
   Tablebases, relativ zum Home-Ordner des Benutzers (standardmäßig `fastchess-gui`) oder absolut (`/srv/fcg`,
   `D:\fcg`);
-- *Budget*: die Kerne und der Speicher, die die Turniere auf der Maschine gleichzeitig nutzen dürfen; 0 nimmt, was der
-  Test ermittelt hat, alle Threads bis auf einen und 80 % des Speichers.
+- *Budget*: die Kerne und der Speicher, die die Turniere auf der Maschine und die dort laufenden Engines der Turniere
+  dieses Computers gleichzeitig nutzen dürfen; 0 nimmt, was der Test ermittelt hat, alle Threads bis auf einen und 80 %
+  des Speichers.
 
 *Verbindung testen* meldet sich an und nennt dann das System der Maschine, ihre Threads, ihren Speicher, den freien
 Platz dort, wo ihr Ordner liegt, und ob fastchess-gui dort installiert ist, in welcher Version. Die erste Verbindung
@@ -2017,7 +2018,7 @@ Ed25519-Host-Schlüssel und SFTP, beides standardmäßig vorhanden. Befehle lauf
 auch hat (fish oder csh sind kein Problem), und unter Windows über cmd, die Standard-Shell seines OpenSSH-Servers.
 
 ### Von diesem Computer aus gespielte Engines
-<!-- en: engines-played-from-this-computer b78d186e -->
+<!-- en: engines-played-from-this-computer 1083e2b5 -->
 
 Eine Engine der Bibliothek kann auf einer Maschine laufen, während das Turnier hier spielt: eine GPU-Engine auf dem
 GPU-Rechner, eine für ein anderes System gebaute Engine, eine Maschine, die einer einzigen Engine vorbehalten ist. Auf
@@ -2055,8 +2056,9 @@ versuchen* und *\<machine\> testen*. Eine Partie, die eine Engine verloren hat, 
 als Verbindungsverlust), wird annulliert und neu gespielt und mit ihrem Grund ins Journal geschrieben
 (`connection to its machine lost: <machine>`); *Zustand* zählt sie gesondert, nicht als Absturz der Engine. Bei einer
 Maschine, deren Verbindung innerhalb einer Stunde mehr als dreimal abbricht, werden ihre Engines zurückgestellt. Die
-Kerne, der Speicher und die GPUs dieses Computers zählen die Engines auf Maschinen nicht mit, nur ihre Relais; das
-Budget der Maschine, das sich ihre eigenen Turniere teilen, zählt sie noch nicht.
+Kerne, der Speicher und die GPUs dieses Computers zählen die Engines auf Maschinen nicht mit, nur ihre Relais: Jede
+Engine zählt im Budget ihrer Maschine, das sie mit den dort spielenden Turnieren teilt, und eine Partie wartet, solange
+die Maschine ihrer Engine voll ist. Die Zeile *Maschinen* zeigt die belegten Kerne des Budgets jeder Maschine.
 
 ### Eine Windows-Maschine
 <!-- en: a-windows-machine 58ae029a -->

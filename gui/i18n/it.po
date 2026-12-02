@@ -6315,6 +6315,9 @@ msgstr "partite in attesa di core"
 msgid "games wait for memory"
 msgstr "partite in attesa di memoria"
 
+msgid "games wait for {}"
+msgstr "partite in attesa della macchina {}"
+
 msgid "gone"
 msgstr "sparita"
 

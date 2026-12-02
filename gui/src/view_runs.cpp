@@ -1,6 +1,7 @@
 // The tournaments open at once: a tab each in the workspace, each playing in a process of its own (remote_run.hpp).
 
 #include <algorithm>
+#include <set>
 
 #include <implot.h>
 #include <engine/uci_engine.hpp>
@@ -372,6 +373,8 @@ void App::drawRunControls(std::size_t index) {
     if (wait == tour::Wait::Memory) text += " · " + std::string(TR("games wait for memory"));
     if (wait == tour::Wait::Gpus) text += " · " + std::string(TR("games wait for a GPU"));
     if (wait == tour::Wait::Cores && !r.paused()) text += " · " + std::string(TR("games wait for cores"));
+    if (wait == tour::Wait::Machine && !r.paused())
+        text += " · " + trf("games wait for {}", machineLabel(r.waitingMachine()));
     ImGui::PushStyleColor(ImGuiCol_Text, wait == tour::Wait::Memory || wait == tour::Wait::Gpus
                                              ? ui::WARN
                                              : ImGui::GetColorU32(ImGuiCol_TextDisabled));
@@ -448,7 +451,70 @@ void App::arbitrate() {
     const auto active = std::count_if(claims.begin(), claims.end(), [](const tour::Claim& c) { return c.active; });
     for (std::size_t k = 0; k < order.size(); ++k) {
         if (active == 1 && claims[k].active) allowances[k].threads = -1;
+        // What it may use of the machines its engines run on (arbitrateMachines()).
+        if (order[k] < machine_shares_.size()) allowances[k].machines = machine_shares_[order[k]];
         runs_[order[k]].run->setAllowance(allowances[k]);
+    }
+}
+
+void App::machineClaims(const std::string& id, std::vector<std::pair<std::size_t, bool>>& who,
+                        std::vector<tour::Claim>& claims) const {
+    who.clear();
+    claims.clear();
+    for (std::size_t i = 0; i < runs_.size(); ++i) {
+        const auto& r = runs_[i];
+        if (!r.run->running()) continue;
+        if (r.machine_id == id) {
+            who.emplace_back(i, true);
+        } else if (r.machine_id.empty() && r.run->remote()) {
+            const auto* t = r.run->tournament();
+            if (t && tour::largestGame(t->spec()).on(id)) who.emplace_back(i, false);
+        }
+    }
+    std::stable_sort(who.begin(), who.end(),
+                     [&](const auto& a, const auto& b) { return runs_[a.first].weight > runs_[b.first].weight; });
+    for (const auto& [i, there] : who) {
+        auto c = claimOf(*runs_[i].run, runs_[i].weight);
+        if (!there && c.active) {
+            // Only what its games take there.
+            const auto* part = tour::largestGame(runs_[i].run->tournament()->spec()).on(id);
+            c.game           = tour::asGame(*part);
+        }
+        claims.push_back(c);
+    }
+}
+
+void App::arbitrateMachines() {
+    // Each machine's budget, shared as this computer's is (budget.hpp) by the tournaments that play there and those of
+    // this computer whose engines run there: a game with an engine on a full machine waits as one waits for cores.
+    machine_shares_.assign(runs_.size(), {});
+    std::set<std::string> ids;
+    for (const auto& r : runs_) {
+        if (!r.run->running()) continue;
+        if (!r.machine_id.empty()) {
+            ids.insert(r.machine_id);
+        } else if (const auto* t = r.run->tournament(); t && r.run->remote()) {
+            for (const auto& m : tour::largestGame(t->spec()).machines) ids.insert(m.machine);
+        }
+    }
+    std::vector<std::pair<std::size_t, bool>> who;
+    std::vector<tour::Claim> claims;
+    for (const auto& id : ids) {
+        const auto* machine = machineById(id);
+        if (!machine) continue;  // removed from Settings: no budget to share
+        tour::Budget budget;
+        budget.threads   = machine->coreBudget();
+        budget.memory_mb = static_cast<uint64_t>(std::max(0, machine->memoryBudget()));
+        machineClaims(id, who, claims);
+        const auto allowances = tour::share(budget, claims);
+        for (std::size_t k = 0; k < who.size(); ++k) {
+            const auto& a = allowances[k];
+            if (who[k].second) {
+                runs_[who[k].first].run->setAllowance(a);
+            } else {
+                machine_shares_[who[k].first].push_back({id, a.threads, a.memory_mb, a.gpus, a.one_game_always});
+            }
+        }
     }
 }
 
@@ -490,6 +556,24 @@ tour::Allowance App::allowanceFor(const tour::TournamentSpec& spec, double weigh
     auto out          = allowances[at];
     const auto active = std::count_if(claims.begin(), claims.end(), [](const tour::Claim& c) { return c.active; });
     if (active == 1) out.threads = -1;
+    // And of each machine its engines run on, among those that claim it.
+    for (const auto& part : mine.game.machines) {
+        const auto* machine = machineById(part.machine);
+        if (!machine) continue;
+        tour::Budget there;
+        there.threads   = machine->coreBudget();
+        there.memory_mb = static_cast<uint64_t>(std::max(0, machine->memoryBudget()));
+        std::vector<std::pair<std::size_t, bool>> who;
+        std::vector<tour::Claim> others;
+        machineClaims(part.machine, who, others);
+        tour::Claim claim = mine;
+        claim.game        = tour::asGame(part);
+        std::size_t k     = 0;
+        while (k < who.size() && runs_[who[k].first].weight >= weight) ++k;
+        others.insert(others.begin() + static_cast<std::ptrdiff_t>(k), claim);
+        const auto shared = tour::share(there, others)[k];
+        out.machines.push_back({part.machine, shared.threads, shared.memory_mb, shared.gpus, shared.one_game_always});
+    }
     return out;
 }
 

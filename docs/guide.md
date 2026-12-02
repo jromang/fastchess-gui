@@ -1649,8 +1649,8 @@ machine is reached with SSH: nothing has to be opened on it but its SSH server, 
   `C:\ProgramData\ssh\administrators_authorized_keys`;
 - *Folder there*: fastchess-gui's folder on the machine, for the program, its tournaments, books and tablebases,
   relative to the user's home folder (`fastchess-gui` by default) or absolute (`/srv/fcg`, `D:\fcg`);
-- *Budget*: the cores and the memory the tournaments on the machine may use at once; 0 takes what the test found,
-  every thread but one and 80 % of the memory.
+- *Budget*: the cores and the memory the tournaments on the machine, and the engines of this computer's tournaments that
+  run there, may use at once; 0 takes what the test found, every thread but one and 80 % of the memory.
 
 *Test the connection* logs in, then tells the machine's system, threads, memory, the free space where its folder is,
 and whether fastchess-gui is installed there, in which version. The first connection shows the machine's host key
@@ -1774,8 +1774,9 @@ engines' games are set aside and tried again, the others go on, with *Try again*
 an engine lost because its connection broke (its end as a disconnection) is voided and played again, written in the
 journal with its reason (`connection to its machine lost: <machine>`); *Health* counts it apart, not as the engine's
 crash. A machine cut off more than three times in an hour has its engines set aside. This computer's cores, memory and
-GPUs do not count the engines on machines, only their relays; the machine's budget, which its own tournaments share,
-does not count them yet.
+GPUs do not count the engines on machines, only their relays: each engine counts in its machine's budget, shared with
+the tournaments that play there, and a game waits while its engine's machine is full. The *Machines* line shows the
+cores in use of each machine's budget.
 
 ### A Windows machine
 

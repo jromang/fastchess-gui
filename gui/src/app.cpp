@@ -1032,8 +1032,8 @@ void App::pollRun() {
     }
 
     if (auto* open = shownRun()) watchStartFailures(*open);
+    arbitrateMachines();  // first: arbitrate() sends the machines' shares with the rest
     arbitrate();
-    arbitrateMachines();
     pollMachineRuns();
     // The queue's next tournament beside those playing, once cores are free (checked now and then).
     if (budget_setting_.queue_when_free && !queue_.empty() && !pending_start_ && !quit_pending_ && runsPlaying() > 0 &&

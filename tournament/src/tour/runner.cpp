@@ -152,18 +152,21 @@ void Runner::startNext() {
         // before it is claimed: a game held back is not claimed, and comes first next time).
         GameCost cost;
         Wait held = Wait::None;
+        std::string machine;
         std::optional<GameTask> task;
         try {
             task = state_.claimNext([&](const Participant& first, const Participant& second) {
                 cost = gameCost(first, second);
-                held = allowance_.admits(in_flight_cost_, in_flight_, cost);
+                machine.clear();
+                held = allowance_.admits(in_flight_cost_, in_flight_, cost, &machine);
                 return held == Wait::None;
             });
         } catch (const std::exception& e) {
             fail(e.what());
             return;
         }
-        waiting_ = task ? Wait::None : held;
+        waiting_         = task ? Wait::None : held;
+        waiting_machine_ = task ? std::string() : machine;
         if (!task) return;
 
         ++in_flight_;
@@ -184,6 +187,11 @@ void Runner::setAllowance(const Allowance& allowance) {
 Allowance Runner::allowance() const {
     std::lock_guard<std::mutex> lock(mutex_);
     return allowance_;
+}
+
+std::string Runner::waitingMachine() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return waiting_machine_;
 }
 
 GameCost Runner::inFlight() const {

@@ -6350,6 +6350,9 @@ msgstr "партии ждут ядер"
 msgid "games wait for memory"
 msgstr "партии ждут памяти"
 
+msgid "games wait for {}"
+msgstr "партии ждут машину {}"
+
 msgid "gone"
 msgstr "исчезла"
 

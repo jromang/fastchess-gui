@@ -5,6 +5,7 @@
 #include <filesystem>
 
 #include "control.hpp"
+#include "control_child.hpp"
 
 using namespace fcg;
 using namespace fcg::control;
@@ -195,7 +196,8 @@ TEST_CASE("control: totals, statistics and allowances come back the same; lines 
     CHECK(allowanceFromJson(allowanceJson(a)) == a);
     CHECK(allowanceFromJson(nlohmann::json::object()) == tour::Allowance{});
     CHECK(costFromJson(costJson({4, 300, 1})) == tour::GameCost{4, 300, 1});
-    for (const auto w : {tour::Wait::None, tour::Wait::Cores, tour::Wait::Memory, tour::Wait::Gpus})
+    for (const auto w :
+         {tour::Wait::None, tour::Wait::Cores, tour::Wait::Memory, tour::Wait::Gpus, tour::Wait::Machine})
         CHECK(waitFromName(waitName(w)) == w);
 
     const auto c = command("pause", 7);
@@ -237,4 +239,39 @@ TEST_CASE("control: the machines a tournament's engines run on, in its status, r
     other.machines[0].connections = 1;
     CHECK_FALSE(other == s);  // sent again when a machine comes back
     CHECK_FALSE(control::statusJson(control::Status{}).contains("machines"));
+}
+
+TEST_CASE("control: what a tournament may use and uses of the machines its engines run on, both ways") {
+    tour::Allowance a;
+    a.threads  = 6;
+    a.machines = {{"m0000abcd", 12, 8192, 1, false}, {"m00001234", -1, -1, -1, true}};
+    CHECK(allowanceFromJson(allowanceJson(a)) == a);
+    CHECK_FALSE(allowanceJson(tour::Allowance{}).contains("machines"));
+
+    // As the window gives it at the start, on the command line; an earlier version's argument reads the same.
+    CHECK(allowanceArg(a) == "6:-1:-1:1,m0000abcd=12:8192:1:0,m00001234=-1:-1:-1:1");
+    CHECK(parseAllowance(allowanceArg(a)) == a);
+    const auto old = parseAllowance("4:2048:0:1");
+    REQUIRE(old);
+    CHECK(old->threads == 4);
+    CHECK(old->machines.empty());
+    CHECK_FALSE(parseAllowance("4:2048:0:1,=1:1:1:1").has_value());
+    CHECK_FALSE(parseAllowance("4:2048:0:1,m0000abcd=x").has_value());
+
+    // The status: the games in flight there, apart from the three numbers an earlier window reads, and the machine
+    // waited for.
+    control::Status st;
+    st.in_flight.threads  = 2;
+    st.in_flight.machines = {{"m00001234", 8, 600, 0}, {"m0000abcd", 4, 300, 1}};
+    st.waiting            = tour::Wait::Machine;
+    st.waiting_on         = "m0000abcd";
+    const auto j          = control::statusJson(st);
+    CHECK(j["in_flight"].size() == 3);
+    const auto back = control::statusFromJson(j);
+    CHECK(back.in_flight.machines.size() == 2);
+    CHECK(back.in_flight.machines[0].machine == "m00001234");  // in the order of the ids
+    CHECK(back.in_flight.on("m0000abcd")->gpus == 1);
+    CHECK(back.waiting_on == "m0000abcd");
+    CHECK(back.waiting == tour::Wait::Machine);
+    CHECK_FALSE(control::statusJson(control::Status{}).contains("in_flight_machines"));
 }

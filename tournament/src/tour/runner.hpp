@@ -88,6 +88,8 @@ class Runner final : public fastchess::BaseTournament, public fastchess::observe
     // What held the next game back the last time one was looked for: Wait::None when nothing did (it started, or no
     // game was left to start).
     [[nodiscard]] Wait waiting() const noexcept { return waiting_.load(); }
+    // The machine waited for when waiting() is Wait::Machine: its id.
+    [[nodiscard]] std::string waitingMachine() const;
 
    protected:
     void startNext() override;
@@ -135,6 +137,7 @@ class Runner final : public fastchess::BaseTournament, public fastchess::observe
     Allowance allowance_;
     std::atomic_bool allowance_changed_{false};
     std::atomic<Wait> waiting_{Wait::None};
+    std::string waiting_machine_;  // under mutex_
 
     mutable std::mutex error_mutex_;
     std::string error_;

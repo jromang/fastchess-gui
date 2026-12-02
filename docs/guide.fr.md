@@ -1880,7 +1880,7 @@ D'autres ordinateurs sur lesquels faire tourner des tournois : une machine de te
 serveur SSH, et le programme ne garde rien de secret.
 
 ### Ajouter une machine
-<!-- en: adding-a-machine f1f15823 -->
+<!-- en: adding-a-machine 7af8ea74 -->
 
 *Ajouter une machine*, puis sur sa carte :
 
@@ -1894,8 +1894,9 @@ serveur SSH, et le programme ne garde rien de secret.
   machine Windows, dans `C:\ProgramData\ssh\administrators_authorized_keys` ;
 - *Dossier là-bas* : le dossier de fastchess-gui sur la machine, pour le programme, ses tournois, ses livres et ses
   tables, relatif au dossier personnel de l'utilisateur (`fastchess-gui` par défaut) ou absolu (`/srv/fcg`, `D:\fcg`) ;
-- *Budget* : les cœurs et la mémoire que les tournois de la machine peuvent utiliser à la fois ; 0 prend ce que le test
-  a trouvé, tous les threads sauf un et 80 % de la mémoire.
+- *Budget* : les cœurs et la mémoire que les tournois de la machine, et les moteurs des tournois de cet ordinateur qui y
+  tournent, peuvent utiliser à la fois ; 0 prend ce que le test a trouvé, tous les threads sauf un et 80 % de la
+  mémoire.
 
 *Tester la connexion* se connecte, puis indique le système de la machine, ses threads, sa mémoire, l'espace libre là où
 se trouve son dossier, et si fastchess-gui y est installé, dans quelle version. La première connexion montre la clé
@@ -1999,7 +2000,7 @@ Ed25519 et SFTP, tous deux présents par défaut. Les commandes passent par `sh`
 (fish ou csh conviennent), et par cmd sous Windows, le shell par défaut de son serveur OpenSSH.
 
 ### Moteurs joués depuis cet ordinateur
-<!-- en: engines-played-from-this-computer b78d186e -->
+<!-- en: engines-played-from-this-computer 1083e2b5 -->
 
 Un moteur de la bibliothèque peut tourner sur une machine pendant que le tournoi joue ici : un moteur GPU sur la machine
 à GPU, un moteur compilé pour un autre système, une machine réservée à un moteur. Sur sa carte, *Tourne sur* choisit
@@ -2036,7 +2037,9 @@ les parties de ses moteurs sont mises de côté et réessayées, les autres cont
 annulée et rejouée, écrite dans le journal avec sa raison (`connection to its machine lost: <machine>`) ; *Santé* la
 compte à part, pas comme un plantage du moteur. Une machine coupée plus de trois fois en une heure voit ses moteurs mis
 de côté. Les cœurs, la mémoire et les GPU de cet ordinateur ne comptent pas les moteurs sur des machines, seulement
-leurs relais ; le budget de la machine, que partagent ses propres tournois, ne les compte pas encore.
+leurs relais : chaque moteur compte dans le budget de sa machine, partagé avec les tournois qui y jouent, et une partie
+attend tant que la machine de son moteur est pleine. La ligne *Machines* montre les cœurs en usage du budget de chaque
+machine.
 
 ### Une machine Windows
 <!-- en: a-windows-machine 58ae029a -->

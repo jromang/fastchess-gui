@@ -107,6 +107,92 @@ TEST_CASE("budget: an allowance admits a game when it fits with those in flight,
     CHECK(Allowance{}.admits({1000, 100000, 50}, 400, heavy) == Wait::None);
 }
 
+TEST_CASE("budget: an engine on a machine takes its threads, Hash and GPU there, nothing here but its relay") {
+    auto there    = participant(0, 8, 512, true);
+    there.remote  = RemoteEngine{"m00000001", "/engines/big", {}, ""};
+    auto also     = participant(1, 4, 128);
+    also.remote   = RemoteEngine{"m00000001", "/engines/mid", {}, ""};
+    auto other    = participant(2, 2);
+    other.remote  = RemoteEngine{"m00000002", "/engines/small", {}, ""};
+    const auto me = participant(3, 2, 64);
+
+    // Here: the relay's process alone; there: its engine, as a game of its own would take it.
+    const auto cost = gameCost(there, me);
+    CHECK(cost.threads == 2);
+    CHECK(cost.memory_mb == PROCESS_MB + processMb(me.engine));
+    CHECK(cost.gpus == 0);
+    REQUIRE(cost.machines.size() == 1);
+    CHECK(cost.machines[0] == MachineCost{"m00000001", 8, processMb(there.engine), 1});
+    CHECK(cost.on("m00000002") == nullptr);
+
+    // Two engines of the same machine take turns there; two machines each their own, in the order of their ids.
+    const auto both = gameCost(also, there);
+    REQUIRE(both.machines.size() == 1);
+    CHECK(both.machines[0].threads == 8);
+    CHECK(both.machines[0].memory_mb == processMb(there.engine) + processMb(also.engine));
+    const auto apart = gameCost(other, there);
+    REQUIRE(apart.machines.size() == 2);
+    CHECK(apart.machines[0].machine == "m00000001");
+    CHECK(apart.machines[1].machine == "m00000002");
+    CHECK(apart.threads == 0);  // nothing here (a thread for fastchess counts in largestGame() alone)
+
+    // The heaviest game of each machine, between its engines there.
+    TournamentSpec spec;
+    spec.participants  = {there, also, other, me};
+    const auto largest = largestGame(spec);
+    CHECK(largest.threads == 2);
+    REQUIRE(largest.machines.size() == 2);
+    CHECK(largest.machines[0] == MachineCost{"m00000001", 8, processMb(there.engine) + processMb(also.engine), 1});
+    CHECK(largest.machines[1] == MachineCost{"m00000002", 2, processMb(other.engine), 0});
+    CHECK(asGame(largest.machines[1]) == GameCost{2, processMb(other.engine), 0});
+
+    // Games in flight add up machine by machine; a machine none of them uses any more leaves the sum.
+    GameCost flight;
+    flight += cost;
+    flight += apart;
+    REQUIRE(flight.machines.size() == 2);
+    CHECK(flight.on("m00000001")->threads == 16);
+    flight -= cost;
+    flight -= apart;
+    CHECK(flight.machines.empty());
+    CHECK(flight == GameCost{});
+}
+
+TEST_CASE("budget: a machine's allowance holds back a game whose engine runs there, one game always there if allowed") {
+    auto there      = participant(0, 4, 256);
+    there.remote    = RemoteEngine{"m00000001", "/engines/big", {}, ""};
+    const auto game = gameCost(there, participant(1));
+
+    Allowance a;
+    a.machines = {{"m00000001", 8, 1000, -1, true}};
+    std::string machine;
+    CHECK(a.admits({}, 0, game, &machine) == Wait::None);
+    CHECK(a.admits(game, 1, game, &machine) == Wait::None);  // 4 + 4 threads of 8
+    auto two = game;
+    two += game;
+    CHECK(a.admits(two, 2, game, &machine) == Wait::Machine);
+    CHECK(machine == "m00000001");
+
+    // Its memory there.
+    a.machines[0].threads   = -1;
+    a.machines[0].memory_mb = static_cast<int64_t>(game.machines[0].memory_mb) + 10;
+    CHECK(a.admits(game, 1, game) == Wait::Machine);
+
+    // Alone there, a game plays though it is heavier than the machine allows, when one game is always allowed there:
+    // games of this tournament elsewhere do not count.
+    a.machines[0].memory_mb = 1;
+    const auto here         = gameCost(participant(2), participant(3));
+    CHECK(a.admits(here, 1, game) == Wait::None);
+    a.machines[0].one_game_always = false;
+    CHECK(a.admits(here, 1, game) == Wait::Machine);
+
+    // A machine the allowance does not list is no limit; a game without engines there does not wait for it.
+    Allowance other;
+    other.machines = {{"m00000002", 0, 0, 0, false}};
+    CHECK(other.admits(two, 2, game) == Wait::None);
+    CHECK(Allowance{}.admits(two, 2, game) == Wait::None);
+}
+
 TEST_CASE("budget: the cores are shared by weight, each tournament up to its concurrency, the rest to the others") {
     Budget budget;
     budget.threads = 16;
@@ -353,6 +439,53 @@ TEST_CASE("runner: an allowance changed while it plays holds games back or start
     CHECK(watch.most >= 3);
     CHECK(watch.settled);
     CHECK(watch.most_settled <= 1);
+    fastchess::stopProcesses();
+}
+
+TEST_CASE("runner: games whose engines run on a full machine wait for it, those of the others play beside them") {
+    if (!fs::is_regular_file(randomMover())) {
+        MESSAGE("random mover not available, skipped");
+        return;
+    }
+    const ScopedEnv move_ms("FCG_MOCK_MOVE_MS", "1");
+    const auto dir = fs::temp_directory_path() / "fcg-tour-budget-machine";
+    fs::remove_all(dir);
+    // A round robin of four: random0 and random1 "run on" m00000001 (their games' cost says so; the engines are the
+    // random mover here, as their relays would be), the other two on this computer.
+    auto spec   = randomSpec(Format::RoundRobin, 4, 4);
+    spec.cycles = 2;
+    for (int i = 0; i < 2; ++i) spec.participants[i].remote = RemoteEngine{"m00000001", "/engines/x", {}, ""};
+    auto state = TournamentState::create(dir, spec);
+    configure(*state);
+    Concurrency watch;
+    watch.gpu_engine = "random0";  // counted as the games of an engine of the machine: random0's
+    Runner runner(*state, &watch, nullptr);
+    Allowance a;
+    a.machines = {{"m00000001", 1, -1, -1, true}};  // one engine thread there: one of its games at a time
+    runner.setAllowance(a);
+    std::atomic_bool waited{false};
+    std::atomic_bool done{false};
+    std::string machine;
+    std::mutex machine_mutex;
+    std::thread poll([&] {
+        while (!done) {
+            if (runner.waiting() == Wait::Machine) {
+                waited = true;
+                std::lock_guard<std::mutex> lock(machine_mutex);
+                machine = runner.waitingMachine();
+            }
+            std::this_thread::sleep_for(1ms);
+        }
+    });
+    runner.start();
+    done = true;
+    poll.join();
+    CHECK(state->finished());
+    // random0's games, all with an engine there, never two at once.
+    CHECK(watch.most_gpus == 1);
+    CHECK(watch.most >= 2);  // the game of the two engines here plays beside one of them
+    CHECK(waited);
+    CHECK(machine == "m00000001");
     fastchess::stopProcesses();
 }
 

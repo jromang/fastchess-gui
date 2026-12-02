@@ -6315,6 +6315,9 @@ msgstr "hay partidas esperando núcleos"
 msgid "games wait for memory"
 msgstr "hay partidas esperando memoria"
 
+msgid "games wait for {}"
+msgstr "hay partidas esperando la máquina {}"
+
 msgid "gone"
 msgstr "desaparecida"
 

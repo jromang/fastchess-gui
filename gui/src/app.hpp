@@ -1503,6 +1503,12 @@ class App {
     void startMachineJob(const std::string& id, MachineJob::Kind kind);
     void addMachine();
     [[nodiscard]] Machine* machineById(const std::string& id);
+    [[nodiscard]] const Machine* machineById(const std::string& id) const;
+    // A machine's name as the window shows it (its host when it has none), or its id once removed from Settings.
+    [[nodiscard]] std::string machineLabel(const std::string& id) const;
+    // The engine threads the games playing take of the machine `id`: those of the tournaments there and of this
+    // computer's whose engines run there.
+    [[nodiscard]] int machineThreads(const std::string& id) const;
     [[nodiscard]] FilesRequest setupFiles() const;  // the setup's books and tablebases
     // Tournaments on a machine: the one in `dir` started (or resumed) there and shown in its tab, or the window
     // connected to the one playing there already. An error message, empty on success.
@@ -1514,7 +1520,14 @@ class App {
     // The passphrase of a machine's key, empty when it needs none or it was not typed yet (`missing` then).
     [[nodiscard]] std::string machinePassphrase(const Machine& machine, bool& missing);
     void pollMachineRuns();       // their files' last copy once they end, what their start said
-    void arbitrateMachines();     // each machine's budget shared by its tournaments
+    // Each machine's budget shared by the tournaments that play there and those of this computer whose engines run
+    // there; the latter's shares kept for arbitrate(), which sends them with the rest (call it first).
+    void arbitrateMachines();
+    // The tournaments that claim the machine `id`: those running there (true), those of this computer with engines
+    // there (false), the heaviest first; and their claims on it.
+    void machineClaims(const std::string& id, std::vector<std::pair<std::size_t, bool>>& who,
+                       std::vector<tour::Claim>& claims) const;
+    std::vector<std::vector<tour::MachineAllowance>> machine_shares_;  // by index in runs_, this frame
     void drawRunOn(float label);  // the setup's Run on, its label `label` wide
     std::vector<Machine> machines_;
     std::map<std::string, MachineActivity> machine_activity_;  // by machine id

@@ -1822,7 +1822,7 @@ Outros computadores para rodar torneios: uma máquina de testes, um servidor, um
 não guarda nenhum segredo.
 
 ### Adicionar uma máquina
-<!-- en: adding-a-machine f1f15823 -->
+<!-- en: adding-a-machine 7af8ea74 -->
 
 *Adicionar uma máquina*, depois na ficha dela:
 
@@ -1836,8 +1836,8 @@ não guarda nenhum segredo.
   Windows, em `C:\ProgramData\ssh\administrators_authorized_keys`;
 - *Pasta lá*: a pasta do fastchess-gui na máquina, para o programa, os torneios, os livros e as tablebases, relativa
   à pasta pessoal do usuário (`fastchess-gui` por padrão) ou absoluta (`/srv/fcg`, `D:\fcg`);
-- *Orçamento*: os núcleos e a memória que os torneios da máquina podem usar ao mesmo tempo; 0 pega o que o teste
-  encontrou, todas as threads menos uma e 80 % da memória.
+- *Orçamento*: os núcleos e a memória que os torneios da máquina, e os engines dos torneios deste computador que rodam
+  lá, podem usar ao mesmo tempo; 0 pega o que o teste encontrou, todas as threads menos uma e 80 % da memória.
 
 *Testar a conexão* entra na máquina, depois informa o sistema, as threads, a memória, o espaço livre onde está a
 pasta dela, e se o fastchess-gui está instalado lá, em qual versão. A primeira conexão mostra a chave de host da
@@ -1934,7 +1934,7 @@ ou Ed25519 e SFTP, os dois presentes por padrão. Os comandos passam pelo `sh`, 
 (fish ou csh servem), e pelo cmd no Windows, o shell padrão do servidor OpenSSH dele.
 
 ### Engines jogados a partir deste computador
-<!-- en: engines-played-from-this-computer b78d186e -->
+<!-- en: engines-played-from-this-computer 1083e2b5 -->
 
 Um engine da biblioteca pode rodar numa máquina enquanto o torneio é jogado aqui: um engine de GPU na máquina com a GPU,
 um engine compilado para outro sistema, uma máquina reservada para um engine. Na ficha dele, *Roda em* escolhe *Este
@@ -1969,7 +1969,9 @@ dos engines dela são postas de lado e tentadas de novo, as outras continuam, co
 anulada e jogada de novo, registrada no diário com o motivo (`connection to its machine lost: <machine>`); *Saúde* a
 conta à parte, não como um crash do engine. Uma máquina desconectada mais de três vezes em uma hora tem os engines dela
 postos de lado. Os núcleos, a memória e as GPUs deste computador não contam os engines em máquinas, só os
-retransmissores deles; o orçamento da máquina, que os torneios dela dividem, ainda não os conta.
+retransmissores deles: cada engine conta no orçamento da máquina dele, dividido com os torneios que jogam lá, e uma
+partida espera enquanto a máquina do engine dela está cheia. A linha *Máquinas* mostra os núcleos em uso do orçamento de
+cada máquina.
 
 ### Uma máquina Windows
 <!-- en: a-windows-machine 58ae029a -->

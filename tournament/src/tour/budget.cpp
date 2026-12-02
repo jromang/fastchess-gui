@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <limits>
+#include <map>
 
 namespace fcg::tour {
 
@@ -60,43 +61,152 @@ int localThreads(const Participant& p) { return p.remote ? 0 : engineThreads(p.e
 uint64_t localProcessMb(const Participant& p) { return p.remote ? PROCESS_MB : processMb(p.engine); }
 bool localGpu(const Participant& p) { return p.gpu && !p.remote; }
 
+// The entry of machine `id` in `machines`, kept in the order of the ids; made when there is none.
+MachineCost& machineIn(std::vector<MachineCost>& machines, const std::string& id) {
+    auto it = std::lower_bound(machines.begin(), machines.end(), id,
+                               [](const MachineCost& m, const std::string& key) { return m.machine < key; });
+    if (it == machines.end() || it->machine != id) {
+        MachineCost m;
+        m.machine = id;
+        it        = machines.insert(it, m);
+    }
+    return *it;
+}
+
 }  // namespace
+
+GameCost& GameCost::operator+=(const GameCost& o) {
+    threads += o.threads;
+    memory_mb += o.memory_mb;
+    gpus += o.gpus;
+    for (const auto& m : o.machines) {
+        auto& mine = machineIn(machines, m.machine);
+        mine.threads += m.threads;
+        mine.memory_mb += m.memory_mb;
+        mine.gpus += m.gpus;
+    }
+    return *this;
+}
+
+GameCost& GameCost::operator-=(const GameCost& o) {
+    threads -= o.threads;
+    memory_mb = memory_mb > o.memory_mb ? memory_mb - o.memory_mb : 0;
+    gpus -= o.gpus;
+    for (const auto& m : o.machines) {
+        auto& mine     = machineIn(machines, m.machine);
+        mine.threads   = std::max(0, mine.threads - m.threads);
+        mine.memory_mb = mine.memory_mb > m.memory_mb ? mine.memory_mb - m.memory_mb : 0;
+        mine.gpus      = std::max(0, mine.gpus - m.gpus);
+    }
+    // A machine the games in flight take nothing of any more.
+    machines.erase(
+        std::remove_if(machines.begin(), machines.end(),
+                       [](const MachineCost& m) { return m.threads == 0 && m.memory_mb == 0 && m.gpus == 0; }),
+        machines.end());
+    return *this;
+}
+
+const MachineCost* GameCost::on(const std::string& id) const {
+    const auto it =
+        std::find_if(machines.begin(), machines.end(), [&](const MachineCost& m) { return m.machine == id; });
+    return it == machines.end() ? nullptr : &*it;
+}
 
 GameCost gameCost(const Participant& a, const Participant& b) {
     GameCost c;
     c.threads   = std::max(localThreads(a), localThreads(b));
     c.memory_mb = localProcessMb(a) + localProcessMb(b);
     c.gpus      = (localGpu(a) ? 1 : 0) + (localGpu(b) ? 1 : 0);
+    // Two engines on the same machine take turns there too.
+    for (const auto* p : {&a, &b}) {
+        if (!p->remote) continue;
+        auto& m   = machineIn(c.machines, p->remote->machine);
+        m.threads = std::max(m.threads, engineThreads(p->engine));
+        m.memory_mb += processMb(p->engine);
+        m.gpus += p->gpu ? 1 : 0;
+    }
+    return c;
+}
+
+GameCost asGame(const MachineCost& part) {
+    GameCost c;
+    c.threads   = part.threads;
+    c.memory_mb = part.memory_mb;
+    c.gpus      = part.gpus;
     return c;
 }
 
 GameCost largestGame(const TournamentSpec& spec) {
-    // The two heaviest active participants of each kind: one game between them is the most a game takes.
-    std::vector<int> threads;
-    std::vector<uint64_t> memory;
-    int gpus = 0;
+    // The two heaviest active participants of each kind: one game between them is the most a game takes. The same for
+    // each machine, among its engines there.
+    struct Kinds {
+        std::vector<int> threads;
+        std::vector<uint64_t> memory;
+        int gpus = 0;
+        MachineCost heaviest() {
+            std::sort(threads.rbegin(), threads.rend());
+            std::sort(memory.rbegin(), memory.rend());
+            MachineCost c;
+            if (!threads.empty()) c.threads = threads[0];
+            for (std::size_t i = 0; i < 2 && i < memory.size(); ++i) c.memory_mb += memory[i];
+            c.gpus = std::min(gpus, 2);
+            return c;
+        }
+    };
+    Kinds here;
+    std::map<std::string, Kinds> remote;
     for (const auto& p : spec.participants) {
         if (!p.active) continue;
-        threads.push_back(localThreads(p));
-        memory.push_back(localProcessMb(p));
-        gpus += localGpu(p) ? 1 : 0;
+        here.threads.push_back(localThreads(p));
+        here.memory.push_back(localProcessMb(p));
+        here.gpus += localGpu(p) ? 1 : 0;
+        if (p.remote) {
+            auto& m = remote[p.remote->machine];
+            m.threads.push_back(engineThreads(p.engine));
+            m.memory.push_back(processMb(p.engine));
+            m.gpus += p.gpu ? 1 : 0;
+        }
     }
-    std::sort(threads.rbegin(), threads.rend());
-    std::sort(memory.rbegin(), memory.rend());
+    const auto local = here.heaviest();
     GameCost c;
-    if (!threads.empty()) c.threads = threads[0];
-    for (std::size_t i = 0; i < 2 && i < memory.size(); ++i) c.memory_mb += memory[i];
-    c.gpus = std::min(gpus, 2);
+    c.threads   = local.threads;
+    c.memory_mb = local.memory_mb;
+    c.gpus      = local.gpus;
     if (c.threads == 0) c.threads = 1;  // no participant yet, or only engines on machines: a thread for fastchess
+    for (auto& [id, kinds] : remote) {  // in the order of the ids
+        auto cost    = kinds.heaviest();
+        cost.machine = id;
+        c.machines.push_back(cost);
+    }
     return c;
 }
 
-Wait Allowance::admits(const GameCost& in_flight, int games, const GameCost& game) const {
+Wait Allowance::admits(const GameCost& in_flight, int games, const GameCost& game, std::string* machine) const {
     const bool alone = games == 0 && one_game_always;
     if (gpus >= 0 && game.gpus > 0 && in_flight.gpus + game.gpus > gpus && !(alone && gpus >= 1)) return Wait::Gpus;
     if (threads >= 0 && in_flight.threads + game.threads > threads && !alone) return Wait::Cores;
     if (memory_mb >= 0 && in_flight.memory_mb + game.memory_mb > static_cast<uint64_t>(memory_mb) && !alone)
         return Wait::Memory;
+    // Each machine its engines run on, as this computer; alone there while none of the games in flight has an engine
+    // there.
+    for (const auto& need : game.machines) {
+        const auto it = std::find_if(machines.begin(), machines.end(),
+                                     [&](const MachineAllowance& m) { return m.machine == need.machine; });
+        if (it == machines.end()) continue;
+        const auto* there        = in_flight.on(need.machine);
+        const MachineCost flight = there ? *there : MachineCost{};
+        const bool alone_there   = !there && it->one_game_always;
+        const bool gpus_full =
+            it->gpus >= 0 && need.gpus > 0 && flight.gpus + need.gpus > it->gpus && !(alone_there && it->gpus >= 1);
+        const bool threads_full = it->threads >= 0 && flight.threads + need.threads > it->threads && !alone_there;
+        const bool memory_full  = it->memory_mb >= 0 &&
+                                  flight.memory_mb + need.memory_mb > static_cast<uint64_t>(it->memory_mb) &&
+                                  !alone_there;
+        if (gpus_full || threads_full || memory_full) {
+            if (machine) *machine = need.machine;
+            return Wait::Machine;
+        }
+    }
     return Wait::None;
 }
 

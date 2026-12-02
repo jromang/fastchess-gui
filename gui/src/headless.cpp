@@ -995,8 +995,9 @@ int runControlled(const std::string& target, const Storage& storage, const Headl
                     std::lock_guard<std::mutex> lock(runner_mutex);
                     st.allowance = allowance;
                     if (runner) {
-                        st.in_flight = runner->inFlight();
-                        st.waiting   = runner->waiting();
+                        st.in_flight  = runner->inFlight();
+                        st.waiting    = runner->waiting();
+                        st.waiting_on = st.waiting == tour::Wait::Machine ? runner->waitingMachine() : std::string();
                     }
                 }
                 if (!sent || !(st == last)) {

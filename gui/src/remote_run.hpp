@@ -83,6 +83,7 @@ class RemoteRun final : public Run {
     [[nodiscard]] tour::Allowance allowance() const override { return allowance_; }
     [[nodiscard]] tour::GameCost inFlight() const override { return status_.in_flight; }
     [[nodiscard]] tour::Wait waiting() const override { return status_.waiting; }
+    [[nodiscard]] std::string waitingMachine() const override { return status_.waiting_on; }
     [[nodiscard]] bool remote() const override { return true; }
     [[nodiscard]] bool elsewhere() const override { return elsewhere_; }
 

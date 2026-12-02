@@ -191,39 +191,6 @@ void App::pollMachineRuns() {
     }
 }
 
-void App::arbitrateMachines() {
-    // Each machine's budget, shared by its tournaments as this computer's is (budget.hpp).
-    std::map<std::string, std::vector<std::size_t>> by_machine;
-    for (std::size_t i = 0; i < runs_.size(); ++i) {
-        if (!runs_[i].machine_id.empty() && runs_[i].run->running()) by_machine[runs_[i].machine_id].push_back(i);
-    }
-    for (auto& [id, order] : by_machine) {
-        const auto* machine = machineById(id);
-        if (!machine) continue;
-        tour::Budget budget;
-        budget.threads   = machine->coreBudget();
-        budget.memory_mb = static_cast<uint64_t>(std::max(0, machine->memoryBudget()));
-        std::stable_sort(order.begin(), order.end(),
-                         [&](std::size_t a, std::size_t b) { return runs_[a].weight > runs_[b].weight; });
-        std::vector<tour::Claim> claims;
-        for (const auto i : order) {
-            tour::Claim c;
-            const auto& run = *runs_[i].run;
-            const auto* t   = run.tournament();
-            if (!t || run.stopping() || run.paused()) {
-                c.active = false;
-            } else {
-                c.weight  = runs_[i].weight;
-                c.game    = tour::largestGame(t->spec());
-                c.ceiling = std::max(1, t->spec().conditions.concurrency);
-            }
-            claims.push_back(c);
-        }
-        const auto allowances = tour::share(budget, claims);
-        for (std::size_t k = 0; k < order.size(); ++k) runs_[order[k]].run->setAllowance(allowances[k]);
-    }
-}
-
 // ---------------------------------------------------------------------------------------------------------------
 
 void App::drawRunOn(float label) {
