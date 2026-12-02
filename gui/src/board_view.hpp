@@ -134,6 +134,20 @@ struct BoardInfo {
 };
 [[nodiscard]] BoardInfo boardInfo(const chess::Board& board);
 
+// Where drawBoardInfo puts the pieces one side has more of, from x = 0 and in pixels for pieces `icon` wide: queens
+// first, those of a kind overlapping a little. `backed` puts them on a backing of the colour of the board's dark
+// squares, where pieces of both colours show: the dark theme's card hides black pieces.
+struct MaterialRow {
+    struct Placed {
+        chess::Piece piece;
+        float x = 0;
+    };
+    std::vector<Placed> pieces;
+    float backing = 0;  // the backing's width; 0 for none
+    float width   = 0;  // the row's, the gap before the balance included; 0 without pieces
+};
+[[nodiscard]] MaterialRow materialRow(const BoardInfo& info, float icon, bool backed);
+
 // A line under a board, `width` wide: the BoardInfo, the pieces marked when they are few enough for the tablebase
 // adjudication (tb_pieces > 0). A narrow line leaves out the labels.
 void drawBoardInfo(const PieceAtlas& atlas, const chess::Board& board, float width, int tb_pieces);

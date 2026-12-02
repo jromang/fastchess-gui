@@ -350,6 +350,33 @@ BoardInfo boardInfo(const chess::Board& board) {
     return info;
 }
 
+MaterialRow materialRow(const BoardInfo& info, float icon, bool backed) {
+    static constexpr chess::PieceType types[5] = {chess::PieceType::QUEEN, chess::PieceType::ROOK,
+                                                  chess::PieceType::BISHOP, chess::PieceType::KNIGHT,
+                                                  chess::PieceType::PAWN};
+    MaterialRow row;
+    const float pad = backed ? icon * 0.2f : 0.0f;
+    float x         = pad;
+    for (int i = 0; i < 5; ++i) {
+        const int n = info.surplus[4 - i];
+        if (n == 0) continue;
+        const chess::Piece piece(types[i], n > 0 ? chess::Color::WHITE : chess::Color::BLACK);
+        for (int k = 0; k < std::min(std::abs(n), 8); ++k) {
+            row.pieces.push_back({piece, x});
+            x += icon * 0.6f;
+        }
+        x += icon * 0.5f;
+    }
+    if (row.pieces.empty()) return row;
+    if (backed) {
+        row.backing = row.pieces.back().x + icon + pad;
+        row.width   = row.backing + icon * 0.25f;
+    } else {
+        row.width = x;
+    }
+    return row;
+}
+
 void drawBoardInfo(const PieceAtlas& atlas, const chess::Board& board, float width, int tb_pieces) {
     const auto info    = boardInfo(board);
     const bool labels  = width >= ImGui::GetFontSize() * 22.0f;
@@ -367,27 +394,22 @@ void drawBoardInfo(const PieceAtlas& atlas, const chess::Board& board, float wid
     // Material: the pieces one side has more of, then the balance.
     ImGui::SameLine(0, spread);
     ImGui::BeginGroup();
-    static constexpr chess::PieceType types[5] = {chess::PieceType::QUEEN, chess::PieceType::ROOK,
-                                                  chess::PieceType::BISHOP, chess::PieceType::KNIGHT,
-                                                  chess::PieceType::PAWN};
     // Pieces of a kind overlap a little, as on a score sheet.
-    const ImVec2 start = ImGui::GetCursorScreenPos();
-    float x            = start.x;
-    for (int i = 0; i < 5 && atlas.ready(); ++i) {
-        const int n = info.surplus[4 - i];
-        if (n == 0) continue;
-        ImVec2 uv0, uv1;
-        atlas.uv(chess::Piece(types[i], n > 0 ? chess::Color::WHITE : chess::Color::BLACK), uv0, uv1);
+    const auto row = materialRow(info, icon, ui::currentTheme() == ui::Theme::Dark);
+    if (atlas.ready() && !row.pieces.empty()) {
+        const ImVec2 start = ImGui::GetCursorScreenPos();
+        auto* draw         = ImGui::GetWindowDrawList();
+        if (row.backing > 0)
+            draw->AddRectFilled(start, ImVec2(start.x + row.backing, start.y + icon), appearance::boardColours().dark,
+                                icon * 0.25f);
         const ImTextureID texture = atlas.texture(icon * ImGui::GetIO().DisplayFramebufferScale.x);
-        for (int k = 0; k < std::min(std::abs(n), 8); ++k) {
-            ImGui::GetWindowDrawList()->AddImage(texture, ImVec2(x, start.y), ImVec2(x + icon, start.y + icon), uv0,
-                                                 uv1);
-            x += icon * 0.6f;
+        for (const auto& placed : row.pieces) {
+            ImVec2 uv0, uv1;
+            atlas.uv(placed.piece, uv0, uv1);
+            const float x = start.x + placed.x;
+            draw->AddImage(texture, ImVec2(x, start.y), ImVec2(x + icon, start.y + icon), uv0, uv1);
         }
-        x += icon * 0.5f;
-    }
-    if (x > start.x) {
-        ImGui::Dummy(ImVec2(x - start.x, icon));
+        ImGui::Dummy(ImVec2(row.width, icon));
         ImGui::SameLine();
     }
     ImGui::TextDisabled("%s", info.balance == 0  ? "="

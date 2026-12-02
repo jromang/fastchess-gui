@@ -590,6 +590,36 @@ TEST_CASE("board details: the 50-move counter, the material difference and the p
     CHECK(info.balance == 3 + 5 - 9);
 }
 
+TEST_CASE("board details: the material row's pieces, on a backing of the dark squares' colour in the dark theme") {
+    // A queen to Black; a rook and three pawns to White.
+    const auto info = boardInfo(chess::Board("4k3/1q6/8/8/3n4/8/PPP5/1R2K1N1 w - - 37 60"));
+    const auto bare = materialRow(info, 20.0f, false);
+    REQUIRE(bare.pieces.size() == 5);
+    CHECK(bare.pieces[0].piece == chess::Piece(chess::PieceType::QUEEN, chess::Color::BLACK));
+    CHECK(bare.pieces[1].piece == chess::Piece(chess::PieceType::ROOK, chess::Color::WHITE));
+    CHECK(bare.pieces[4].piece == chess::Piece(chess::PieceType::PAWN, chess::Color::WHITE));
+    CHECK(bare.pieces[0].x == 0.0f);
+    CHECK(bare.pieces[3].x - bare.pieces[2].x == doctest::Approx(12.0f));  // pawns overlap
+    CHECK(bare.backing == 0.0f);
+    CHECK(bare.width == doctest::Approx(bare.pieces[4].x + 12.0f + 10.0f));
+
+    // The same pieces in the same order, every one on the backing, the balance after it.
+    const auto backed = materialRow(info, 20.0f, true);
+    REQUIRE(backed.pieces.size() == bare.pieces.size());
+    for (std::size_t i = 0; i < backed.pieces.size(); ++i) {
+        CHECK(backed.pieces[i].piece == bare.pieces[i].piece);
+        CHECK(backed.pieces[i].x > 0.0f);
+        CHECK(backed.pieces[i].x + 20.0f < backed.backing);
+    }
+    CHECK(backed.width > backed.backing);
+
+    // Even material: no piece, no backing, nothing before the balance.
+    const auto even = materialRow(boardInfo(chess::Board()), 20.0f, true);
+    CHECK(even.pieces.empty());
+    CHECK(even.backing == 0.0f);
+    CHECK(even.width == 0.0f);
+}
+
 TEST_CASE("live arrows: the legal start of a PV, between the centres of its squares, the board turned or not") {
     chess::Board board;
     // e2e4 e7e5, then a move that is not legal there: the arrows stop before it.
