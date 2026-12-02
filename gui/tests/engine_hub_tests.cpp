@@ -8,6 +8,7 @@
 #include <condition_variable>
 #include <deque>
 #include <filesystem>
+#include <fstream>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -15,6 +16,16 @@
 #include <vector>
 
 #include <libssh2.h>  // before windows.h: it includes winsock2.h
+
+#ifdef _WIN32
+#    include <windows.h>
+#else
+#    include <unistd.h>
+#endif
+
+#include <engine/uci_engine.hpp>  // fastchess' Process
+
+#include "../../tournament/tests/self_path.hpp"
 
 #include "engine_hub.hpp"
 #include "engine_relay.hpp"
@@ -259,6 +270,29 @@ TEST_CASE("Relay: frames read back whole however they arrive; a stream that is n
     bad.feed("zzzzzzzz");
     CHECK_FALSE(bad.next().has_value());
     CHECK(bad.broken());
+}
+
+TEST_CASE("Relay: the process that started it told, on every system (a WinBoard engine's adapter)") {
+    // This program started by this process, as fastchess starts a WinBoard adapter: the id it tells is this one's.
+    const auto dir  = freshDir("parent");
+    const auto file = dir / "parent.id";
+#ifdef _WIN32
+    const auto self_id = static_cast<int64_t>(GetCurrentProcessId());
+#else
+    const auto self_id = static_cast<int64_t>(getpid());
+#endif
+    using fastchess::engine::process::Status;
+    fastchess::engine::process::Process child;
+    child.setRealtimeLogging(false);
+    // From this program's folder: on Windows a folder a process works in cannot be removed while it ends.
+    const auto self = test::selfPath();
+    REQUIRE(child.init(self.parent_path().string(), self.string(), "--parent-id \"" + file.string() + "\"", "parent")
+                .code == Status::OK);
+    REQUIRE(waitFor([&] { return fs::exists(file); }));
+    int64_t told = 0;
+    std::ifstream(file) >> told;
+    CHECK(told == self_id);
+    fs::remove_all(dir);
 }
 
 TEST_CASE("Relay: the hello and the hub's environment read back; an engine's key the same for the same engine") {

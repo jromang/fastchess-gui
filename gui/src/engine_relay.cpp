@@ -10,6 +10,8 @@
 
 #ifdef _WIN32
 #    include <windows.h>
+// After windows.h.
+#    include <tlhelp32.h>
 #else
 #    include <unistd.h>
 #endif
@@ -55,15 +57,29 @@ int64_t ownPid() {
 #endif
 }
 
-int64_t parentPid() {
+}  // namespace
+
+int64_t parentProcessId() {
 #ifdef _WIN32
-    return 0;  // not told: a WinBoard engine's cut games are not found on Windows
+    // Windows keeps each process's parent id: read in a snapshot of the processes.
+    const HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snapshot == INVALID_HANDLE_VALUE) return 0;
+    const DWORD self = GetCurrentProcessId();
+    int64_t parent   = 0;
+    PROCESSENTRY32 entry{};
+    entry.dwSize = sizeof(entry);
+    for (BOOL more = Process32First(snapshot, &entry); more; more = Process32Next(snapshot, &entry)) {
+        if (entry.th32ProcessID == self) {
+            parent = static_cast<int64_t>(entry.th32ParentProcessID);
+            break;
+        }
+    }
+    CloseHandle(snapshot);
+    return parent;
 #else
     return static_cast<int64_t>(getppid());
 #endif
 }
-
-}  // namespace
 
 std::string keyOf(const tour::RemoteEngine& engine) {
     const nlohmann::json j = {
@@ -148,7 +164,7 @@ int run(const std::string& key, const std::string& hub, std::function<long(char*
     }
     // Shared with the thread that reads the input, which may outlive this call (a read that waits cannot be ended).
     const auto socket = std::make_shared<net::Socket>(*fd);
-    if (!sendAll(*socket, helloLine({where->second, key, ownPid(), parentPid()}))) {
+    if (!sendAll(*socket, helloLine({where->second, key, ownPid(), parentProcessId()}))) {
         say("the engine hub closed the connection");
         return 1;
     }

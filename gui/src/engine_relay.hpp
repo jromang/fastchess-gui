@@ -38,6 +38,9 @@ struct Hello {
     int64_t parent = 0;  // the process that started it (the WinBoard adapter, for a WinBoard engine); 0: not told
 };
 [[nodiscard]] std::string helloLine(const Hello& hello);
+// The id of the process that started this one, as Hello::parent tells it (a WinBoard engine's games found after a cut
+// by the adapter's id, which fastchess knows); 0 when the system does not tell it.
+[[nodiscard]] int64_t parentProcessId();
 [[nodiscard]] std::optional<Hello> parseHello(std::string_view line);
 
 // What the hub sends back: frames of a type, a length on 4 bytes (little-endian) and the bytes.
