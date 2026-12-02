@@ -1907,7 +1907,7 @@ retomada. As tabelas de 7 peças não são oferecidas: elas ocupam terabytes. Um
 livro dele; tablebases ausentes são um aviso (a adjudicação e os engines se viram sem elas).
 
 ### Um torneio numa máquina
-<!-- en: a-tournament-on-a-machine 8f918d9a -->
+<!-- en: a-tournament-on-a-machine 98de2aee -->
 
 Na configuração, *Jogar em* (em *Paralelismo*) escolhe onde o torneio é jogado: *Este computador*, ou uma máquina.
 *Iniciar* então o prepara lá: o fastchess-gui precisa estar instalado lá nesta versão (senão, *Atualizar o
@@ -1929,9 +1929,9 @@ inicialização o mostra de novo. *Retomar* um torneio interrompido de uma máqu
 (os núcleos e a memória dela) é dividido pelos torneios dela, à parte dos deste computador. Um torneio é jogado numa
 só máquina: as partidas dele não são distribuídas entre várias.
 
-Uma máquina precisa de um servidor OpenSSH (Linux, macOS, BSD; Windows 10 1809 e posteriores), com uma chave de host
-RSA e SFTP, os dois presentes por padrão. Os comandos passam pelo `sh`, qualquer que seja o shell do usuário (fish ou
-csh servem), e pelo cmd no Windows, o shell padrão do servidor OpenSSH dele.
+Uma máquina precisa de um servidor OpenSSH (Linux, macOS, BSD; Windows 10 1809 e posteriores), com uma chave de host RSA
+ou Ed25519 e SFTP, os dois presentes por padrão. Os comandos passam pelo `sh`, qualquer que seja o shell do usuário
+(fish ou csh servem), e pelo cmd no Windows, o shell padrão do servidor OpenSSH dele.
 
 ### Engines jogados a partir deste computador
 <!-- en: engines-played-from-this-computer 8c14dc16 -->

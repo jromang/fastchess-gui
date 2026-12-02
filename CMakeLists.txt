@@ -297,6 +297,15 @@ if(FCG_BUILD_GUI)
         SOURCE_SUBDIR fcg-no-cmake)
     FetchContent_MakeAvailable(libssh2)
 
+    # Ed25519 signatures for the SSH client, which Mbed TLS 4 does not implement: Monocypher (CC0 or BSD-2-Clause,
+    # audited by Cure53 in 2020), its core and its optional Ed25519 (SHA-512) compiled in. It signs with the user's
+    # Ed25519 key and verifies a server's Ed25519 host key (gui/libssh2-psa).
+    FetchContent_Declare(monocypher
+        URL https://github.com/LoupVaillant/Monocypher/archive/refs/tags/4.0.2.tar.gz
+        URL_HASH SHA256=bc1ca30b1b2654e4e7daf2492c0d204200e55137f23fda6b7142fd7d523bd6b4
+        SOURCE_SUBDIR fcg-no-cmake)
+    FetchContent_MakeAvailable(monocypher)
+
     # QR codes of the web page's public address: Nayuki's QR Code generator (MIT), its C++ version compiled in.
     FetchContent_Declare(qrcodegen
         URL https://github.com/nayuki/QR-Code-generator/archive/refs/tags/v1.8.0.tar.gz
@@ -360,18 +369,19 @@ if(FCG_BUILD_GUI)
                  mac misc packet pem poly1305 publickey scp session sftp transport userauth userauth_kbd_packet version)
         list(APPEND FCG_LIBSSH2_SOURCES ${libssh2_SOURCE_DIR}/src/${file}.c)
     endforeach()
-    # Ed25519 signatures for the user's keys (the remote machines), which PSA does not have: gui/libssh2-psa/ed25519.c.
-    add_library(fcg_libssh2 STATIC ${FCG_LIBSSH2_SOURCES} ${CMAKE_CURRENT_SOURCE_DIR}/gui/libssh2-psa/mbedtls_psa.c
-                ${CMAKE_CURRENT_SOURCE_DIR}/gui/libssh2-psa/ed25519.c)
+    add_library(fcg_monocypher STATIC ${monocypher_SOURCE_DIR}/src/monocypher.c
+                ${monocypher_SOURCE_DIR}/src/optional/monocypher-ed25519.c)
+    target_include_directories(fcg_monocypher SYSTEM PUBLIC ${monocypher_SOURCE_DIR}/src
+                               ${monocypher_SOURCE_DIR}/src/optional)
+    add_library(fcg_libssh2 STATIC ${FCG_LIBSSH2_SOURCES} ${CMAKE_CURRENT_SOURCE_DIR}/gui/libssh2-psa/mbedtls_psa.c)
     target_include_directories(fcg_libssh2 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/gui/libssh2-psa ${libssh2_SOURCE_DIR}/src)
     target_include_directories(fcg_libssh2 SYSTEM PUBLIC ${libssh2_SOURCE_DIR}/include)
     # LIBSSH2DEBUG for libssh2_trace(): the tunnel reads libssh2's errors as they come, the first one often the only
     # one to tell why a call failed (a host key's signature, say). Nothing is traced but the errors.
     target_compile_definitions(fcg_libssh2 PRIVATE HAVE_CONFIG_H LIBSSH2_MBEDTLS LIBSSH2_MBEDTLS_H LIBSSH2DEBUG)
-    set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/gui/libssh2-psa/mbedtls_psa.c
-                                ${CMAKE_CURRENT_SOURCE_DIR}/gui/libssh2-psa/ed25519.c PROPERTIES
+    set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/gui/libssh2-psa/mbedtls_psa.c PROPERTIES
                                 COMPILE_OPTIONS "-Wall;-Wextra")
-    target_link_libraries(fcg_libssh2 PRIVATE tfpsacrypto)
+    target_link_libraries(fcg_libssh2 PRIVATE tfpsacrypto fcg_monocypher)
     if(WIN32)
         target_link_libraries(fcg_libssh2 PUBLIC ws2_32)
     endif()
@@ -526,7 +536,7 @@ if(FCG_BUILD_GUI)
         add_executable(fastchess-gui-tests ${FCG_TEST_SOURCES})
         # Mbed TLS too: the SSH tests play the server's part with its cryptography. And the libssh2 backend's
         # functions, which they call directly.
-        target_link_libraries(fastchess-gui-tests PRIVATE fcg_lib mbedtls fcg_libssh2)
+        target_link_libraries(fastchess-gui-tests PRIVATE fcg_lib mbedtls fcg_libssh2 fcg_monocypher)
         target_include_directories(fastchess-gui-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/gui/libssh2-psa)
         target_include_directories(fastchess-gui-tests SYSTEM PRIVATE ${libssh2_SOURCE_DIR}/src)
         # A WinBoard engine for the tests of the adapter.

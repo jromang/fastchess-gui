@@ -12,7 +12,7 @@
 
 #include <mbedtls/platform_util.h>
 
-#include "ed25519.h"
+#include <monocypher-ed25519.h>
 
 /* Every buffer handed to PSA here is at most this long: one block of libssh2's packet layer with its tag (a GCM
  * packet's last block is up to two blocks), or an RSA signature or key of PSA's largest size. */
@@ -1003,15 +1003,23 @@ int ssh2_curve25519_gen_k(ssh2_bn **k, uint8_t private_key[SSH2_ED25519_KEY_LEN]
 }
 
 /*******************************************************************/
-/* Ed25519: private keys, to sign with (ed25519.c); public keys, to verify, are not supported */
+/* Ed25519 (Monocypher): a private key, the user's, to sign with; a public key, a server's host key, to verify with */
 
 int ssh2_ed25519_new_public(ssh2_ed25519_ctx **ed_ctx, LIBSSH2_SESSION *session, const unsigned char *raw_pub_key,
                             const size_t key_len)
 {
-    (void)raw_pub_key;
-    (void)key_len;
+    ssh2_ed25519_ctx *ctx;
+
     *ed_ctx = NULL;
-    return ssh2_err(session, LIBSSH2_ERROR_METHOD_NOT_SUPPORTED, "Ed25519 host keys are not supported");
+    if(key_len != SSH2_ED25519_KEY_LEN)
+        return ssh2_err(session, LIBSSH2_ERROR_PROTO, "An Ed25519 public key is 32 bytes");
+    ctx = SSH2_ALLOC(session, sizeof(*ctx));
+    if(!ctx)
+        return -1;
+    memset(ctx->seed, 0, sizeof(ctx->seed));
+    memcpy(ctx->pub, raw_pub_key, sizeof(ctx->pub));
+    *ed_ctx = ctx;
+    return 0;
 }
 
 int ssh2_ed25519_new_priv(ssh2_ed25519_ctx **ed_ctx, LIBSSH2_SESSION *session, const char *filename,
@@ -1043,16 +1051,17 @@ int ssh2_ed25519_sign(ssh2_ed25519_ctx *ed_ctx, LIBSSH2_SESSION *session, uint8_
                       const uint8_t *message, size_t message_len)
 {
     uint8_t *sig;
+    uint8_t secret[64]; /* as Monocypher takes it: the seed, then the public key */
 
     *out_sig = NULL;
     *out_sig_len = 0;
     sig = SSH2_ALLOC(session, SSH2_ED25519_SIG_LEN);
     if(!sig)
         return -1;
-    if(fcg_ed25519_sign(sig, message, message_len, ed_ctx->seed, ed_ctx->pub)) {
-        SSH2_FREE(session, sig);
-        return -1;
-    }
+    memcpy(secret, ed_ctx->seed, 32);
+    memcpy(secret + 32, ed_ctx->pub, 32);
+    crypto_ed25519_sign(sig, secret, message, message_len);
+    crypto_wipe(secret, sizeof(secret));
     *out_sig = sig;
     *out_sig_len = SSH2_ED25519_SIG_LEN;
     return 0;
@@ -1061,13 +1070,10 @@ int ssh2_ed25519_sign(ssh2_ed25519_ctx *ed_ctx, LIBSSH2_SESSION *session, uint8_
 int ssh2_ed25519_verify(ssh2_ed25519_ctx *ed_ctx, LIBSSH2_SESSION *session, const uint8_t *s, size_t s_len,
                         const uint8_t *m, size_t m_len)
 {
-    (void)ed_ctx;
     (void)session;
-    (void)s;
-    (void)s_len;
-    (void)m;
-    (void)m_len;
-    return -1;
+    if(!ed_ctx || s_len != SSH2_ED25519_SIG_LEN)
+        return -1;
+    return crypto_ed25519_check(s, ed_ctx->pub, m, m_len) == 0 ? 0 : -1;
 }
 
 void ssh2_ed25519_free(ssh2_ed25519_ctx *ed_ctx, LIBSSH2_SESSION *session)

@@ -36,8 +36,8 @@ namespace {
 
 using Clock = std::chrono::steady_clock;
 
-// localhost.run's RSA host key (ssh-keyscan -t rsa localhost.run | ssh-keygen -lf -). Its Ed25519 key cannot be
-// checked with the cryptography at hand, so only RSA is asked for.
+// localhost.run's RSA host key (ssh-keyscan -t rsa localhost.run | ssh-keygen -lf -), pinned, so only RSA is asked
+// for.
 constexpr const char* LOCALHOST_RUN_KEY = "SHA256:FV8IMJ4IYjYUTnd6on7PqbRjaZf4c1EhhEBgeUdE94I";
 
 // What is offered, best first: all the cryptography our libssh2 backend has (gui/libssh2-psa). libssh2 adds the

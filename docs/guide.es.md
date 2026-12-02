@@ -1949,7 +1949,7 @@ no empieza en una máquina sin su libro; las tablas de finales que faltan son un
 se las arreglan sin ellas).
 
 ### Un torneo en una máquina
-<!-- en: a-tournament-on-a-machine 8f918d9a -->
+<!-- en: a-tournament-on-a-machine 98de2aee -->
 
 En la configuración, *Jugar en* (en *Concurrencia*) elige dónde se juega el torneo: *Este ordenador*, o una máquina.
 *Iniciar* lo prepara entonces allí: fastchess-gui debe estar instalado allí en esta versión (si no, *Actualizar
@@ -1971,9 +1971,9 @@ deja jugándose allí; el siguiente inicio lo vuelve a mostrar. *Reanudar* un to
 reanuda allí. El presupuesto de la máquina (sus núcleos y su memoria) lo comparten sus propios torneos, aparte de los
 de este ordenador. Un torneo se juega en una sola máquina: sus partidas no se reparten entre varias.
 
-Una máquina necesita un servidor OpenSSH (Linux, macOS, BSD; Windows 10 1809 y posteriores), con una clave de host RSA
-y SFTP, ambos presentes por defecto. Los comandos pasan por `sh` sea cual sea el shell del usuario (fish o csh no son
-un problema), y por cmd en Windows, el shell por defecto de su servidor OpenSSH.
+Una máquina necesita un servidor OpenSSH (Linux, macOS, BSD; Windows 10 1809 y posteriores), con una clave de host RSA o
+Ed25519 y SFTP, ambos presentes por defecto. Los comandos pasan por `sh` sea cual sea el shell del usuario (fish o csh
+no son un problema), y por cmd en Windows, el shell por defecto de su servidor OpenSSH.
 
 ### Motores jugados desde este ordenador
 <!-- en: engines-played-from-this-computer 8c14dc16 -->

@@ -186,6 +186,24 @@
     },
     {
       "type": "library",
+      "bom-ref": "fetchcontent:monocypher",
+      "name": "Monocypher",
+      "version": "4.0.2",
+      "description": "Ed25519 signatures of the SSH client (the user's key, a server's host key), which Mbed TLS 4 does not implement: its core and its optional Ed25519 (SHA-512), compiled in.",
+      "purl": "pkg:github/LoupVaillant/Monocypher@4.0.2",
+      "licenses": [{ "expression": "CC0-1.0 OR BSD-2-Clause" }],
+      "hashes": [{ "alg": "SHA-256", "content": "bc1ca30b1b2654e4e7daf2492c0d204200e55137f23fda6b7142fd7d523bd6b4" }],
+      "externalReferences": [
+        { "type": "distribution", "url": "https://github.com/LoupVaillant/Monocypher/archive/refs/tags/4.0.2.tar.gz" },
+        { "type": "vcs", "url": "https://github.com/LoupVaillant/Monocypher.git" }
+      ],
+      "properties": [
+        { "name": "fastchess-gui:pin", "value": "https://github.com/LoupVaillant/Monocypher/archive/refs/tags/4.0.2.tar.gz" },
+        { "name": "fastchess-gui:commit", "value": "0d85f98c9d9b0227e42cf795cb527dff372b40a4" }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "fetchcontent:qrcodegen",
       "name": "QR Code generator",
       "version": "1.8.0",

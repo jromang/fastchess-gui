@@ -17,7 +17,8 @@
 
 #include <libssh2.h>  // before windows.h: it includes winsock2.h
 
-#include "ed25519.h"
+#include <monocypher-ed25519.h>
+
 #include "free_ports.hpp"
 #include "libssh2_backend.hpp"
 #include "machine_jobs.hpp"
@@ -544,7 +545,7 @@ TEST_CASE("Machines: sizes for the window") {
 // ---------------------------------------------------------------------------------------------------------------
 // The user's keys
 
-TEST_CASE("Ed25519: RFC 8032's signatures, and public keys from their seeds") {
+TEST_CASE("Ed25519 (Monocypher): RFC 8032's public keys and signatures from their seeds, each checked") {
     struct Vector {
         const char *seed, *pub, *message, *signature;
     };
@@ -582,14 +583,17 @@ TEST_CASE("Ed25519: RFC 8032's signatures, and public keys from their seeds") {
         return out;
     };
     for (const auto& v : vectors) {
-        const auto seed    = unhex(v.seed);
+        auto seed          = unhex(v.seed);  // wiped by crypto_ed25519_key_pair()
         const auto message = unhex(v.message);
-        uint8_t pub[32], sig[64];
-        REQUIRE(fcg_ed25519_public(pub, reinterpret_cast<const uint8_t*>(seed.data())) == 0);
+        uint8_t secret[64], pub[32], sig[64];
+        crypto_ed25519_key_pair(secret, pub, reinterpret_cast<uint8_t*>(seed.data()));
         CHECK(hex(pub, 32) == v.pub);
-        REQUIRE(fcg_ed25519_sign(sig, reinterpret_cast<const uint8_t*>(message.data()), message.size(),
-                                 reinterpret_cast<const uint8_t*>(seed.data()), pub) == 0);
+        const auto* m = reinterpret_cast<const uint8_t*>(message.data());
+        crypto_ed25519_sign(sig, secret, m, message.size());
         CHECK(hex(sig, 64) == v.signature);
+        CHECK(crypto_ed25519_check(sig, pub, m, message.size()) == 0);
+        sig[0] ^= 1;
+        CHECK(crypto_ed25519_check(sig, pub, m, message.size()) == -1);
     }
 }
 
@@ -762,6 +766,56 @@ TEST_CASE("SSH client: a host key that changed refused, the new one offered to t
     REQUIRE(rememberHostKey(target.known_hosts, target.host, target.port, client.error().new_key));
     SshClient again;
     CHECK(again.connect(target));
+    fs::remove_all(dir);
+}
+
+TEST_CASE("SSH client: a server with an Ed25519 host key alone reached, its key kept; a forged signature refused") {
+    const auto dir = freshDir("ed25519host");
+    writeFile(dir / "ed", ED25519_KEY);
+    {
+        ssh::MockServer::Options options;
+        options.keys             = {ssh::publicKeyBlob(ED25519_PUB)};
+        options.root             = dir;
+        options.ed25519_host_key = true;
+        ssh::MockServer server(machinePort(), options);
+        auto target       = loopbackTarget(dir);
+        target.key_file   = dir / "ed";
+        target.passphrase = "chess";
+        std::string print;
+        {
+            SshClient client;
+            REQUIRE_MESSAGE(client.connect(target), client.error().message);
+            CHECK(client.hostKeyNew());
+            print = client.hostKey();
+            CHECK(print.rfind("SHA256:", 0) == 0);
+        }
+        {
+            SshClient client;  // the same key, known now
+            REQUIRE_MESSAGE(client.connect(target), client.error().message);
+            CHECK_FALSE(client.hostKeyNew());
+            CHECK(client.hostKey() == print);
+        }
+        CHECK(server.ed25519_logins == 2);
+        CHECK(server.error().empty());
+    }
+
+    // A server that shows a key without owning it: its signature of the exchange does not hold, whatever the key.
+    // One server after the other, on the port of the tests.
+    for (const bool ed25519 : {true, false}) {
+        const auto other = freshDir(ed25519 ? "forged-ed25519" : "forged-rsa");
+        ssh::MockServer::Options forged;
+        forged.root               = other;
+        forged.ed25519_host_key   = ed25519;
+        forged.bad_host_signature = true;
+        ssh::MockServer liar(machinePort(), forged);
+        auto t = loopbackTarget(other);
+        SshClient client;
+        CHECK_FALSE(client.connect(t));
+        CHECK(liar.logins == 0);
+        CHECK(client.hostKey().empty());  // nothing trusted
+        CHECK(knownHostKey(t.known_hosts, t.host, t.port).value_or("?").empty());
+        fs::remove_all(other);
+    }
     fs::remove_all(dir);
 }
 

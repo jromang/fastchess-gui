@@ -1989,7 +1989,7 @@ Terabytes. Ein Turnier startet auf einer Maschine nicht ohne sein Buch; fehlende
 Abschätzung und die Engines kommen ohne sie aus).
 
 ### Ein Turnier auf einer Maschine
-<!-- en: a-tournament-on-a-machine 8f918d9a -->
+<!-- en: a-tournament-on-a-machine 98de2aee -->
 
 In der Einrichtung wählt *Spielen auf* (unter *Parallelität*), wo das Turnier spielt: *Dieser Computer* oder eine
 Maschine. *Start* bereitet es dann dort vor: fastchess-gui muss dort in dieser Version installiert sein (sonst
@@ -2012,9 +2012,9 @@ Turniers einer Maschine setzt es dort fort. Das Budget der Maschine (ihre Kerne 
 eigenen Turniere, getrennt von denen dieses Computers. Ein Turnier spielt auf genau einer Maschine: Seine Partien werden
 nicht auf mehrere verteilt.
 
-Eine Maschine braucht einen OpenSSH-Server (Linux, macOS, BSD; Windows 10 1809 und neuer), mit einem RSA-Host-Schlüssel
-und SFTP, beides standardmäßig vorhanden. Befehle laufen über `sh`, welche Shell der Benutzer auch hat (fish oder csh
-sind kein Problem), und unter Windows über cmd, die Standard-Shell seines OpenSSH-Servers.
+Eine Maschine braucht einen OpenSSH-Server (Linux, macOS, BSD; Windows 10 1809 und neuer), mit einem RSA- oder
+Ed25519-Host-Schlüssel und SFTP, beides standardmäßig vorhanden. Befehle laufen über `sh`, welche Shell der Benutzer
+auch hat (fish oder csh sind kein Problem), und unter Windows über cmd, die Standard-Shell seines OpenSSH-Servers.
 
 ### Von diesem Computer aus gespielte Engines
 <!-- en: engines-played-from-this-computer 8c14dc16 -->

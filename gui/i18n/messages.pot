@@ -6948,7 +6948,7 @@ msgstr ""
 msgid "{} did not show an RSA host key"
 msgstr ""
 
-msgid "{} did not show an RSA host key."
+msgid "{} did not show an RSA or Ed25519 host key."
 msgstr ""
 
 msgid "{} did not start (try {} of {})"
@@ -7195,7 +7195,7 @@ msgstr ""
 msgid "{} has no algorithm in common with fastchess-gui (it needs curve25519-sha256, an RSA host key and AES)"
 msgstr ""
 
-msgid "{} has no algorithm in common with fastchess-gui (it needs curve25519-sha256, an RSA host key and AES): add an RSA host key to its SSH server (ssh-keygen -A)."
+msgid "{} has no algorithm in common with fastchess-gui (it needs curve25519-sha256, an RSA or Ed25519 host key and AES): add a host key to its SSH server (ssh-keygen -A)."
 msgstr ""
 
 msgid "{} has no option {} (any more): its value {} is not sent."

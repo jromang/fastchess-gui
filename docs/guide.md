@@ -1737,8 +1737,8 @@ shows it again. *Resume* of an interrupted tournament of a machine resumes it th
 cores and memory) is shared by its own tournaments, apart from this computer's. One tournament plays on one machine:
 its games are not spread over several.
 
-A machine needs an OpenSSH server (Linux, macOS, BSD; Windows 10 1809 and later), with an RSA host key and SFTP,
-both there by default. Commands go through `sh` whatever the user's shell is (fish or csh are fine), and through
+A machine needs an OpenSSH server (Linux, macOS, BSD; Windows 10 1809 and later), with an RSA or Ed25519 host key and
+SFTP, both there by default. Commands go through `sh` whatever the user's shell is (fish or csh are fine), and through
 cmd on Windows, the default shell of its OpenSSH server.
 
 ### Engines played from this computer

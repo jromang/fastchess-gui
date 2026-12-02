@@ -1934,7 +1934,7 @@ terabyte. Un torneo non parte su una macchina senza il suo libro; le tablebase m
 (l'aggiudicazione e i motori ne fanno a meno).
 
 ### Un torneo su una macchina
-<!-- en: a-tournament-on-a-machine 8f918d9a -->
+<!-- en: a-tournament-on-a-machine 98de2aee -->
 
 Nella configurazione, *Gioca su* (in *Parallelismo*) sceglie dove gioca il torneo: *Questo computer*, o una macchina.
 *Avvia* allora lo prepara lì: fastchess-gui deve esservi installato in questa versione (altrimenti *Aggiorna
@@ -1956,8 +1956,8 @@ lì; l'avvio successivo lo mostra di nuovo. *Riprendi* su un torneo interrotto d
 della macchina (i suoi core e la sua memoria) è condiviso dai suoi tornei, separatamente da quelli di questo computer.
 Un torneo gioca su una sola macchina: le sue partite non vengono distribuite su più macchine.
 
-Una macchina ha bisogno di un server OpenSSH (Linux, macOS, BSD; Windows 10 1809 e successivi), con una chiave host
-RSA e SFTP, entrambi presenti per impostazione predefinita. I comandi passano per `sh` qualunque sia la shell
+Una macchina ha bisogno di un server OpenSSH (Linux, macOS, BSD; Windows 10 1809 e successivi), con una chiave host RSA
+o Ed25519 e SFTP, entrambi presenti per impostazione predefinita. I comandi passano per `sh` qualunque sia la shell
 dell'utente (fish o csh vanno bene), e per cmd su Windows, la shell predefinita del suo server OpenSSH.
 
 ### Motori giocati da questo computer

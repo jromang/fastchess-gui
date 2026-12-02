@@ -28,10 +28,11 @@ namespace {
 
 using Clock = std::chrono::steady_clock;
 
-// What is offered, as the tunnel does: all the cryptography our libssh2 backend has (gui/libssh2-psa). The servers
-// of Linux distributions, macOS and Windows have them all, an RSA host key included.
+// What is offered: all the cryptography our libssh2 backend has (gui/libssh2-psa). The servers of Linux
+// distributions, macOS and Windows have them all. An RSA host key first, as before Ed25519 could be checked: a machine
+// tested then keeps the key trusted then; a server without one shows its Ed25519 key.
 constexpr const char* KEX       = "curve25519-sha256,curve25519-sha256@libssh.org";
-constexpr const char* HOST_KEYS = "rsa-sha2-512,rsa-sha2-256";
+constexpr const char* HOST_KEYS = "rsa-sha2-512,rsa-sha2-256,ssh-ed25519";
 constexpr const char* CIPHERS   = "aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes128-ctr";
 constexpr const char* MACS = "hmac-sha2-256-etm@openssh.com,hmac-sha2-256,hmac-sha2-512-etm@openssh.com,hmac-sha2-512";
 
@@ -426,8 +427,8 @@ struct SshClient::Impl {
         if (rc == LIBSSH2_ERROR_TIMEOUT) return false;
         if (rc == LIBSSH2_ERROR_KEX_FAILURE) {
             return fail(SshError::Kind::Network,
-                        trf("{} has no algorithm in common with fastchess-gui (it needs curve25519-sha256, an RSA host "
-                            "key and AES): add an RSA host key to its SSH server (ssh-keygen -A).",
+                        trf("{} has no algorithm in common with fastchess-gui (it needs curve25519-sha256, an RSA or "
+                            "Ed25519 host key and AES): add a host key to its SSH server (ssh-keygen -A).",
                             target.host));
         }
         if (rc != 0) return failSsh(rc, handshake);
@@ -438,8 +439,8 @@ struct SshClient::Impl {
         std::size_t length = 0;
         int type           = 0;
         const char* key    = libssh2_session_hostkey(session, &length, &type);
-        if (!key || type != LIBSSH2_HOSTKEY_TYPE_RSA) {
-            return fail(SshError::Kind::HostKey, trf("{} did not show an RSA host key.", target.host));
+        if (!key || (type != LIBSSH2_HOSTKEY_TYPE_RSA && type != LIBSSH2_HOSTKEY_TYPE_ED25519)) {
+            return fail(SshError::Kind::HostKey, trf("{} did not show an RSA or Ed25519 host key.", target.host));
         }
         const auto print = fingerprint(std::string_view(key, length));
         self.host_key_   = print;

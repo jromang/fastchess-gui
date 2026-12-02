@@ -8,6 +8,7 @@
 #include <stdexcept>
 #include <string_view>
 
+#include <monocypher-ed25519.h>
 #include <psa/crypto.h>
 
 #include "net.hpp"
@@ -113,6 +114,41 @@ struct HostKey {
 const HostKey& hostKey() {
     static const HostKey key;
     return key;
+}
+
+// The server's Ed25519 host key (Options::ed25519_host_key), made once.
+struct Ed25519HostKey {
+    uint8_t secret[64] = {};  // Monocypher's: the seed, then the public key
+    std::string blob;
+
+    Ed25519HostKey() {
+        auto seed = randomBytes(32);
+        uint8_t pub[32];
+        crypto_ed25519_key_pair(secret, pub, reinterpret_cast<uint8_t*>(seed.data()));
+        blob = Writer().string("ssh-ed25519").string(std::string(reinterpret_cast<const char*>(pub), 32)).take();
+    }
+    std::string sign(const std::string& data) const {
+        std::string sig(64, '\0');
+        crypto_ed25519_sign(reinterpret_cast<uint8_t*>(sig.data()), secret,
+                            reinterpret_cast<const uint8_t*>(data.data()), data.size());
+        return Writer().string("ssh-ed25519").string(sig).take();
+    }
+};
+
+const Ed25519HostKey& ed25519HostKey() {
+    static const Ed25519HostKey key;
+    return key;
+}
+
+// An Ed25519 signature of the user's over `data`, with the key of `blob`.
+bool verifyEd25519(const std::string& blob, const std::string& data, const std::string& sig) {
+    Reader r(blob);
+    if (r.string() != "ssh-ed25519") return false;
+    const std::string pub(r.string());
+    if (!r.ok() || pub.size() != 32 || sig.size() != 64) return false;
+    return crypto_ed25519_check(reinterpret_cast<const uint8_t*>(sig.data()),
+                                reinterpret_cast<const uint8_t*>(pub.data()),
+                                reinterpret_cast<const uint8_t*>(data.data()), data.size()) == 0;
 }
 
 std::string derLength(std::size_t n) {
@@ -302,7 +338,7 @@ struct MockServer::Connection {
                                .byte(KEXINIT)
                                .raw(randomBytes(16))
                                .string("curve25519-sha256,kex-strict-s-v00@openssh.com")
-                               .string("rsa-sha2-512,rsa-sha2-256")
+                               .string(server.options_.ed25519_host_key ? "ssh-ed25519" : "rsa-sha2-512,rsa-sha2-256")
                                .string("aes256-gcm@openssh.com")
                                .string("aes256-gcm@openssh.com")
                                .string("hmac-sha2-256")
@@ -324,23 +360,23 @@ struct MockServer::Connection {
         if (!secret) throw failure("bad client key");
         const std::string version = "SSH-2.0-MockServer_1.0";
         const auto k              = Writer().mpint(*secret).take();
+        const bool ed25519        = server.options_.ed25519_host_key;
+        const auto& host_blob     = ed25519 ? ed25519HostKey().blob : hostKey().blob;
         const auto h              = sha256(Writer()
                                                .string(v_c)
                                                .string(version)
                                                .string(i_c)
                                                .string(lists)
-                                               .string(hostKey().blob)
+                                               .string(host_blob)
                                                .string(q_c)
                                                .string(ecdh.publicKey())
                                                .raw(k)
                                                .data());
         session_id                = h;
-        send(Writer()
-                 .byte(KEX_ECDH_REPLY)
-                 .string(hostKey().blob)
-                 .string(ecdh.publicKey())
-                 .string(hostKey().sign(h))
-                 .take());
+        // A server that is not the key's owner signs with another key, or not at all: a byte of the signature off.
+        auto host_sig = ed25519 ? ed25519HostKey().sign(h) : hostKey().sign(h);
+        if (server.options_.bad_host_signature) host_sig.back() = static_cast<char>(host_sig.back() ^ 1);
+        send(Writer().byte(KEX_ECDH_REPLY).string(host_blob).string(ecdh.publicKey()).string(host_sig).take());
         send(Writer().byte(NEWKEYS).take());
         const auto derive = [&](char letter, std::size_t size) { return deriveKey(k, h, letter, session_id, size); };
         const std::string cipher = "aes256-gcm@openssh.com";
@@ -560,7 +596,7 @@ struct MockServer::Connection {
                                   .take();
         bool ok             = false;
         if (algo == "ssh-ed25519" && sig_algo == algo) {
-            ok = sig.size() == 64;
+            ok = verifyEd25519(blob, data, sig);
             if (ok) ++server.ed25519_logins;
         } else if ((algo == "rsa-sha2-256" || algo == "rsa-sha2-512") && sig_algo == algo) {
             ok = verifyRsa(blob, algo, data, sig);
@@ -822,6 +858,7 @@ struct MockServer::Connection {
 MockServer::MockServer(uint16_t port, Options options)
     : options_(std::move(options)), listener_(std::make_unique<Listener>()) {
     (void)hostKey();  // made before a client waits for it
+    if (options_.ed25519_host_key) (void)ed25519HostKey();
     const auto error = listener_->tcp.listen(port);
     if (!error.empty()) throw failure("cannot listen: " + error);
     thread_ = std::thread([this] { serve(); });

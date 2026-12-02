@@ -1971,7 +1971,7 @@ téraoctets. Un tournoi ne démarre pas sur une machine sans son livre ; des tab
 (l'adjudication et les moteurs s'en passent).
 
 ### Un tournoi sur une machine
-<!-- en: a-tournament-on-a-machine 8f918d9a -->
+<!-- en: a-tournament-on-a-machine 98de2aee -->
 
 Dans la configuration, *Jouer sur* (dans *Parallélisme*) choisit où le tournoi joue : *Cet ordinateur*, ou une
 machine. *Lancer* l'y prépare alors : fastchess-gui doit y être installé dans cette version (sinon *Mettre à jour
@@ -1994,9 +1994,9 @@ machine le reprend là-bas. Le budget de la machine (ses cœurs et sa mémoire) 
 séparément de celui de cet ordinateur. Un tournoi joue sur une seule machine : ses parties ne sont pas réparties sur
 plusieurs.
 
-Une machine a besoin d'un serveur OpenSSH (Linux, macOS, BSD ; Windows 10 1809 et ultérieur), avec une clé d'hôte RSA
-et SFTP, tous deux présents par défaut. Les commandes passent par `sh` quel que soit le shell de l'utilisateur (fish ou
-csh conviennent), et par cmd sous Windows, le shell par défaut de son serveur OpenSSH.
+Une machine a besoin d'un serveur OpenSSH (Linux, macOS, BSD ; Windows 10 1809 et ultérieur), avec une clé d'hôte RSA ou
+Ed25519 et SFTP, tous deux présents par défaut. Les commandes passent par `sh` quel que soit le shell de l'utilisateur
+(fish ou csh conviennent), et par cmd sous Windows, le shell par défaut de son serveur OpenSSH.
 
 ### Moteurs joués depuis cet ordinateur
 <!-- en: engines-played-from-this-computer 8c14dc16 -->

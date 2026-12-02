@@ -34,8 +34,11 @@ int ssh2_pub_privkey(LIBSSH2_SESSION* session, char** method, unsigned char** pu
 
 int ssh2_curve25519_new(LIBSSH2_SESSION* session, uint8_t** out_public_key, uint8_t** out_private_key);
 int ssh2_curve25519_gen_k(ssh2_bn** k, uint8_t private_key[32], uint8_t server_public_key[32]);
+int ssh2_ed25519_new_public(ssh2_ed25519_ctx** ed_ctx, LIBSSH2_SESSION* session, const unsigned char* raw_pub_key,
+                            size_t key_len);
 int ssh2_ed25519_verify(ssh2_ed25519_ctx* ed_ctx, LIBSSH2_SESSION* session, const uint8_t* s, size_t s_len,
                         const uint8_t* m, size_t m_len);
+void ssh2_ed25519_free(ssh2_ed25519_ctx* ed_ctx, LIBSSH2_SESSION* session);
 
 ssh2_bn* ssh2_bn_init(void);
 void ssh2_bn_free(ssh2_bn* bn);

@@ -1,20 +1,19 @@
 /* A libssh2 cryptography backend on the PSA API of Mbed TLS 4 (TF-PSA-Crypto 1.x), for fastchess-gui's tunnel.
  *
  * libssh2's own mbedtls backend needs the legacy RSA, ECP, cipher and bignum APIs, which Mbed TLS 4 made private.
- * This one uses PSA only, and offers what a client needs to reach a server with an RSA host key:
+ * This one uses PSA only, and offers what a client needs to reach a server with an RSA or an Ed25519 host key:
  *
  *   key exchange   curve25519-sha256 (X25519 through PSA ECDH on Montgomery 255)
- *   host keys      rsa-sha2-256, rsa-sha2-512 (verification only, 2048 to 4096 bits)
+ *   host keys      rsa-sha2-256, rsa-sha2-512 (verification only, 2048 to 4096 bits), ssh-ed25519
  *   ciphers        aes128-ctr, aes192-ctr, aes256-ctr, aes128-gcm@openssh.com, aes256-gcm@openssh.com
  *   MACs           hmac-sha1, hmac-sha2-256, hmac-sha2-512 (and their -etm@openssh.com forms)
  *   user keys      RSA (2048 to 4096 bits) and Ed25519, signing only: the private key files of the remote machines,
  *                  in OpenSSH's format (encrypted with a passphrase or not), RSA in PKCS #1's PEM too (not
- *                  encrypted). Ed25519 signatures come from ed25519.c, PSA having no EdDSA.
+ *                  encrypted). Ed25519 signatures, made and verified, come from Monocypher, PSA having no EdDSA.
  *
- * libssh2 compiles curve25519 only along with Ed25519 (LIBSSH2_ED25519): the Ed25519 functions that verify fail, so
- * an ssh-ed25519 host key is refused if it is ever negotiated. Nor are the classic Diffie-Hellman groups supported,
- * whose bignums PSA does not offer: their functions fail too. The caller restricts the negotiation to the
- * algorithms above with libssh2_session_method_pref(), so none of these is reached.
+ * Neither ECDSA (its host keys, user keys and ECDH key exchange) nor the classic Diffie-Hellman groups, whose
+ * bignums PSA does not offer, are supported: the latter's functions fail. The caller restricts the negotiation to
+ * the algorithms above with libssh2_session_method_pref(), so none of these is reached.
  *
  * libssh2_config.h includes this file (see there); mbedtls_psa.c implements it. */
 
@@ -85,7 +84,8 @@ struct ssh2_psa_rsa_ctx {
 
 #define ssh2_rsa_ctx           struct ssh2_psa_rsa_ctx
 
-/* Ed25519: a private key (the user's), to sign with; public keys are not supported, their functions fail */
+/* Ed25519: a private key (the user's), to sign with, its seed and public key; or a public key (a server's host key),
+ * to verify with, its seed zero */
 
 struct ssh2_psa_ed25519_ctx {
     unsigned char seed[32];

@@ -6948,8 +6948,8 @@ msgstr "{} hat seinen Zug nicht rechtzeitig gegeben."
 msgid "{} did not show an RSA host key"
 msgstr "{} hat keinen RSA-Host-Schlüssel vorgelegt"
 
-msgid "{} did not show an RSA host key."
-msgstr "{} hat keinen RSA-Host-Schlüssel gezeigt."
+msgid "{} did not show an RSA or Ed25519 host key."
+msgstr "{} hat keinen RSA- oder Ed25519-Host-Schlüssel gezeigt."
 
 msgid "{} did not start (try {} of {})"
 msgstr "{} ist nicht gestartet (Versuch {} von {})"
@@ -7195,8 +7195,8 @@ msgstr "{} wurde noch nie getestet: Der Host-Schlüssel ist unbekannt, und vorhe
 msgid "{} has no algorithm in common with fastchess-gui (it needs curve25519-sha256, an RSA host key and AES)"
 msgstr "{} hat keinen Algorithmus mit fastchess-gui gemeinsam (nötig sind curve25519-sha256, ein RSA-Host-Schlüssel und AES)"
 
-msgid "{} has no algorithm in common with fastchess-gui (it needs curve25519-sha256, an RSA host key and AES): add an RSA host key to its SSH server (ssh-keygen -A)."
-msgstr "{} hat keinen Algorithmus mit fastchess-gui gemeinsam (nötig sind curve25519-sha256, ein RSA-Host-Schlüssel und AES): füge seinem SSH-Server einen RSA-Host-Schlüssel hinzu (ssh-keygen -A)."
+msgid "{} has no algorithm in common with fastchess-gui (it needs curve25519-sha256, an RSA or Ed25519 host key and AES): add a host key to its SSH server (ssh-keygen -A)."
+msgstr "{} hat keinen Algorithmus mit fastchess-gui gemeinsam (nötig sind curve25519-sha256, ein RSA- oder Ed25519-Host-Schlüssel und AES): füge seinem SSH-Server einen Host-Schlüssel hinzu (ssh-keygen -A)."
 
 msgid "{} has no option {} (any more): its value {} is not sent."
 msgstr "{} hat (keine) Option {} (mehr): Ihr Wert {} wird nicht gesendet."

@@ -1,9 +1,9 @@
 #pragma once
 
-// An SSH server for the tests of the remote machines, in the process, on ssh_wire's packets and key exchange: it lets
-// a user in with a key (an RSA signature checked, an Ed25519 one taken on its length: PSA cannot verify it) or
-// without any, runs scripted commands on exec channels, and serves SFTP (version 3, as OpenSSH) on a folder of the
-// test's. Each connection on a thread of its own; the commands' callbacks may be called from several at once.
+// An SSH server for the tests of the remote machines, in the process, on ssh_wire's packets and key exchange: it shows
+// an RSA or an Ed25519 host key, lets a user in with a key (its RSA or Ed25519 signature checked) or without any, runs
+// scripted commands on exec channels, and serves SFTP (version 3, as OpenSSH) on a folder of the test's. Each
+// connection on a thread of its own; the commands' callbacks may be called from several at once.
 
 #include <atomic>
 #include <cstdint>
@@ -37,6 +37,10 @@ class MockServer {
         uint64_t cut_after = 0;
         // The channels a connection may have open at once, those beyond refused (OpenSSH's MaxSessions); 0: any.
         int max_sessions = 0;
+        // Its host key Ed25519 alone, as a server without an RSA one; and its signature of the exchange spoiled, as
+        // a server in the way that shows a key it does not own.
+        bool ed25519_host_key   = false;
+        bool bad_host_signature = false;
     };
 
     MockServer(uint16_t port, Options options);
@@ -49,7 +53,7 @@ class MockServer {
     [[nodiscard]] std::string error() const;
     std::atomic<int> connections{0};
     std::atomic<int> logins{0};
-    std::atomic<int> ed25519_logins{0};  // with a signature of the right length, not verified
+    std::atomic<int> ed25519_logins{0};  // with a signature verified
     std::atomic<int> rsa_logins{0};      // with a signature verified
     std::atomic<uint64_t> written{0};    // by SFTP, every connection
     std::atomic<int> live{0};            // connections open now
