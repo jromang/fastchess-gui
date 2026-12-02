@@ -14,6 +14,7 @@
 #include <implot.h>
 
 #include <tour/budget.hpp>
+#include <tour/files.hpp>
 
 #include "app.hpp"
 #include "console.hpp"
@@ -22,6 +23,7 @@
 #include "i18n.hpp"
 #include "memory.hpp"
 #include "remote_run.hpp"
+#include "trash.hpp"
 #include "ui.hpp"
 
 namespace fcg {
@@ -103,6 +105,7 @@ void App::drawHome() {
     }
 
     drawAllTournaments();
+    drawDeleteTournament();
 }
 
 void App::drawHomeHeader() {
@@ -986,7 +989,8 @@ void App::drawAllTournaments() {
         return ImGui::CalcTextSize(label).x + ImGui::GetStyle().FramePadding.x * 2 + ImGui::GetStyle().ItemSpacing.x;
     };
     ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed,
-                            small_width(TR("Open")) + small_width(TR("Clone")) + small_width(TR("Folder")) + px(8));
+                            small_width(TR("Open")) + small_width(TR("Clone")) + small_width(TR("Folder")) +
+                                small_width(TR("Delete…")) + px(8));
     ImGui::TableHeadersRow();
 
     ImGuiListClipper clipper;
@@ -1026,11 +1030,107 @@ void App::drawAllTournaments() {
             drawClone(s.dir, true);
             ImGui::SameLine();
             if (ImGui::SmallButton(TR("Folder"))) ui::openPath(s.dir);
+            ImGui::SameLine();
+            ImGui::BeginDisabled(is_running);
+            if (ImGui::SmallButton(TR("Delete…"))) askDeleteTournament(s);
+            ImGui::EndDisabled();
+            if (is_running) tooltip(TR("It is playing: stop it first."));
 
             ImGui::PopID();
         }
     }
     ImGui::EndTable();
+}
+
+void App::askDeleteTournament(const tour::Summary& summary) {
+    TournamentDeletion d;
+    d.dir    = summary.dir;
+    d.name   = summary.spec.name;
+    d.played = summary.played;
+    if (const auto place = readMachinePlace(summary.dir)) d.machine = machineLabel(place->machine);
+    deletion_ = std::move(d);
+}
+
+void App::drawDeleteTournament() {
+    if (!deletion_) return;
+    const char* title = TR("Delete the tournament?###delete_tournament");
+    if (!ImGui::IsPopupOpen(title)) ImGui::OpenPopup(title);
+    if (!ImGui::BeginPopupModal(title, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) return;
+    const auto& d = *deletion_;
+    ImGui::TextUnformatted(trn("“{}” and everything in its folder: its {} game, its results and its settings.",
+                               "“{}” and everything in its folder: its {} games, its results and its settings.",
+                               d.played, d.name, d.played)
+                               .c_str());
+    const auto u8 = d.dir.u8string();
+    ImGui::TextDisabled("%s", std::string(u8.begin(), u8.end()).c_str());
+    if (!d.machine.empty()) ImGui::TextUnformatted(trf("Its copy on {} stays there.", d.machine).c_str());
+    ImGui::Spacing();
+
+    bool close      = false;
+    const auto line = [](ImU32 colour, const std::string& text) {
+        ImGui::PushStyleColor(ImGuiCol_Text, colour);
+        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 40.0f);
+        ImGui::TextUnformatted(text.c_str());
+        ImGui::PopTextWrapPos();
+        ImGui::PopStyleColor();
+    };
+    if (d.busy) {
+        line(ui::WARN, TR("Another program is playing it: stop it there first."));
+    } else if (!d.failed.empty()) {
+        line(ui::BAD, trf("It could not be deleted: {}", d.failed));
+    } else if (!d.refused.empty()) {
+        line(ui::BAD, trf("The trash did not take it: {}", d.refused));
+        if (ImGui::Button(TR("Delete for good"))) deleteTournament(true);
+        ImGui::SameLine();
+    } else {
+        ImGui::TextUnformatted(TR("It goes to the trash, from where it can be put back."));
+        if (ImGui::Button(TR("Move to the trash"))) deleteTournament(false);
+        ImGui::SameLine();
+    }
+    if (!deletion_) {
+        close = true;  // gone
+    } else if (ImGui::Button(deletion_->busy || !deletion_->failed.empty() ? TR("Close") : TR("Cancel")) ||
+               ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+        deletion_.reset();
+        close = true;
+    }
+    if (close) ImGui::CloseCurrentPopup();
+    ImGui::EndPopup();
+}
+
+void App::deleteTournament(bool for_good) {
+    auto& d = *deletion_;
+    // Played by another program (a terminal's --run, a window of another profile): its lock says so.
+    try {
+        tour::FolderLock lock(d.dir);
+    } catch (const tour::FolderBusy&) {
+        d.busy = true;
+        return;
+    } catch (const std::exception&) {
+        // A lock file that cannot be made (a folder read only): nothing plays there.
+    }
+    // Looked at in a tab: the tab closes first, its files no longer read.
+    if (const int i = findRun(d.dir); i >= 0) closeRun(static_cast<std::size_t>(i));
+
+    std::string error;
+    bool gone = false;
+    if (for_good) {
+        std::error_code ec;
+        fs::remove_all(d.dir, ec);
+        gone  = !ec;
+        error = ec.message();
+    } else {
+        gone = trash::moveToTrash(d.dir, error);
+    }
+    tournaments_dirty_ = true;  // what is left of it, if anything
+    if (!gone) {
+        (for_good ? d.failed : d.refused) = error;
+        return;
+    }
+    Console::instance().add(for_good ? trf("“{}” deleted.", d.name) : trf("“{}” moved to the trash.", d.name));
+    std::erase_if(tournaments_, [&](const tour::Summary& s) { return s.dir == d.dir; });
+    if (unfinished_ && unfinished_->dir == d.dir) unfinished_.reset();
+    deletion_.reset();
 }
 
 }  // namespace fcg

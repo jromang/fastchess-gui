@@ -304,7 +304,7 @@ MIT; *Aparência* tem o link para elas.
 | <kbd>Ctrl</kbd>+<kbd>C</kbd> | O modo headless | Parar depois das partidas em andamento |
 
 ## A página inicial
-<!-- en: the-home-page 40031a16 -->
+<!-- en: the-home-page bb83a1d7 -->
 
 A página **Torneios** é uma sala de controle: o que está rodando e o que precisa de você vem primeiro, depois o resto.
 
@@ -344,8 +344,12 @@ A página **Torneios** é uma sala de controle: o que está rodando e o que prec
   terminou mal). Uma perda por tempo antes do lance 20 é contada à parte: ela vem mais vezes de um engine mal
   configurado (threads demais, um hash grande demais para alocar a tempo, uma rede carregada a cada partida, um
   início lento) do que da sua gestão do tempo.
-- **Todos os torneios**: todos os torneios do perfil, os mais recentes primeiro, com *Abrir*, *Clonar* e *Pasta*; um
-  clique no título recolhe o cartão. O resultado de um torneio concluído aparece ao passar o cursor sobre o estado dele.
+- **Todos os torneios**: todos os torneios do perfil, os mais recentes primeiro, com *Abrir*, *Clonar*, *Pasta* e
+  *Excluir…*; um clique no título recolhe o cartão. O resultado de um torneio concluído aparece ao passar o cursor sobre
+  o estado dele. *Excluir…* diz o que vai embora (as partidas, os resultados e as configurações: a pasta do torneio) e a
+  move para a lixeira do sistema, de onde pode ser restaurada; quando a lixeira não a aceita (uma unidade removível ou
+  de rede no Windows), oferece excluí-la definitivamente. Um torneio em andamento, aqui ou em outro programa, não é
+  excluído.
 
 A paleta de comandos também tem estas ações: *Pausar tudo*, *Retomar tudo*, *Relançar … com…* para os últimos
 matches concluídos, *Clonar …* para o torneio mostrado e os últimos concluídos, *Abrir a pasta dos torneios* e

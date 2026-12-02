@@ -243,6 +243,11 @@ class App {
     void drawInterrupted(bool error);
     void drawLastFinished();    // the last tournaments finished, their result, Relaunch with… and Open
     void drawAllTournaments();  // the table of every tournament, folded
+    // Delete… of that table: the confirmation, which says what goes, then the tournament moved to the trash, or
+    // deleted for good when the trash did not take it and that is asked.
+    void askDeleteTournament(const tour::Summary& summary);
+    void drawDeleteTournament();
+    void deleteTournament(bool for_good);
     void pollDiskSpace();       // the free space of the tournaments' drives, asked on a worker thread now and then
     // Pause all: the running tournament paused and the queue held (it starts no tournament until Resume all).
     [[nodiscard]] bool canPauseAll() const;
@@ -1362,6 +1367,17 @@ class App {
     std::future<TournamentList> tournaments_job_;
     std::shared_ptr<tour::SummaryCache> summary_cache_ = std::make_shared<tour::SummaryCache>();
     bool tournaments_read_                             = false;  // once at least
+    // The tournament Delete… waits on, what the confirmation says of it, and why it is still there.
+    struct TournamentDeletion {
+        std::filesystem::path dir;
+        std::string name;
+        uint64_t played = 0;
+        std::string machine;  // the machine it was played on, whose copy stays there
+        bool busy = false;    // another program plays it
+        std::string refused;  // why the trash did not take it: Delete for good is offered
+        std::string failed;   // why deleting it for good failed
+    };
+    std::optional<TournamentDeletion> deletion_;
     // The health panel's incidents, read on a worker thread now and then.
     std::shared_ptr<tour::IncidentScanner> incident_scanner_ = std::make_shared<tour::IncidentScanner>();
     std::future<tour::Incidents> incidents_job_;

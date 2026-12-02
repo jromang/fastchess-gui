@@ -311,7 +311,7 @@ licence MIT ; *Apparence* donne le lien vers elles.
 | <kbd>Ctrl</kbd>+<kbd>C</kbd> | Le mode sans interface | S'arrêter après les parties en cours |
 
 ## La page d'accueil
-<!-- en: the-home-page 40031a16 -->
+<!-- en: the-home-page bb83a1d7 -->
 
 La page **Tournois** est une salle de contrôle : d'abord ce qui tourne et ce qui a besoin de toi, puis le reste.
 
@@ -351,9 +351,12 @@ La page **Tournois** est une salle de contrôle : d'abord ce qui tourne et ce qu
   moteur de chaque partie qui a mal fini). Une perte au temps avant le coup 20 est mise à part : c'est plus souvent un
   moteur mal réglé (trop de threads, un hash trop grand pour être alloué à temps, un réseau chargé à chaque partie, un
   démarrage lent) que sa gestion du temps.
-- **Tous les tournois** : tous les tournois du profil, du plus récent au plus ancien, avec *Ouvrir*, *Cloner* et
-  *Dossier* ; un clic sur le titre de la carte la replie. Le résultat d'un tournoi terminé s'affiche au curseur,
-  par-dessus son état.
+- **Tous les tournois** : tous les tournois du profil, du plus récent au plus ancien, avec *Ouvrir*, *Cloner*, *Dossier*
+  et *Supprimer…* ; un clic sur le titre de la carte la replie. Le résultat d'un tournoi terminé s'affiche au curseur,
+  par-dessus son état. *Supprimer…* dit ce qui part (les parties, les résultats et les réglages : le dossier du tournoi)
+  et le met à la corbeille du système, d'où il peut être restauré ; quand la corbeille ne le prend pas (un disque
+  amovible ou réseau sous Windows), il propose de le supprimer définitivement. Un tournoi en cours, ici ou dans un autre
+  programme, n'est pas supprimé.
 
 La palette de commandes propose aussi ces actions : *Tout mettre en pause*, *Tout reprendre*, *Relancer … avec…*
 pour les derniers matchs terminés, *Cloner …* pour le tournoi affiché et les derniers terminés, *Ouvrir le dossier

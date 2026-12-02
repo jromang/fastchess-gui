@@ -646,6 +646,9 @@ msgstr "Un autre moteur analyse aussi la partie."
 msgid "Another engine of the list takes its place and plays its games, those it played included."
 msgstr "Un autre moteur de la liste prend sa place et joue ses parties, celles qu'il a jouées comprises."
 
+msgid "Another program is playing it: stop it there first."
+msgstr "Un autre programme le joue : arrête-le d'abord là-bas."
+
 msgid "Another program of {}, for {}: copied instead of the library's, and kept for this machine."
 msgstr "Un autre programme de {}, pour {} : copié à la place de celui de la bibliothèque, et gardé pour cette machine."
 
@@ -1474,14 +1477,23 @@ msgstr "Disposition par défaut"
 msgid "Delete"
 msgstr "Supprimer"
 
+msgid "Delete for good"
+msgstr "Supprimer définitivement"
+
 msgid "Delete the profile {}?"
 msgstr "Supprimer le profil {} ?"
+
+msgid "Delete the tournament?"
+msgstr "Supprimer le tournoi ?"
 
 msgid "Delete the variation"
 msgstr "Supprimer la variante"
 
 msgid "Delete {}…"
 msgstr "Supprimer {}…"
+
+msgid "Delete…"
+msgstr "Supprimer…"
 
 msgid "Depth"
 msgstr "Profondeur"
@@ -2432,14 +2444,23 @@ msgstr "Il ne peut pas jouer pour un moteur : {}"
 msgid "It continues exactly where it stopped: no game is lost or played twice."
 msgstr "Il reprend exactement où il s'est arrêté : aucune partie n'est perdue ni jouée deux fois."
 
+msgid "It could not be deleted: {}"
+msgstr "Impossible de le supprimer : {}"
+
 msgid "It expected"
 msgstr "Il attendait"
+
+msgid "It goes to the trash, from where it can be put back."
+msgstr "Il va à la corbeille, d'où il peut être restauré."
 
 msgid "It is not a PNG or JPEG picture the program can read."
 msgstr "Ce n'est pas une image PNG ou JPEG que le programme sait lire."
 
 msgid "It is not an SVG picture the program can draw."
 msgstr "Ce n'est pas une image SVG que le programme sait dessiner."
+
+msgid "It is playing: stop it first."
+msgstr "Il est en cours : arrête-le d'abord."
 
 msgid "It is {}×{} pixels: at most {} each way."
 msgstr "Elle fait {}×{} pixels : {} au plus dans chaque sens."
@@ -2479,6 +2500,9 @@ msgstr "Sa fiche dans Classements : résultats, fiabilité et classement sur tou
 
 msgid "Its card, with the options whose default changed, new or gone."
 msgstr "Sa fiche, avec les options dont le défaut a changé, nouvelles ou disparues."
+
+msgid "Its copy on {} stays there."
+msgstr "Sa copie sur {} y reste."
 
 msgid "Its engines play on {} (cores: {}, threads: {})."
 msgstr "Ses moteurs jouent sur {} (cœurs : {}, threads : {})."
@@ -2853,6 +2877,9 @@ msgstr "Sons des coups"
 
 msgid "Move to the top"
 msgstr "Tout en haut"
+
+msgid "Move to the trash"
+msgstr "Mettre à la corbeille"
 
 msgid "Move up"
 msgstr "Monter"
@@ -5373,6 +5400,9 @@ msgstr "Réglages du tournoi : {}"
 
 msgid "The tournaments playing at once share the cores of the budget (Settings) by their weights, set on each card: one game's worth each first, then by weight, none above its own concurrency."
 msgstr "Les tournois qui jouent en même temps se partagent les cœurs du budget (Réglages) selon leurs poids, réglés sur chaque carte : d'abord une partie chacun, puis selon le poids, aucun au-delà de sa propre concurrence."
+
+msgid "The trash did not take it: {}"
+msgstr "La corbeille ne l'a pas accepté : {}"
 
 msgid "The variance of a game when the games are counted in pairs, over the variance of single games: below 1, the pairs need that much fewer games for the same precision."
 msgstr "La variance d'une partie quand les parties sont comptées par paires, rapportée à celle des parties seules : sous 1, les paires demandent d'autant moins de parties pour la même précision."
@@ -7981,8 +8011,19 @@ msgstr "· paires [0-2] : %d  %d  %d  %d  %d"
 msgid "· {} lines left out"
 msgstr "· {} lignes écartées"
 
+msgid "“{}” and everything in its folder: its {} game, its results and its settings."
+msgid_plural "“{}” and everything in its folder: its {} games, its results and its settings."
+msgstr[0] "« {} » et tout son dossier : sa {} partie, ses résultats et ses réglages."
+msgstr[1] "« {} » et tout son dossier : ses {} parties, ses résultats et ses réglages."
+
+msgid "“{}” deleted."
+msgstr "« {} » supprimé."
+
 msgid "“{}” is not a processor number or a range (0-7): the engines use every core."
 msgstr "« {} » n'est ni un numéro de processeur ni une plage (0-7) : les moteurs utilisent tous les cœurs."
+
+msgid "“{}” moved to the trash."
+msgstr "« {} » mis à la corbeille."
 
 msgid "● Connecting again… ({})"
 msgstr "● Nouvelle connexion… ({})"

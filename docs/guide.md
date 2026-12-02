@@ -312,8 +312,11 @@ The **Tournaments** page is a control room: what runs and what needs you come fi
   that ended badly). A loss on time before move 20 is told apart: it is more often an engine set up wrong (too many
   threads, a hash too large to allocate in time, a network loaded at every game, a slow start) than its time
   management.
-- **All tournaments**: every tournament of the profile, newest first, with *Open*, *Clone* and *Folder*; its title folds
-  it. The result of a finished one shows at the cursor, over its state.
+- **All tournaments**: every tournament of the profile, newest first, with *Open*, *Clone*, *Folder* and *Delete…*; its
+  title folds it. The result of a finished one shows at the cursor, over its state. *Delete…* says what goes (the games,
+  the results and the settings: the tournament's folder) and moves it to the system's trash, from where it can be put
+  back; when the trash does not take it (a removable or network drive on Windows), it offers to delete it for good. A
+  tournament playing, here or in another program, is not deleted.
 
 The command palette has these actions too: *Pause all*, *Resume all*, *Relaunch … with…* for the last matches
 finished, *Clone …* for the tournament shown and the last finished, *Open the tournaments folder* and *Change the

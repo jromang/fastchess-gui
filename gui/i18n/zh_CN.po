@@ -639,6 +639,9 @@ msgstr "再用一个引擎分析这盘棋。"
 msgid "Another engine of the list takes its place and plays its games, those it played included."
 msgstr "由列表中的另一个引擎接替它，并下它的对局，包括它已下过的。"
 
+msgid "Another program is playing it: stop it there first."
+msgstr "另一个程序正在进行该锦标赛：请先在那里停止它。"
+
 msgid "Another program of {}, for {}: copied instead of the library's, and kept for this machine."
 msgstr "{} 的另一个程序，适用于 {}：代替库中的程序复制，并为这台机器保留。"
 
@@ -1467,14 +1470,23 @@ msgstr "默认布局"
 msgid "Delete"
 msgstr "删除"
 
+msgid "Delete for good"
+msgstr "永久删除"
+
 msgid "Delete the profile {}?"
 msgstr "删除配置 {}？"
+
+msgid "Delete the tournament?"
+msgstr "删除该锦标赛？"
 
 msgid "Delete the variation"
 msgstr "删除此变化"
 
 msgid "Delete {}…"
 msgstr "删除 {}…"
+
+msgid "Delete…"
+msgstr "删除…"
 
 msgid "Depth"
 msgstr "深度"
@@ -2423,14 +2435,23 @@ msgstr "它不能代替引擎走棋：{}"
 msgid "It continues exactly where it stopped: no game is lost or played twice."
 msgstr "它会从中断处准确继续：不会丢失对局，也不会重复下同一局。"
 
+msgid "It could not be deleted: {}"
+msgstr "无法删除：{}"
+
 msgid "It expected"
 msgstr "预期"
+
+msgid "It goes to the trash, from where it can be put back."
+msgstr "它会被移到回收站，可以从那里恢复。"
 
 msgid "It is not a PNG or JPEG picture the program can read."
 msgstr "这不是程序能够读取的 PNG 或 JPEG 图片。"
 
 msgid "It is not an SVG picture the program can draw."
 msgstr "这不是程序能够绘制的 SVG 图片。"
+
+msgid "It is playing: stop it first."
+msgstr "它正在进行：请先停止它。"
 
 msgid "It is {}×{} pixels: at most {} each way."
 msgstr "图片为 {}×{} 像素：每个方向最多 {}。"
@@ -2470,6 +2491,9 @@ msgstr "它在“等级分”中的信息卡：所有锦标赛中的成绩、稳
 
 msgid "Its card, with the options whose default changed, new or gone."
 msgstr "它的信息卡：默认值已更改、新增或移除的选项。"
+
+msgid "Its copy on {} stays there."
+msgstr "它在 {} 上的副本保留在那里。"
 
 msgid "Its engines play on {} (cores: {}, threads: {})."
 msgstr "其引擎在 {} 上对局（核心：{}，线程：{}）。"
@@ -2843,6 +2867,9 @@ msgstr "走棋声音"
 
 msgid "Move to the top"
 msgstr "移到最前"
+
+msgid "Move to the trash"
+msgstr "移到回收站"
 
 msgid "Move up"
 msgstr "上移"
@@ -5345,6 +5372,9 @@ msgstr "锦标赛的设置：{}"
 
 msgid "The tournaments playing at once share the cores of the budget (Settings) by their weights, set on each card: one game's worth each first, then by weight, none above its own concurrency."
 msgstr "同时进行的锦标赛按各自的权重（在每张卡片上设置）分享预算（设置）中的核心：先每个一局，再按权重分配，均不超过其自身的并发数。"
+
+msgid "The trash did not take it: {}"
+msgstr "回收站未能接收它：{}"
 
 msgid "The variance of a game when the games are counted in pairs, over the variance of single games: below 1, the pairs need that much fewer games for the same precision."
 msgstr "按对局对计算时单局的方差与单独计算时单局方差之比：低于 1 时，成对对局只需相应更少的对局即可达到同样精度。"
@@ -7857,8 +7887,18 @@ msgstr "· 对局对 [0-2]：%d  %d  %d  %d  %d"
 msgid "· {} lines left out"
 msgstr "· 省略了 {} 行"
 
+msgid "“{}” and everything in its folder: its {} game, its results and its settings."
+msgid_plural "“{}” and everything in its folder: its {} games, its results and its settings."
+msgstr[0] "“{}”及其文件夹中的一切：{} 局对局、结果和设置。"
+
+msgid "“{}” deleted."
+msgstr "已删除“{}”。"
+
 msgid "“{}” is not a processor number or a range (0-7): the engines use every core."
 msgstr "“{}”不是处理器编号，也不是范围（0-7）：引擎会使用所有核心。"
+
+msgid "“{}” moved to the trash."
+msgstr "已将“{}”移到回收站。"
 
 msgid "● Connecting again… ({})"
 msgstr "● 正在重新连接…（{}）"

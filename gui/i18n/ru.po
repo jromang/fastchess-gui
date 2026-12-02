@@ -653,6 +653,9 @@ msgstr "Ещё один движок тоже анализирует парти�
 msgid "Another engine of the list takes its place and plays its games, those it played included."
 msgstr "Его место занимает другой движок из списка и играет его партии, включая уже сыгранные."
 
+msgid "Another program is playing it: stop it there first."
+msgstr "Его играет другая программа: сначала остановите его там."
+
 msgid "Another program of {}, for {}: copied instead of the library's, and kept for this machine."
 msgstr "Другая программа {} для {}: копируется вместо программы из библиотеки и запоминается для этой машины."
 
@@ -1481,14 +1484,23 @@ msgstr "Раскладка по умолчанию"
 msgid "Delete"
 msgstr "Удалить"
 
+msgid "Delete for good"
+msgstr "Удалить навсегда"
+
 msgid "Delete the profile {}?"
 msgstr "Удалить профиль {}?"
+
+msgid "Delete the tournament?"
+msgstr "Удалить турнир?"
 
 msgid "Delete the variation"
 msgstr "Удалить вариант"
 
 msgid "Delete {}…"
 msgstr "Удалить {}…"
+
+msgid "Delete…"
+msgstr "Удалить…"
 
 msgid "Depth"
 msgstr "Глубина"
@@ -2441,14 +2453,23 @@ msgstr "Она не может играть за движок: {}"
 msgid "It continues exactly where it stopped: no game is lost or played twice."
 msgstr "Он продолжится ровно с того места, где остановился: ни одна партия не потеряется и не будет сыграна дважды."
 
+msgid "It could not be deleted: {}"
+msgstr "Не удалось удалить: {}"
+
 msgid "It expected"
 msgstr "Ожидал"
+
+msgid "It goes to the trash, from where it can be put back."
+msgstr "Он попадёт в корзину, откуда его можно восстановить."
 
 msgid "It is not a PNG or JPEG picture the program can read."
 msgstr "Это не изображение PNG или JPEG, которое программа может прочитать."
 
 msgid "It is not an SVG picture the program can draw."
 msgstr "Это не изображение SVG, которое программа может нарисовать."
+
+msgid "It is playing: stop it first."
+msgstr "Он идёт: сначала остановите его."
 
 msgid "It is {}×{} pixels: at most {} each way."
 msgstr "Его размер {}×{} пикселей: не более {} по каждой стороне."
@@ -2488,6 +2509,9 @@ msgstr "Его карточка в «Рейтингах»: результаты,
 
 msgid "Its card, with the options whose default changed, new or gone."
 msgstr "Его карточка с опциями, у которых изменилось значение по умолчанию, новыми или исчезнувшими."
+
+msgid "Its copy on {} stays there."
+msgstr "Его копия на {} остаётся там."
 
 msgid "Its engines play on {} (cores: {}, threads: {})."
 msgstr "Его движки играют на {} (ядер: {}, потоков: {})."
@@ -2863,6 +2887,9 @@ msgstr "Звуки ходов"
 
 msgid "Move to the top"
 msgstr "В начало"
+
+msgid "Move to the trash"
+msgstr "В корзину"
 
 msgid "Move up"
 msgstr "Вверх"
@@ -5401,6 +5428,9 @@ msgstr "Настройки турнира: {}"
 
 msgid "The tournaments playing at once share the cores of the budget (Settings) by their weights, set on each card: one game's worth each first, then by weight, none above its own concurrency."
 msgstr "Одновременно идущие турниры делят ядра бюджета (Настройки) по своим весам, заданным на каждой карточке: сначала каждому по одной партии, затем по весу, никому сверх его собственного параллелизма."
+
+msgid "The trash did not take it: {}"
+msgstr "Корзина его не приняла: {}"
 
 msgid "The variance of a game when the games are counted in pairs, over the variance of single games: below 1, the pairs need that much fewer games for the same precision."
 msgstr "Дисперсия партии при подсчёте по парам, делённая на дисперсию отдельных партий: если она меньше 1, парам нужно во столько же раз меньше партий для той же точности."
@@ -8105,8 +8135,20 @@ msgstr "· пары [0-2]: %d  %d  %d  %d  %d"
 msgid "· {} lines left out"
 msgstr "· отброшено вариантов: {}"
 
+msgid "“{}” and everything in its folder: its {} game, its results and its settings."
+msgid_plural "“{}” and everything in its folder: its {} games, its results and its settings."
+msgstr[0] "«{}» и всё в его папке: {} партия, результаты и настройки."
+msgstr[1] "«{}» и всё в его папке: {} партии, результаты и настройки."
+msgstr[2] "«{}» и всё в его папке: {} партий, результаты и настройки."
+
+msgid "“{}” deleted."
+msgstr "«{}» удалён."
+
 msgid "“{}” is not a processor number or a range (0-7): the engines use every core."
 msgstr "«{}» — не номер процессора и не диапазон (0-7): движки используют все ядра."
+
+msgid "“{}” moved to the trash."
+msgstr "«{}» перемещён в корзину."
 
 msgid "● Connecting again… ({})"
 msgstr "● Повторное подключение… ({})"

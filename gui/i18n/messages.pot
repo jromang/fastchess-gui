@@ -646,6 +646,9 @@ msgstr ""
 msgid "Another engine of the list takes its place and plays its games, those it played included."
 msgstr ""
 
+msgid "Another program is playing it: stop it there first."
+msgstr ""
+
 msgid "Another program of {}, for {}: copied instead of the library's, and kept for this machine."
 msgstr ""
 
@@ -1474,13 +1477,22 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
+msgid "Delete for good"
+msgstr ""
+
 msgid "Delete the profile {}?"
+msgstr ""
+
+msgid "Delete the tournament?"
 msgstr ""
 
 msgid "Delete the variation"
 msgstr ""
 
 msgid "Delete {}…"
+msgstr ""
+
+msgid "Delete…"
 msgstr ""
 
 msgid "Depth"
@@ -2432,13 +2444,22 @@ msgstr ""
 msgid "It continues exactly where it stopped: no game is lost or played twice."
 msgstr ""
 
+msgid "It could not be deleted: {}"
+msgstr ""
+
 msgid "It expected"
+msgstr ""
+
+msgid "It goes to the trash, from where it can be put back."
 msgstr ""
 
 msgid "It is not a PNG or JPEG picture the program can read."
 msgstr ""
 
 msgid "It is not an SVG picture the program can draw."
+msgstr ""
+
+msgid "It is playing: stop it first."
 msgstr ""
 
 msgid "It is {}×{} pixels: at most {} each way."
@@ -2478,6 +2499,9 @@ msgid "Its card in Ratings: results, health and rating over every tournament."
 msgstr ""
 
 msgid "Its card, with the options whose default changed, new or gone."
+msgstr ""
+
+msgid "Its copy on {} stays there."
 msgstr ""
 
 msgid "Its engines play on {} (cores: {}, threads: {})."
@@ -2852,6 +2876,9 @@ msgid "Move sounds"
 msgstr ""
 
 msgid "Move to the top"
+msgstr ""
+
+msgid "Move to the trash"
 msgstr ""
 
 msgid "Move up"
@@ -5372,6 +5399,9 @@ msgid "The tournament's settings: {}"
 msgstr ""
 
 msgid "The tournaments playing at once share the cores of the budget (Settings) by their weights, set on each card: one game's worth each first, then by weight, none above its own concurrency."
+msgstr ""
+
+msgid "The trash did not take it: {}"
 msgstr ""
 
 msgid "The variance of a game when the games are counted in pairs, over the variance of single games: below 1, the pairs need that much fewer games for the same precision."
@@ -7981,7 +8011,18 @@ msgstr ""
 msgid "· {} lines left out"
 msgstr ""
 
+msgid "“{}” and everything in its folder: its {} game, its results and its settings."
+msgid_plural "“{}” and everything in its folder: its {} games, its results and its settings."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "“{}” deleted."
+msgstr ""
+
 msgid "“{}” is not a processor number or a range (0-7): the engines use every core."
+msgstr ""
+
+msgid "“{}” moved to the trash."
 msgstr ""
 
 msgid "● Connecting again… ({})"
