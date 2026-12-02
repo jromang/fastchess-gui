@@ -306,10 +306,16 @@ std::optional<std::string> engineCommand(RemoteShell shell, const std::string& p
             if (!quoted) return std::nullopt;
             *line += " " + *quoted;
         }
-        if (folder.empty()) return line;
+        // cmd cannot tell its own process id: PowerShell, its child, tells its parent's, the cmd that then starts the
+        // engine as its own child (its input and output cmd's, PowerShell gone by then). A line in any case, so that
+        // the engine's first one is never taken for the id: empty when the id is not found, 0 when PowerShell fails.
+        const std::string pid =
+            "(powershell -NoProfile -NonInteractive -Command "
+            "\"[string](Get-CimInstance Win32_Process -Filter ProcessId=$PID).ParentProcessId\" 2>nul || echo 0) & ";
+        if (folder.empty()) return pid + *line;
         const auto quoted = cmdQuote(folder);
         if (!quoted) return std::nullopt;
-        return "cd /d " + *quoted + " && " + *line;
+        return pid + "cd /d " + *quoted + " && " + *line;
     }
     std::string line = "echo $$; ";
     if (!folder.empty()) line += "cd " + shQuote(folder) + " && ";
@@ -327,8 +333,10 @@ std::optional<std::string> engineCommand(RemoteShell shell, const std::string& p
     return viaSh(line);
 }
 
-std::string endProcessCommand(int64_t pid) {
+std::string endProcessCommand(RemoteShell shell, int64_t pid) {
     const auto id = std::to_string(pid);
+    // A console program takes no request to close: taskkill ends cmd and the engine under it at once.
+    if (shell == RemoteShell::Cmd) return "taskkill /PID " + id + " /T /F >nul 2>&1 & exit /b 0";
     return viaSh("kill " + id + " 2>/dev/null; sleep 1; kill -9 " + id + " 2>/dev/null; true");
 }
 

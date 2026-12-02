@@ -1758,10 +1758,10 @@ session, before the first read or the start, and kept in memory: the tournament'
 keeps it, so that the tournament plays on after the window closes. `--run` in a terminal does not ask for it: use the
 SSH agent there.
 
-Each engine is started through a relay, `fastchess-gui --remote-engine <key>`, which the process that plays it
-serves: one SSH connection to the machine for ten engines at most (the `MaxSessions` of an OpenSSH server), each engine
-started from its folder there. An engine whose relay goes is ended there too, by its process id, when it does not end
-by itself (on a Linux or macOS machine; on a Windows one, its channel is closed).
+Each engine is started through a relay, `fastchess-gui --remote-engine <key>`, which the process that plays it serves:
+one SSH connection to the machine for ten engines at most (the `MaxSessions` of an OpenSSH server), each engine started
+from its folder there. An engine whose relay goes is ended there too, by its process id, when it does not end by itself
+(on Windows, with the cmd that started it, whose id PowerShell tells).
 
 *Check* measures the round trip to the machine, the median of a few `isready`. The clock counts it: the setup's summary
 warns when it takes more than 5 % of the increment, or of the time a move has without one, with *Set a margin of … ms*

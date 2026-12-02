@@ -96,7 +96,8 @@ struct EngineHub::Impl {
         tour::RemoteEngine engine;
         Connection* connection = nullptr;
         std::unique_ptr<SshClient::Program> program;
-        bool wants_pid = false;  // the first line of the output is the process id there
+        bool wants_pid    = false;                 // the first line of the output is the process id there
+        RemoteShell shell = RemoteShell::Unknown;  // the machine's, for the command that ends the engine
         std::string pid_line;
         int64_t remote_pid = 0;
         bool relay_closed = false;  // the relay sent the end of its input, or went
@@ -228,7 +229,8 @@ struct EngineHub::Impl {
         s.program = c.client->launch(*cmd);
         if (!s.program) return false;
         s.connection = &c;
-        s.wants_pid  = m.system.shell == RemoteShell::Posix;
+        s.wants_pid  = true;
+        s.shell      = m.system.shell;
         s.phase      = Session::Phase::Running;
         ++c.sessions;
         c.idle_since = {};
@@ -500,11 +502,13 @@ struct EngineHub::Impl {
         for (auto& s : sessions) {
             if (s->connection != &c || !s->program || !s->input_closed || now < s->end_at) continue;
             if (!s->ender_started && s->remote_pid > 0) {
-                if (auto ender = c.client->launch(endProcessCommand(s->remote_pid))) c.enders.push_back(std::move(ender));
+                if (auto ender = c.client->launch(endProcessCommand(s->shell, s->remote_pid))) {
+                    c.enders.push_back(std::move(ender));
+                }
                 s->ender_started = true;
             }
             if (s->remote_pid <= 0 || now >= s->end_at + GIVE_UP_AFTER_END) {
-                // Nothing more to do there (no process id on Windows' cmd): its channel closed, its relay told.
+                // Nothing more to do there (no process id told): its channel closed, its relay told.
                 finish(*s, relay::Frame::Exit, "1");
                 release(*s);
             }

@@ -1976,7 +1976,7 @@ Ed25519 y SFTP, ambos presentes por defecto. Los comandos pasan por `sh` sea cua
 no son un problema), y por cmd en Windows, el shell por defecto de su servidor OpenSSH.
 
 ### Motores jugados desde este ordenador
-<!-- en: engines-played-from-this-computer 8c14dc16 -->
+<!-- en: engines-played-from-this-computer b78d186e -->
 
 Un motor de la biblioteca puede ejecutarse en una máquina mientras el torneo se juega aquí: un motor de GPU en la
 máquina con GPU, un motor compilado para otro sistema, una máquina reservada para un motor. En su ficha, *Se ejecuta en*
@@ -1997,8 +1997,8 @@ terminal no la pide: usa allí el agente SSH.
 Cada motor se inicia a través de un intermediario, `fastchess-gui --remote-engine <key>`, que atiende el proceso que lo
 hace jugar: una conexión SSH a la máquina para diez motores como máximo (el `MaxSessions` de un servidor OpenSSH), y
 cada motor se inicia desde su carpeta allí. Un motor cuyo intermediario desaparece también se detiene allí, por su
-identificador de proceso, cuando no se detiene por sí solo (en una máquina Linux o macOS; en una de Windows, se cierra
-su canal).
+identificador de proceso, cuando no se detiene por sí solo (en Windows, junto con el cmd que lo inició, cuyo
+identificador da PowerShell).
 
 *Comprobar* mide el tiempo de ida y vuelta hasta la máquina, la mediana de unos cuantos `isready`. El reloj lo
 descuenta: el resumen de la configuración avisa cuando supera el 5 % del incremento, o del tiempo que tiene una jugada

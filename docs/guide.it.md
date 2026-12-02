@@ -1961,7 +1961,7 @@ o Ed25519 e SFTP, entrambi presenti per impostazione predefinita. I comandi pass
 dell'utente (fish o csh vanno bene), e per cmd su Windows, la shell predefinita del suo server OpenSSH.
 
 ### Motori giocati da questo computer
-<!-- en: engines-played-from-this-computer 8c14dc16 -->
+<!-- en: engines-played-from-this-computer b78d186e -->
 
 Un motore della libreria può girare su una macchina mentre il torneo gioca qui: un motore GPU sulla macchina con le GPU,
 un motore compilato per un altro sistema, una macchina riservata a un solo motore. Sulla sua scheda, *Gira su* sceglie
@@ -1982,8 +1982,8 @@ della finestra. `--run` in un terminale non la chiede: lì usa l'agente SSH.
 Ogni motore viene avviato tramite un relay, `fastchess-gui --remote-engine <key>`, servito dal processo che lo fa
 giocare: una connessione SSH alla macchina per dieci motori al massimo (il `MaxSessions` di un server OpenSSH), ogni
 motore avviato dalla sua cartella lì. Un motore il cui relay se ne va viene terminato anche lì, tramite il suo
-identificativo di processo, quando non termina da solo (su una macchina Linux o macOS; su una Windows, viene chiuso il
-suo canale).
+identificativo di processo, quando non termina da solo (su Windows, insieme al cmd che lo ha avviato, il cui
+identificativo è dato da PowerShell).
 
 *Verifica* misura il tempo di andata e ritorno verso la macchina, la mediana di alcuni `isready`. L'orologio lo conta:
 il riepilogo della configurazione avvisa quando supera il 5 % dell'incremento, o del tempo che una mossa ha senza

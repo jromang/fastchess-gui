@@ -2017,7 +2017,7 @@ Ed25519-Host-Schlüssel und SFTP, beides standardmäßig vorhanden. Befehle lauf
 auch hat (fish oder csh sind kein Problem), und unter Windows über cmd, die Standard-Shell seines OpenSSH-Servers.
 
 ### Von diesem Computer aus gespielte Engines
-<!-- en: engines-played-from-this-computer 8c14dc16 -->
+<!-- en: engines-played-from-this-computer b78d186e -->
 
 Eine Engine der Bibliothek kann auf einer Maschine laufen, während das Turnier hier spielt: eine GPU-Engine auf dem
 GPU-Rechner, eine für ein anderes System gebaute Engine, eine Maschine, die einer einzigen Engine vorbehalten ist. Auf
@@ -2039,8 +2039,8 @@ SSH-Agent.
 Jede Engine wird über ein Relais gestartet, `fastchess-gui --remote-engine <key>`, das der Prozess bedient, der sie
 spielt: eine SSH-Verbindung zur Maschine für höchstens zehn Engines (die `MaxSessions` eines OpenSSH-Servers), jede
 Engine aus ihrem Ordner dort gestartet. Eine Engine, deren Relais wegfällt, wird auch dort beendet, über ihre
-Prozess-ID, wenn sie nicht von selbst endet (auf einer Linux- oder macOS-Maschine; auf einer Windows-Maschine wird ihr
-Kanal geschlossen).
+Prozess-ID, wenn sie nicht von selbst endet (unter Windows zusammen mit dem cmd, das sie gestartet hat, dessen ID
+PowerShell nennt).
 
 *Prüfen* misst die Umlaufzeit zur Maschine, den Median einiger `isready`. Sie wird auf die Uhr angerechnet: Die
 Zusammenfassung der Einrichtung warnt, wenn sie mehr als 5 % des Inkrements beträgt, oder ohne Inkrement der Zeit für

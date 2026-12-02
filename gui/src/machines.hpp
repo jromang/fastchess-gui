@@ -95,12 +95,14 @@ void readWindowsProbe(const std::string& output, RemoteSystem& system);
 [[nodiscard]] std::optional<std::string> startCommand(RemoteShell shell, const std::string& program,
                                                       const std::string& args = {});
 // The command the engine hub starts an engine with: from `dir` (empty: the program's folder), each argument quoted on
-// its own, so that the shell runs nothing else; on a POSIX shell the process id is printed on a first line (the
-// shell's, which exec hands to the engine), for endProcessCommand(). nullopt when cmd cannot hold an argument.
+// its own, so that the shell runs nothing else. A process id is printed on a first line, for endProcessCommand(): on
+// a POSIX shell the shell's, which exec hands to the engine; on cmd, cmd's, the engine's parent (0 when PowerShell
+// cannot tell it). nullopt when cmd cannot hold an argument.
 [[nodiscard]] std::optional<std::string> engineCommand(RemoteShell shell, const std::string& program,
                                                        const std::vector<std::string>& args, const std::string& dir);
-// Ends the process `pid` of a POSIX machine: asked to (TERM), then made to a second later (KILL).
-[[nodiscard]] std::string endProcessCommand(int64_t pid);
+// Ends the process `pid` that engineCommand() printed: on a POSIX machine asked to (TERM), then made to a second later
+// (KILL); on Windows cmd and the engine under it, at once (taskkill /T /F).
+[[nodiscard]] std::string endProcessCommand(RemoteShell shell, int64_t pid);
 
 // An engine of the library, on a machine: the program's path there.
 struct MachineEngine {

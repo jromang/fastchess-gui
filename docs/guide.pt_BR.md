@@ -1934,7 +1934,7 @@ ou Ed25519 e SFTP, os dois presentes por padrão. Os comandos passam pelo `sh`, 
 (fish ou csh servem), e pelo cmd no Windows, o shell padrão do servidor OpenSSH dele.
 
 ### Engines jogados a partir deste computador
-<!-- en: engines-played-from-this-computer 8c14dc16 -->
+<!-- en: engines-played-from-this-computer b78d186e -->
 
 Um engine da biblioteca pode rodar numa máquina enquanto o torneio é jogado aqui: um engine de GPU na máquina com a GPU,
 um engine compilado para outro sistema, uma máquina reservada para um engine. Na ficha dele, *Roda em* escolhe *Este
@@ -1954,7 +1954,7 @@ pede: use o agente SSH lá.
 Cada engine é iniciado por meio de um retransmissor, `fastchess-gui --remote-engine <key>`, servido pelo processo que o
 joga: uma conexão SSH com a máquina para no máximo dez engines (o `MaxSessions` de um servidor OpenSSH), cada engine
 iniciado a partir da pasta dele lá. Um engine cujo retransmissor termina é encerrado lá também, pelo id do processo
-dele, quando não termina sozinho (numa máquina Linux ou macOS; numa máquina Windows, o canal dele é fechado).
+dele, quando não termina sozinho (no Windows, junto com o cmd que o iniciou, cujo id o PowerShell informa).
 
 *Verificar* mede o tempo de ida e volta até a máquina, a mediana de alguns `isready`. O relógio o conta: o resumo da
 configuração avisa quando ele passa de 5 % do incremento, ou do tempo por lance quando não há incremento, com *Definir

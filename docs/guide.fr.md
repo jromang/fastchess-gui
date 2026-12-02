@@ -1999,7 +1999,7 @@ Ed25519 et SFTP, tous deux présents par défaut. Les commandes passent par `sh`
 (fish ou csh conviennent), et par cmd sous Windows, le shell par défaut de son serveur OpenSSH.
 
 ### Moteurs joués depuis cet ordinateur
-<!-- en: engines-played-from-this-computer 8c14dc16 -->
+<!-- en: engines-played-from-this-computer b78d186e -->
 
 Un moteur de la bibliothèque peut tourner sur une machine pendant que le tournoi joue ici : un moteur GPU sur la machine
 à GPU, un moteur compilé pour un autre système, une machine réservée à un moteur. Sur sa carte, *Tourne sur* choisit
@@ -2020,8 +2020,8 @@ du tournoi la reçoit de la fenêtre et la garde, pour que le tournoi continue d
 Chaque moteur est lancé par un relais, `fastchess-gui --remote-engine <key>`, que sert le processus qui le fait jouer :
 une connexion SSH à la machine pour dix moteurs au plus (le `MaxSessions` d'un serveur OpenSSH), chaque moteur étant
 lancé depuis son dossier là-bas. Un moteur dont le relais disparaît est arrêté là-bas aussi, par son identifiant de
-processus, quand il ne s'arrête pas de lui-même (sur une machine Linux ou macOS ; sur une machine Windows, son canal est
-fermé).
+processus, quand il ne s'arrête pas de lui-même (sous Windows, avec le cmd qui l'a lancé, dont PowerShell donne
+l'identifiant).
 
 *Vérifier* mesure l'aller-retour jusqu'à la machine, la médiane de quelques `isready`. La pendule le compte : le résumé
 de la configuration avertit quand il prend plus de 5 % de l'incrément, ou du temps dont dispose un coup sans incrément,
