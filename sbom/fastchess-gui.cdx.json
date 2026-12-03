@@ -140,30 +140,30 @@
       "type": "library",
       "bom-ref": "fetchcontent:mbedtls",
       "name": "Mbed TLS",
-      "version": "4.1.1",
-      "purl": "pkg:github/mbed-tls/mbedtls@mbedtls-4.1.1",
+      "version": "4.1.2",
+      "purl": "pkg:github/mbed-tls/mbedtls@mbedtls-4.1.2",
       "licenses": [{ "expression": "Apache-2.0 OR GPL-2.0-or-later" }],
-      "hashes": [{ "alg": "SHA-256", "content": "3359a349e23db3d5536fcee032ae7b2ecbfc08972fab643089b5cbf2a375c98c" }],
+      "hashes": [{ "alg": "SHA-256", "content": "392215e5e4846df04e2f4c4516079303bd73edde837d8f3e68fb4d4d7ddf0126" }],
       "externalReferences": [
-        { "type": "distribution", "url": "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-4.1.1/mbedtls-4.1.1.tar.bz2" },
+        { "type": "distribution", "url": "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-4.1.2/mbedtls-4.1.2.tar.bz2" },
         { "type": "vcs", "url": "https://github.com/Mbed-TLS/mbedtls.git" }
       ],
       "properties": [
-        { "name": "fastchess-gui:pin", "value": "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-4.1.1/mbedtls-4.1.1.tar.bz2" },
-        { "name": "fastchess-gui:commit", "value": "0a8fda272a5a0abef3b47c91bed37185d5a726b1" }
+        { "name": "fastchess-gui:pin", "value": "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-4.1.2/mbedtls-4.1.2.tar.bz2" },
+        { "name": "fastchess-gui:commit", "value": "8808d31cdffb1a2c82645a531a96a0f26dd3e8c3" }
       ]
     },
     {
       "type": "library",
       "bom-ref": "mbedtls:tf-psa-crypto",
       "name": "TF-PSA-Crypto",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "description": "Mbed TLS's cryptography, in its release archive.",
-      "purl": "pkg:github/mbed-tls/tf-psa-crypto@v1.1.1",
+      "purl": "pkg:github/mbed-tls/tf-psa-crypto@v1.1.2",
       "licenses": [{ "expression": "Apache-2.0 OR GPL-2.0-or-later" }],
       "externalReferences": [{ "type": "vcs", "url": "https://github.com/Mbed-TLS/TF-PSA-Crypto.git" }],
       "properties": [
-        { "name": "fastchess-gui:commit", "value": "a0632be94d883daa0295ac1eabf70359ad94f91b" }
+        { "name": "fastchess-gui:commit", "value": "6315e1554bc28fddeb1d8ef7646fc06a5da6aa8e" }
       ]
     },
     {

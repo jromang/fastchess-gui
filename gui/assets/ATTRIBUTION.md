@@ -158,7 +158,7 @@ A system font (DejaVu Sans or Segoe UI Symbol) is merged in when present, for th
 | stb_image (PNG and JPEG reading, for the engines' logos), stb_image_write | MIT / public domain |
 | libssh2 (master, e75fa9a), modified for the tunnel's memory (see cmake/patch_libssh2.cmake in the sources), with a cryptography backend for Mbed TLS 4 written for fastchess-gui | BSD-3-Clause, below |
 | Monocypher 4.0.2 by Loup Vaillant, Michael Savage and Fabio Scotoni (Ed25519 signatures of the SSH client) | CC0-1.0 (public domain), or BSD-2-Clause |
-| Mbed TLS 4.1.1 (TLS for lichess, cryptography for the tunnel) | Apache-2.0: [licenses/Apache-2.0.txt](licenses/Apache-2.0.txt) |
+| Mbed TLS 4.1.2 (TLS for lichess, cryptography for the tunnel) | Apache-2.0: [licenses/Apache-2.0.txt](licenses/Apache-2.0.txt) |
 | QR Code generator 1.8.0 by Project Nayuki | MIT, below |
 | md4c 0.5.2 by Martin Mitáš (the guide's Markdown) | MIT, below |
 | tinygettext | zlib, below |
