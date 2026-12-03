@@ -247,31 +247,35 @@ void GuiObserver::loadPlayed() {
     constexpr std::size_t BATCH = 256;
     std::vector<tour::GameResult> results;
     uint64_t generation = 0;
+    uint64_t cpu_known  = 0;
     const auto takeWork = [&] {  // data_mutex_ held
         results.swap(to_load_);
         to_load_.clear();
         generation = generation_;
+        cpu_known  = cpu_known_;
     };
     {
         std::lock_guard<std::mutex> lock(data_mutex_);
         takeWork();
     }
 
-    // The processor use of the games played before the tournament was opened, by PGN offset: the lines that were
-    // in processor.tsv then (the games played since are counted as they are played). Read by the first loader; the
-    // lines of the games it did not count are kept for the next ones.
-    if (!cpu_read_) {
-        cpu_read_ = true;
+    // The processor use of the games played before they were handed to it, by PGN offset: the lines that were in
+    // processor.tsv then (the games played since are counted as they are played), each line read once. The lines of
+    // the games it did not count are kept for the next loaders.
+    const auto readCpu = [&] {
+        if (cpu_read_ >= cpu_known) return;
         std::ifstream in(cpu_path_, std::ios::binary);
+        if (!in.seekg(static_cast<std::streamoff>(cpu_read_))) return;
         std::string line;
-        for (uint64_t read = 0; read < cpu_known_ && std::getline(in, line);) {
+        for (uint64_t read = cpu_read_; read < cpu_known && std::getline(in, line);) {
             read += line.size() + 1;
-            if (read > cpu_known_ || in.eof()) break;  // a last line without its end: cut short
+            if (read > cpu_known || in.eof()) break;  // a last line without its end: cut short
+            cpu_read_ = read;
             if (const auto parsed = parseGameCpuLine(line)) cpu_lines_.push_back(*parsed);
         }
         std::sort(cpu_lines_.begin(), cpu_lines_.end(),
                   [](const GameCpuLine& a, const GameCpuLine& b) { return a.offset < b.offset; });
-    }
+    };
     const auto cpuOf = [&](const tour::GameResult& result) -> const GameCpu* {
         const auto it = std::lower_bound(cpu_lines_.begin(), cpu_lines_.end(), result.pgn.offset,
                                          [](const GameCpuLine& l, uint64_t offset) { return l.offset < offset; });
@@ -292,6 +296,7 @@ void GuiObserver::loadPlayed() {
             }
             break;
         }
+        readCpu();  // the lines there when its games were handed to it
         const auto last = std::min(results.size(), first + BATCH);
         parsed.assign(last - first, {});
         for (std::size_t i = first; i < last; ++i) {
@@ -429,8 +434,10 @@ std::vector<GameRecord> GuiObserver::records(const std::vector<tour::GameResult>
         shown_.insert(out.back().game_id);
     }
 
-    // A loader still at work drops what it read and takes the new list, possibly empty.
+    // A loader still at work drops what it read and takes the new list, possibly empty; the processor use of games
+    // played since the last list (told to no one: a window that connects again) is read with them.
     if (loading_ || !rest.empty()) {
+        cpu_known_ = knownSize(cpu_path_);
         to_load_ = std::move(rest);
         ++generation_;
         if (!loading_) {

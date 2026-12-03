@@ -429,14 +429,14 @@ class GuiObserver final : public fastchess::observer::GameObserver, public tour:
     std::filesystem::path pgn_fastchess_;
     std::filesystem::path pgn_chessbase_;
 
-    // processor.tsv: its size when the tournament was opened (the lines of the games played before, which the
-    // loader reads), and what measures the games played now and appends them to it.
+    // processor.tsv: its size when games were last handed to the loader (the lines of the games played before, which
+    // the loader reads; data_mutex_ held), and what measures the games played now and appends them to it.
     std::filesystem::path cpu_path_;
     uint64_t cpu_known_ = 0;
     CpuMeter cpu_;
-    // The lines of the games played before, by PGN offset, those of the games not counted yet once the first loader
-    // is done; loader thread only (one loader at a time).
-    bool cpu_read_ = false;
+    // How far the loaders read processor.tsv, and the lines read, by PGN offset, of the games not counted yet; loader
+    // thread only (one loader at a time).
+    uint64_t cpu_read_ = 0;
     std::vector<GameCpuLine> cpu_lines_;
 
     mutable std::mutex data_mutex_;

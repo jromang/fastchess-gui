@@ -121,13 +121,24 @@ void App::loadRunView() {
     if (!t || !obs) return;
     // The games recorded so far, then those its observer told since (not in the results read yet).
     games_ = obs->records(t->results());
-    std::vector<GameRecord> more;
-    std::vector<fastchess::Stats> counted;  // in the history below already
-    obs->drain(more, counted);
-    games_.insert(games_.end(), more.begin(), more.end());
+    reloadHistory();
     reasons_  = obs->reasons();
     openings_ = obs->openings();
     totals_   = obs->totals();
+}
+
+void App::reloadHistory() {
+    const auto* t = run_->tournament();
+    auto* obs     = run_->observer();
+    if (!t || !obs) return;
+    // The games its observer told since the results were read; its statistics are in the history below already.
+    std::vector<GameRecord> more;
+    std::vector<fastchess::Stats> counted;
+    obs->drain(more, counted);
+    games_.insert(games_.end(), more.begin(), more.end());
+    history_.clear();
+    stats_   = {};
+    current_ = {};
     if (isMatch() && t->spec().participants.size() >= 2) {
         const auto& p = t->spec().participants;
         for (const auto& s : t->pairHistory(p[0].id, p[1].id)) {

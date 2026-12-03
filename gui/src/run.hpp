@@ -252,8 +252,8 @@ class Run {
 
     // True exactly once, on the first update() after the run ended.
     [[nodiscard]] virtual bool takeFinishedEvent() = 0;
-    // True once after its copy of the tournament was opened again (an edit undone in its process): the views start
-    // over from it.
+    // True once after its copy of the tournament was opened again (an edit undone in its process), or caught up with
+    // games told to no window (played while none was connected): the views start over from it.
     [[nodiscard]] virtual bool takeReopened() { return false; }
 
     // What it may use of the machine (budget.hpp), what its games in flight take, and what holds its next game back.

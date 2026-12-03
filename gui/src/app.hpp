@@ -519,6 +519,8 @@ class App {
     // changes.
     void openParticipantEdit(tour::Edit::Kind kind, int participant);
     void refreshAfterEdit();
+    // A match's statistics and their history read again from its tournament, with the games its observer told since.
+    void reloadHistory();
     // The context menu of a finished game (Games and Schedule tabs): play it again, void it, set its result.
     void drawGameMenu(uint32_t encounter, int game);
     // The context menu of a game being played (Live tab, detached boards): end it with a result.

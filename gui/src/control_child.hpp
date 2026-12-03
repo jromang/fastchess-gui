@@ -104,8 +104,8 @@ class StdioChannel final : public ChildChannel {
 
 // On a local socket (local_socket.hpp), so that the tournament plays on without the window, which connects to it again:
 // one window at a time. A window that connects says in its hello where its copy's journal ends; it is sent the journal
-// lines after it, then (takeConnected()) the games in progress and the state. While no window listens, the events are
-// dropped. Writes control.json in the tournament's folder, removed with the channel.
+// lines after it and "caught_up", then (takeConnected()) the games in progress and the state. While no window listens,
+// the events are dropped. Writes control.json in the tournament's folder, removed with the channel.
 class SocketChannel final : public ChildChannel {
    public:
     SocketChannel(const std::string& log, std::filesystem::path dir, control::Hello hello);

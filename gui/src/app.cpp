@@ -937,8 +937,12 @@ void App::pollRun() {
         runs_[i].run->update();
         if (i != shown_run_) watchStartFailures(runs_[i]);
     }
-    // Its copy opened again (an edit undone in its process): the views start over from it.
-    if (run_->takeReopened()) refreshAfterEdit();
+    // Its copy opened again (an edit undone in its process), or caught up with games no window was told of: the views
+    // start over from it, the match's statistics too.
+    if (run_->takeReopened()) {
+        refreshAfterEdit();
+        reloadHistory();
+    }
 
     if (auto* obs = run_->observer()) {
         std::vector<fastchess::Stats> fresh;

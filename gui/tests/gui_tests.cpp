@@ -2228,6 +2228,91 @@ TEST_CASE("processor use: kept with each game, so that a resumed tournament star
     fs::remove_all(dir, ec);
 }
 
+TEST_CASE("processor use: the games a window was told nothing of are read when its lists start over, with theirs") {
+    // A tournament played in a process of its own, which keeps the processor use of each game in processor.tsv (here
+    // an observer measuring our own process as both engines), and the window's observer, opened on a copy after the
+    // first game: the next ones reach the copy as journal lines only, and the lists start over from it (#201).
+#ifdef _WIN32
+    const auto self = static_cast<int64_t>(GetCurrentProcessId());
+#else
+    const auto self = static_cast<int64_t>(getpid());
+#endif
+    const auto dir = tempDir("processor-use-away");
+    tour::TournamentSpec spec;
+    spec.name      = "cpu";
+    spec.format    = tour::Format::Match;
+    spec.max_games = 10;
+    for (int i = 0; i < 2; ++i) {
+        tour::Participant p;
+        p.id          = i;
+        p.engine.name = i == 0 ? "A" : "B";
+        spec.participants.push_back(p);
+    }
+    const auto game  = sampleGame(false);
+    const auto state = tour::TournamentState::create(dir / "t", spec);
+    GuiObserver process(1, *state);
+    const auto play = [&] {
+        const auto task = state->claimNext();
+        REQUIRE(task);
+        const int white = task->game == 0 ? task->encounter.first : task->encounter.second;
+        fastchess::observer::GameStart info;
+        info.slot      = 0;
+        info.white     = white == 0 ? "A" : "B";
+        info.black     = white == 0 ? "B" : "A";
+        info.start_fen = chess::constants::STARTPOS;
+        process.onGameStart(info);
+        process.onEngineProcesses(0, self, self);
+        for (std::size_t i = 0; i < game.moves.size(); ++i) {
+            const auto mover = i % 2 == 0 ? chess::Color::WHITE : chess::Color::BLACK;
+            process.onThinking(0, mover, 60000);
+            volatile uint64_t x = 0;
+            const auto end      = std::chrono::steady_clock::now() + std::chrono::milliseconds(10);
+            while (std::chrono::steady_clock::now() < end) x = x + 1;
+            process.onMove(0, mover, game.moves[i], "?", 60000, 60000);
+        }
+        process.onGameEnd(0, 0, 0, game, true);
+        const auto recorded = state->complete(*task, game);
+        process.onRecorded(recorded.result, game, recorded.pair);
+    };
+    const auto loaded = [](GuiObserver& obs) {
+        for (int i = 0; i < 1000 && obs.loading(); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        return !obs.loading();
+    };
+    const auto cpuOf = [](const std::vector<EngineTotals>& totals) {
+        std::vector<std::array<uint64_t, 4>> out;
+        for (const auto& t : totals) out.push_back({t.own_cpu_ms, t.own_wall_ms, t.wait_cpu_ms, t.wait_wall_ms});
+        return out;
+    };
+
+    play();
+    std::vector<GameRecord> games;
+    std::vector<fastchess::Stats> stats;
+    {
+        const auto copy = tour::TournamentState::open(dir / "t", true);
+        GuiObserver window(1, *copy, false);
+        REQUIRE(loaded(window));
+        window.drain(games, stats);
+        CHECK(games.size() == 1);
+        CHECK(cpuOf(window.totals()) == cpuOf(process.totals()));
+
+        play();
+        play();
+        const auto caught_up = tour::TournamentState::open(dir / "t", true);
+
+        // Its lists start over from its copy, caught up: the two games are read with the processor use the files keep.
+        games = window.records(caught_up->results());
+        REQUIRE(loaded(window));
+        window.drain(games, stats);
+        CHECK(games.size() == 3);
+        const auto played = cpuOf(process.totals());
+        REQUIRE(played.size() == 2);
+        CHECK(played[0][1] >= 11 * 10);  // A thought for 4 + 3 + 4 moves of 10 ms or more
+        CHECK(cpuOf(window.totals()) == played);
+    }
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+}
+
 TEST_CASE("processor use: a process tree takes each process once, a parent id reused into a cycle included") {
     // 10 started 11 and 12, 12 started 13; 14 names 13 as its parent, and 13 names 14: a process id reused.
     const std::vector<std::pair<int64_t, int64_t>> parents{{11, 10}, {12, 10}, {13, 12}, {14, 13}, {13, 14}, {0, 0},

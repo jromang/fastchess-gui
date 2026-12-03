@@ -16,8 +16,9 @@
 //     event with its id and the error, empty when it worked.
 //
 // A window that connects again (the tournament kept running without it) opens its copy of the tournament afresh and
-// says in its hello where its journal ends: the tournament sends the journal lines from there, then the games in
-// progress as they stand ("slot" events), then goes on.
+// says in its hello where its journal ends: the tournament sends the journal lines from there, then says so
+// ("caught_up": the games those lines recorded had no "recorded" event, the window reads them from the files), then
+// the games in progress as they stand ("slot" events), then goes on.
 
 #include <array>
 #include <cstdint>

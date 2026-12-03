@@ -232,6 +232,10 @@ void RemoteRun::apply(const nlohmann::json& m) {
             if (m.contains("pair")) pair = control::statsFromJson(m.at("pair"));
             observer_->recorded(result, {control::totalsFromJson(side.at(0)), control::totalsFromJson(side.at(1))},
                                 pair);
+        } else if (kind == "caught_up") {
+            // The journal lines it lacked are in its copy, and the games they recorded were told to no one (no window
+            // was there): the views start over from the copy, its observer reading those games (#201).
+            reopened_ = true;
         } else if (kind == "slot") {
             observer_->restoreSlot(m.at("slot").get<int>(), control::slotFromJson(m));
         } else if (kind == "log") {

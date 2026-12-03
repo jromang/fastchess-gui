@@ -343,7 +343,11 @@ void SocketChannel::serve(std::shared_ptr<Link> client) {
                 std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started_)
                     .count();
             helloLocked(hello);
-            if (from) replayJournal(*from);
+            if (from) {
+                replayJournal(*from);
+                // The games those lines recorded were told to no one: the window reads them from the files (#201).
+                sendLocked("caught_up", nlohmann::json::object());
+            }
         }
         for (std::size_t i = from ? 1 : 0; i < lines.size(); ++i) received(lines[i]);
         setConnected();
