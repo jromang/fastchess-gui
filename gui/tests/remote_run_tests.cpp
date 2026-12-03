@@ -139,17 +139,29 @@ struct Harness {
     }
 };
 
-// A link the test shares with the window, and cuts as a network or a busy machine does.
+// A link the test holds and the window reaches while it is there, cut as a network or a busy machine does: closed,
+// then let go once the window saw it end, which ends it for the process too (on Windows a named pipe's end closes
+// with its handle).
 class SharedLink final : public Link {
    public:
-    explicit SharedLink(std::shared_ptr<Link> link) : link_(std::move(link)) {}
-    long read(char* buffer, std::size_t size) override { return link_->read(buffer, size); }
-    bool write(const std::string& data) override { return link_->write(data); }
-    void close() override { link_->close(); }
-    void finish() override { link_->finish(); }
+    explicit SharedLink(const std::shared_ptr<Link>& link) : link_(link) {}
+    long read(char* buffer, std::size_t size) override {
+        const auto link = link_.lock();
+        return link ? link->read(buffer, size) : 0;
+    }
+    bool write(const std::string& data) override {
+        const auto link = link_.lock();
+        return link && link->write(data);
+    }
+    void close() override {
+        if (const auto link = link_.lock()) link->close();
+    }
+    void finish() override {
+        if (const auto link = link_.lock()) link->finish();
+    }
 
    private:
-    std::shared_ptr<Link> link_;
+    std::weak_ptr<Link> link_;
 };
 
 }  // namespace
@@ -496,6 +508,7 @@ TEST_CASE("remote: a window whose connection broke connects again, and lists the
     away = true;
     link->close();
     REQUIRE(h.waitFor([&] { return h.run.connecting(); }, 60s));
+    link.reset();  // the window read its end: let go
     const auto seen    = h.run.tournament()->results().size();
     const auto on_disk = [&] {
         try {
