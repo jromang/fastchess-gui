@@ -506,6 +506,11 @@ if(FCG_BUILD_GUI)
     elseif(APPLE)
         # The Trash (trash.cpp): NSFileManager, through the Objective-C runtime.
         target_link_libraries(fcg_lib PUBLIC "-framework Foundation" "-framework CoreFoundation" objc)
+        # Keeping the machine awake while a tournament plays (keep_awake.cpp): an IOKit power assertion.
+        target_link_libraries(fcg_lib PUBLIC "-framework IOKit")
+    else()
+        # libdbus loaded when needed (keep_awake.cpp).
+        target_link_libraries(fcg_lib PUBLIC ${CMAKE_DL_LIBS})
     endif()
 
     set(FCG_PLATFORM_SOURCES "")

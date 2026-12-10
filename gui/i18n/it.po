@@ -391,6 +391,9 @@ msgstr "Un modello è l'intera configurazione: un profilo per ogni sezione, e ci
 msgid "A test box, a server or a second PC with an SSH server (on Windows, its built-in OpenSSH Server): the window logs in with your SSH agent or a key file, finds out the machine, installs fastchess-gui there and copies the books and tablebases. Nothing secret is saved: the key's passphrase is asked once a session."
 msgstr "Una macchina di test, un server o un secondo PC con un server SSH (su Windows, il suo OpenSSH Server integrato): la finestra accede con il tuo agente SSH o un file di chiave, rileva la macchina, vi installa fastchess-gui e copia i libri e le tablebase. Nulla di segreto viene salvato: la passphrase della chiave viene chiesta una volta per sessione."
 
+msgid "A tournament is running"
+msgstr "Un torneo è in corso"
+
 msgid "A tournament is running: the analysis competes with its games ({} threads)."
 msgstr "Un torneo è in corso: l'analisi compete con le sue partite ({} thread)."
 

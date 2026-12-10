@@ -391,6 +391,9 @@ msgstr "Eine Vorlage ist die ganze Einrichtung: ein Profil für jeden Abschnitt 
 msgid "A test box, a server or a second PC with an SSH server (on Windows, its built-in OpenSSH Server): the window logs in with your SSH agent or a key file, finds out the machine, installs fastchess-gui there and copies the books and tablebases. Nothing secret is saved: the key's passphrase is asked once a session."
 msgstr "Ein Testrechner, ein Server oder ein zweiter PC mit SSH-Server (unter Windows dessen eingebauter OpenSSH Server): das Fenster meldet sich mit deinem SSH-Agenten oder einer Schlüsseldatei an, ermittelt die Maschine, installiert dort fastchess-gui und kopiert Bücher und Endspieldatenbanken. Nichts Geheimes wird gespeichert: die Passphrase des Schlüssels wird einmal pro Sitzung abgefragt."
 
+msgid "A tournament is running"
+msgstr "Ein Turnier läuft"
+
 msgid "A tournament is running: the analysis competes with its games ({} threads)."
 msgstr "Ein Turnier läuft: Die Analyse konkurriert mit seinen Partien ({} Threads)."
 

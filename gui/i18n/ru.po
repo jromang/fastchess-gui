@@ -395,6 +395,9 @@ msgstr "Шаблон — это вся настройка: профиль для
 msgid "A test box, a server or a second PC with an SSH server (on Windows, its built-in OpenSSH Server): the window logs in with your SSH agent or a key file, finds out the machine, installs fastchess-gui there and copies the books and tablebases. Nothing secret is saved: the key's passphrase is asked once a session."
 msgstr "Тестовая машина, сервер или второй ПК с сервером SSH (в Windows — встроенный OpenSSH Server): окно входит через ваш агент SSH или файл ключа, определяет машину, устанавливает туда fastchess-gui и копирует книги и эндшпильные таблицы. Ничего секретного не сохраняется: парольная фраза ключа запрашивается раз за сеанс."
 
+msgid "A tournament is running"
+msgstr "Идёт турнир"
+
 msgid "A tournament is running: the analysis competes with its games ({} threads)."
 msgstr "Идёт турнир: анализ конкурирует с его партиями ({} потоков)."
 

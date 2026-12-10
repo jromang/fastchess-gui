@@ -485,6 +485,9 @@ int run(const Args& args, int argc, char** argv) {
     // overrides it. macOS has no EGL: its screenshots are taken in a window.
     if (!args.shots.empty() && !std::getenv("SDL_VIDEODRIVER")) SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
 #endif
+    // SDL keeps the display awake by default, as a game would: the screen saver and the display's sleep work here as
+    // with any other program. What must not sleep is the machine while a tournament plays (keep_awake.hpp).
+    SDL_SetHint(SDL_HINT_VIDEO_ALLOW_SCREENSAVER, "1");
     if (!SDL_Init(SDL_INIT_VIDEO)) return fatal("SDL_Init");
     // Until the setup's language is known (App reads it), startup failures speak the system's.
     fcg::i18n::setLanguage(fcg::i18n::systemLanguage());

@@ -27,6 +27,7 @@
 #include "cores.hpp"
 #include "engines.hpp"
 #include "i18n.hpp"
+#include "keep_awake.hpp"
 #include "participants.hpp"
 #include "proc_tree.hpp"
 #include "setup_checks.hpp"
@@ -1151,6 +1152,8 @@ void configureFastchess(const tour::TournamentSpec& spec) {
 
 std::string playTournament(tour::TournamentState& tournament, fastchess::observer::GameObserver* observer,
                            tour::RecordListener* listener, const std::function<void(tour::Runner*)>& on_runner) {
+    // A tournament left to play through the night is not stopped by the machine's sleep; the display still sleeps.
+    const KeepAwake awake(TR("A tournament is running"));
     std::string error;
     try {
         const auto& tb = fastchess::config::TournamentConfig->tb_adjudication;

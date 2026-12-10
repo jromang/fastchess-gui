@@ -391,6 +391,9 @@ msgstr "Una plantilla es la configuración entera: un perfil para cada sección 
 msgid "A test box, a server or a second PC with an SSH server (on Windows, its built-in OpenSSH Server): the window logs in with your SSH agent or a key file, finds out the machine, installs fastchess-gui there and copies the books and tablebases. Nothing secret is saved: the key's passphrase is asked once a session."
 msgstr "Una máquina de pruebas, un servidor o un segundo PC con servidor SSH (en Windows, su OpenSSH Server integrado): la ventana inicia sesión con tu agente SSH o un archivo de clave, averigua la máquina, instala allí fastchess-gui y copia los libros y las tablas de finales. No se guarda nada secreto: la frase de contraseña de la clave se pide una vez por sesión."
 
+msgid "A tournament is running"
+msgstr "Hay un torneo en curso"
+
 msgid "A tournament is running: the analysis competes with its games ({} threads)."
 msgstr "Hay un torneo en curso: el análisis compite con sus partidas ({} hilos)."
 

@@ -387,6 +387,9 @@ msgstr "模板是整个设置：每个部分一个配置，加上配置不包含
 msgid "A test box, a server or a second PC with an SSH server (on Windows, its built-in OpenSSH Server): the window logs in with your SSH agent or a key file, finds out the machine, installs fastchess-gui there and copies the books and tablebases. Nothing secret is saved: the key's passphrase is asked once a session."
 msgstr "一台测试机、服务器或第二台装有 SSH 服务器的电脑（Windows 上为内置的 OpenSSH Server）：窗口使用你的 SSH 代理或密钥文件登录，识别机器，在其上安装 fastchess-gui 并复制开局库和残局库。不保存任何机密：密钥口令每次会话询问一次。"
 
+msgid "A tournament is running"
+msgstr "有锦标赛正在进行"
+
 msgid "A tournament is running: the analysis competes with its games ({} threads)."
 msgstr "有锦标赛正在进行：分析与其对局争用核心（{} 个线程）。"
 
