@@ -22,14 +22,28 @@ void fill(const Elo& elo, StatPoint& p) {
     p.nelo     = elo.nEloDiff();
     p.nelo_err = elo.nEloError();
 
-    // los() is only exposed formatted, as "97.21 %".
-    try {
-        p.los = std::stod(elo.los());
-    } catch (...) {
-        p.los = 0;
-    }
-
     p.valid = finite(p.elo) && finite(p.elo_err) && finite(p.nelo) && finite(p.nelo_err);
+}
+
+// The likelihood of superiority in percent, by fastchess's own formula (EloWDL::los(), EloPentanomial::los()) but
+// computed here: los() gives it only as text rounded to two decimals, which the pages then rounded again to one
+// (72.147 % read as "72.15", shown as 72.2 %).
+double likelihoodOfSuperiority(const fastchess::Stats& s, bool penta) {
+    double score = 0, variance = 0, n = 0;
+    if (penta) {
+        n               = static_cast<double>(s.totalPairs());
+        const double WW = s.penta_WW / n, WD = s.penta_WD / n, WL = s.penta_WL / n, DD = s.penta_DD / n;
+        const double LD = s.penta_LD / n, LL = s.penta_LL / n;
+        score    = WW + 0.75 * WD + 0.5 * (WL + DD) + 0.25 * LD;
+        variance = WW * std::pow(1 - score, 2) + WD * std::pow(0.75 - score, 2) + (WL + DD) * std::pow(0.5 - score, 2) +
+                   LD * std::pow(0.25 - score, 2) + LL * std::pow(score, 2);
+    } else {
+        n              = static_cast<double>(s.sum());
+        const double W = s.wins / n, D = s.draws / n, L = s.losses / n;
+        score    = W + 0.5 * D;
+        variance = W * std::pow(1 - score, 2) + D * std::pow(0.5 - score, 2) + L * std::pow(score, 2);
+    }
+    return (1 - std::erf(-(score - 0.5) / std::sqrt(2.0 * variance / n))) / 2.0 * 100.0;
 }
 
 }  // namespace
@@ -47,6 +61,8 @@ StatPoint computeStats(const fastchess::Stats& stats, bool penta, const fastches
     } else {
         fill(fastchess::elo::EloWDL(stats), p);
     }
+    p.los = likelihoodOfSuperiority(stats, use_penta);
+    if (!finite(p.los)) p.los = 0;
 
     if (sprt && sprt->isEnabled()) p.llr = sprt->getLLR(stats, use_penta);
     if (!finite(p.llr)) p.llr = 0;

@@ -2,11 +2,13 @@
 
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <set>
 #include <thread>
 
+#include <fmt/include/fmt/format.h>
 #include <imgui.h>
 #include <implot.h>
 
@@ -16,6 +18,7 @@
 #include <engine/uci_engine.hpp>
 #include <game/pgn/pgn_builder.hpp>
 #include <matchmaking/elo/elo_pentanomial.hpp>
+#include <matchmaking/elo/elo_wdl.hpp>
 #include <matchmaking/match/match.hpp>
 #include <matchmaking/sprt/sprt.hpp>
 
@@ -838,6 +841,20 @@ TEST_CASE("displayed statistics are fastchess' own") {
     CHECK(p.nelo == doctest::Approx(reference.nEloDiff()));
     CHECK(p.llr == doctest::Approx(sprt.getLLR(stats, true)));
     CHECK(p.games == 200);
+    // The likelihood of superiority: fastchess's figure, before its rounding to two decimals.
+    CHECK(std::abs(p.los - std::stod(reference.los())) <= 0.005);
+    CHECK(computeStats(stats, false, nullptr).los ==
+          doctest::Approx(std::stod(fastchess::elo::EloWDL(stats).los())).epsilon(0.0001));
+
+    // Rounded once (#249 of RookStudio): +2 =17 -1 over 10 pairs is 72.147 %, which fastchess writes "72.15 %" and
+    // which, read back from that text, showed 72.2 %.
+    fastchess::Stats close(0, 1, 0, 7, 2, 0);  // LL LD WL DD WD WW
+    close.wins   = 2;
+    close.draws  = 17;
+    close.losses = 1;
+    const auto c = computeStats(close, true, nullptr);
+    CHECK(c.los == doctest::Approx(72.147).epsilon(0.00001));
+    CHECK(fmt::format("{:.1f} %", c.los) == "72.1 %");
 
     // No result yet, or no variance: nothing to show, but no NaN either.
     CHECK_FALSE(computeStats(fastchess::Stats{}, true, &sprt).valid);
