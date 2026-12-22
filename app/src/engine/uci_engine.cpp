@@ -6,7 +6,9 @@
 #include <mutex>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 #include <chess.hpp>
@@ -71,6 +73,17 @@ std::unique_ptr<UCIOption> lenientOption(const std::string& line) {
     return std::make_unique<StringOption>(name, value);
 }
 CountingSemaphore semaphore(16);
+
+// UCI writes the promotion piece in lowercase, but some older engines send c2c1Q for c2c1q.
+std::string lowercasePromotion(std::string move) {
+    if (move.size() != 5 || std::string_view("NBRQ").find(move[4]) == std::string_view::npos) return move;
+
+    auto lower = move;
+    lower[4]   = static_cast<char>(lower[4] - 'A' + 'a');
+
+    // anything else than a move stays as it was sent
+    return chess::uci::isUciMove(lower) ? lower : move;
+}
 
 }  // namespace
 
@@ -499,7 +512,7 @@ std::optional<std::string> UciEngine::bestmove(bool warn_on_error) const {
         return std::nullopt;
     }
 
-    return *bm;
+    return lowercasePromotion(*bm);
 }
 
 std::chrono::milliseconds UciEngine::lastTime() const {
@@ -585,7 +598,11 @@ UciInfo UciEngine::parseInfo(std::string_view info_line) {
         } else if (token == "upperbound") {
             result.upperbound = true;
         } else if (token == "pv") {
-            for (++i; i < tokens.size() && chess::uci::isUciMove(tokens[i]); ++i) result.pv.push_back(tokens[i]);
+            for (++i; i < tokens.size(); ++i) {
+                auto move = lowercasePromotion(std::string(tokens[i]));
+                if (!chess::uci::isUciMove(move)) break;
+                result.pv.push_back(std::move(move));
+            }
             break;
         }
     }

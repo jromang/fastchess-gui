@@ -64,7 +64,8 @@ void App::openEngineConsole(int index) {
     c.engine          = e.name;
     c.raw             = raw && e.protocol == "xboard";
     c.history         = std::move(history);
-    const auto launch = engineLaunch(e, c.raw);
+    auto launch       = engineLaunch(e, c.raw);
+    launch.as_written = true;
     std::string error;
     const auto note = [&](std::string text) {
         c.log.push_back({EngineProcess::Line::Kind::Note, std::move(text), std::chrono::system_clock::now()});

@@ -28,8 +28,13 @@ struct EngineLaunch {
     std::string dir;
     std::string program;
     std::string args;
+    bool as_written = false;  // its lines kept exactly as it writes them (the console), see lowerPromotions()
 };
 [[nodiscard]] EngineLaunch engineLaunch(const EngineEntry& entry, bool raw = false);
+
+// A line of a UCI engine with its promotions in lowercase: some older engines write c2c1Q for c2c1q (Gandalf,
+// KnightX), in their bestmove and in their lines. The text of an info string is left alone.
+[[nodiscard]] std::string lowerPromotions(std::string line);
 
 // One engine process, its output read on a thread of its own. The lines it writes, and those sent to it, are kept in
 // order until take() collects them.

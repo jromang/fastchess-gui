@@ -5,6 +5,9 @@
 #include <ctime>
 #include <filesystem>
 #include <iterator>
+#include <string_view>
+
+#include <chess.hpp>
 
 #include <core/globals/globals.hpp>
 #include <core/threading/thread_vector.hpp>
@@ -46,8 +49,25 @@ EngineLaunch engineLaunch(const EngineEntry& entry, bool raw) {
     return launch;
 }
 
+std::string lowerPromotions(std::string line) {
+    const bool best = line.rfind("bestmove ", 0) == 0;
+    if (!best && (line.rfind("info ", 0) != 0 || line.find("info string") != std::string::npos)) return line;
+    // The moves only: after "pv", or the bestmove and its ponder move.
+    auto at = best ? std::size_t{8} : line.find(" pv ");
+    while (at != std::string::npos) {
+        const auto start = at + 1;
+        at               = line.find_first_of(" \r", start);
+        const auto size  = std::min(at, line.size()) - start;
+        if (size != 5 || std::string_view("NBRQ").find(line[start + 4]) == std::string_view::npos) continue;
+        const std::string_view move(line.data() + start, 4);
+        if (chess::uci::isUciMove(move)) line[start + 4] = static_cast<char>(line[start + 4] - 'A' + 'a');
+    }
+    return line;
+}
+
 struct EngineProcess::Impl {
     fastchess::engine::process::Process process;
+    bool as_written = false;  // EngineLaunch's, set before the reading thread starts
     // Writes, and the checks of whether the process lives (which reap it), from one thread at a time: the reading
     // thread checks too, on Windows.
     std::mutex io;
@@ -81,6 +101,7 @@ bool EngineProcess::start(const EngineLaunch& launch, std::string& error) {
     }
 
     impl_         = std::make_unique<Impl>();
+    impl_->as_written = launch.as_written;
     auto& process = impl_->process;
     process.setRealtimeLogging(false);
     process.setErrorLineCallback([this](const std::string& line) { push(Line::Kind::Err, toUtf8(line)); });
@@ -122,7 +143,7 @@ void EngineProcess::readLoop() {
     std::vector<fastchess::engine::process::Line> lines;
     auto& process = impl_->process;
     process.setLineCallback([this, &lines](const std::string& line) {
-        push(Line::Kind::Out, toUtf8(line));
+        push(Line::Kind::Out, impl_->as_written ? toUtf8(line) : lowerPromotions(toUtf8(line)));
         lines.clear();
     });
     while (true) {

@@ -125,6 +125,22 @@ TEST_CASE("engine client: a WinBoard engine goes through the adapter unless spok
     fastchess::engine::xboard_adapter = adapter;
 }
 
+TEST_CASE("engine client: a promotion written in uppercase is read") {
+    CHECK(lowerPromotions("bestmove c2c1Q") == "bestmove c2c1q");
+    CHECK(lowerPromotions("bestmove a7b8N ponder h2h1R") == "bestmove a7b8n ponder h2h1r");
+    CHECK(lowerPromotions("bestmove e2e4 ponder e7e5") == "bestmove e2e4 ponder e7e5");
+    CHECK(lowerPromotions("info depth 9 score cp 900 pv c2c1Q e2e4 h7h8B") ==
+          "info depth 9 score cp 900 pv c2c1q e2e4 h7h8b");
+    CHECK(lowerPromotions("info depth 9 score cp 900") == "info depth 9 score cp 900");
+    // What is not a promotion is not touched: another piece, a text.
+    CHECK(lowerPromotions("bestmove c2c1K") == "bestmove c2c1K");
+    CHECK(lowerPromotions("info string pv c2c1Q") == "info string pv c2c1Q");
+    CHECK(lowerPromotions("id name c2c1Q") == "id name c2c1Q");
+    // The tournaments read their engines through fastchess, which was changed for it: a merge must keep it.
+    using fastchess::engine::UciEngine;
+    CHECK(UciEngine::parseInfo("info depth 9 pv c2c1Q e2e4").pv == std::vector<std::string>{"c2c1q", "e2e4"});
+}
+
 TEST_CASE("engine client: the console's history and the core claims") {
     std::vector<std::string> history;
     rememberCommand(history, "uci");
