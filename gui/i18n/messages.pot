@@ -4968,6 +4968,9 @@ msgstr ""
 msgid "The game followed filling the window, in large type, for a television, a club or a stream. F11: full screen, Esc: back."
 msgstr ""
 
+msgid "The game is over in this position: go back in its moves to analyse it."
+msgstr ""
+
 msgid "The game's position this variation leaves it at; the variation stays in the moves."
 msgstr ""
 

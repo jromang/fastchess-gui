@@ -4968,6 +4968,9 @@ msgstr "Die Partie endet, gewonnen von der Engine; die zweite Partie eines Paare
 msgid "The game followed filling the window, in large type, for a television, a club or a stream. F11: full screen, Esc: back."
 msgstr "Die verfolgte Partie fensterfüllend, in großer Schrift, für einen Fernseher, einen Verein oder einen Stream. F11: Vollbild, Esc: zurück."
 
+msgid "The game is over in this position: go back in its moves to analyse it."
+msgstr "Die Partie ist in dieser Stellung zu Ende: in den Zügen zurückgehen, um sie zu analysieren."
+
 msgid "The game's position this variation leaves it at; the variation stays in the moves."
 msgstr "Die Stellung der Partie, an der diese Variante abzweigt; die Variante bleibt in den Zügen."
 

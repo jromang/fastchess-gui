@@ -241,6 +241,13 @@ TEST_CASE("analysis: the mock engine analyses positions one after the other, wit
     REQUIRE(pollUntil(a, [&] { return a.finished(); }));
     CHECK(a.bestmove() == "a2a3");
     CHECK(a.threadsInUse() == 0);
+    // Asked again at each frame, as the Board page does: it does not start over, unless it was halted meanwhile.
+    a.analyse(start, {200, 0});
+    CHECK(a.state() == Analyser::State::Ready);
+    CHECK(a.finished());
+    a.halt();
+    a.analyse(start, {200, 0});
+    CHECK(a.state() == Analyser::State::Searching);
 
     a.halt();
     a.stop();

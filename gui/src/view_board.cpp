@@ -33,6 +33,13 @@ namespace {
 
 float px(float v) { return v * ImGui::GetFontSize() / 16.0f; }
 
+// Whether the side to move has one to play: neither mate nor stalemate.
+bool hasMoves(const chess::Board& board) {
+    chess::Movelist moves;
+    chess::movegen::legalmoves(moves, board);
+    return !moves.empty();
+}
+
 // The best line's first move strong, the others lighter.
 ImU32 arrowColour(int rank) {
     static constexpr int alpha[] = {215, 130, 95, 75};
@@ -301,7 +308,9 @@ void App::pollBoard() {
     auto& b = board_;
     pollGameReview();
     // The analysis follows the board while the page is shown, and waits meanwhile.
-    if (b.analysing && page_ == Page::Board && !b.editor) {
+    if (b.analysing && page_ == Page::Board && !b.editor && !hasMoves(boardAt(b.game, b.chess960, b.ply))) {
+        b.analyser.halt();  // mate or stalemate, where a tournament's game opens: nothing to search
+    } else if (b.analysing && page_ == Page::Board && !b.editor) {
         const auto position = analysisPosition(b.game, b.chess960, b.ply);
         if (!(b.analyser.position() == position)) b.review_offered = 0;
         b.analyser.analyse(position, {}, b.new_game);
@@ -1551,6 +1560,8 @@ void App::drawBoardAnalysis() {
         ImGui::PopStyleColor();
     } else if (!a.active()) {
         ImGui::TextDisabled("%s", TR("Press A, or Analyse, for the engine's best moves here."));
+    } else if (!hasMoves(board)) {
+        ImGui::TextDisabled("%s", TR("The game is over in this position: go back in its moves to analyse it."));
     } else if (a.state() == Analyser::State::Starting) {
         ImGui::TextDisabled("%s", trf("Starting {}…", a.engine()).c_str());
     } else {
