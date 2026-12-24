@@ -2,11 +2,13 @@
 
 #include <doctest/doctest.hpp>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <future>
+#include <map>
 #include <set>
 #include <thread>
 
@@ -177,9 +179,16 @@ TEST_CASE("pause lets running games finish and starts no new one; stop when idle
     CHECK(h.run.stoppedByUser());
     CHECK(h.run.error().empty());
 
-    // Every recorded game was scored by fastchess, and nothing was lost when stopping.
+    // Nothing was lost when stopping: every game is recorded, and scored but for those whose pair is left half played,
+    // which the statistics count once the tournament's resume plays their second game.
     REQUIRE_FALSE(h.stats.empty());
-    CHECK(static_cast<std::size_t>(h.stats.back().sum()) == h.games.size());
+    REQUIRE(h.run.tournament());
+    const auto results = h.run.tournament()->results();
+    CHECK(results.size() == h.games.size());
+    std::map<uint64_t, int> pairs;
+    for (const auto& r : results) ++pairs[r.encounter];
+    const auto halves = std::count_if(pairs.begin(), pairs.end(), [](const auto& pair) { return pair.second == 1; });
+    CHECK(static_cast<std::size_t>(h.stats.back().sum() + halves) == h.games.size());
     CHECK(h.games.size() < 400);
 
     // Both PGN files hold every game.
@@ -959,9 +968,14 @@ TEST_CASE("finish the running games, then stop: not even a pair's second game st
     CHECK(h.run.stoppingWhenIdle());
     h.run.setPaused(false);
     CHECK_FALSE(h.run.stoppingWhenIdle());
-    REQUIRE(h.waitFor([&] { return h.games.size() == 2 && h.run.runningGames() == 1; }));
+    // The third game started: the second one still counts as running for a moment once it is recorded.
+    SlotState slot;
+    REQUIRE(h.waitFor([&] {
+        if (auto* obs = h.run.observer()) obs->copySlot(0, slot);
+        return slot.active && slot.game_id == 3;
+    }));
 
-    // The third game, the first of the second pair, ends; the fourth does not start.
+    // It is the first of the second pair: it ends, and the fourth does not start.
     h.run.stopWhenIdle();
     REQUIRE(h.waitFinished());
     CHECK(h.run.stoppedByUser());
