@@ -1206,6 +1206,7 @@ void RunController::threadMain() {
 
 void RunController::setPaused(bool paused) {
     if (state_ != State::Running) return;
+    if (!paused && !stop_requested_) stop_when_idle_ = false;  // a resume takes the stop back too
     fastchess::observer::PauseGate::instance().setPaused(paused);
 }
 
@@ -1238,11 +1239,8 @@ int RunController::runningGames() const {
 void RunController::update() {
     if (state_ != State::Running) return;
 
-    // Idle means no game running and no pair waiting for its second game, so no result is thrown away.
-    if (stop_when_idle_ && !stop_requested_ && runningGames() == 0 &&
-        fastchess::observer::PauseGate::instance().openPairs() == 0) {
-        stopNow();
-    }
+    // The running games are over, their results kept; a pair begun is completed by the tournament's resume.
+    if (stop_when_idle_ && !stop_requested_ && runningGames() == 0) stopNow();
 
     if (thread_done_) {
         thread_.join();

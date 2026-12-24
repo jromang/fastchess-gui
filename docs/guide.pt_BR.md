@@ -1391,12 +1391,13 @@ o que os engines de cada partida usaram é gravado em `processor.tsv` na pasta d
 mantém. Ela só avisa; nunca decide uma partida.
 
 ### Pausar, parar e retomar
-<!-- en: pause-stop-and-resume 100c55cf -->
+<!-- en: pause-stop-and-resume 05a667ce -->
 
 **Pausar** não começa nenhum novo par de partidas. As partidas em andamento vão até o fim, assim como a segunda
 partida de um par cuja primeira partida já começou, então uma pausa nunca joga um resultado fora. **Retomar**
 continua. **Parar** ou termina primeiro as partidas em andamento, ou para agora (as partidas interrompidas não são
-contadas e serão jogadas de novo).
+contadas e serão jogadas de novo). Enquanto as partidas em andamento terminam, nenhuma outra começa, nem mesmo a
+segunda partida de um par (jogada quando o torneio for retomado), e **Retomar** cancela a parada.
 
 Um torneio parado por um engine diz qual no cabeçalho e na página inicial, em *Requer atenção*: *Interrompido: Alpha
 não conseguiu iniciar: …* (depois da última tentativa), ou *Alpha travou ou parou de responder (partida 12)* (sem

@@ -102,8 +102,7 @@ std::vector<App::PaletteEntry> App::paletteEntries() {
     // Actions, as their buttons allow them.
     if (run_->running()) {
         if (run_->paused()) {
-            if (!run_->stopping() && !run_->stoppingWhenIdle())
-                add(TR("Resume"), name, [this] { setRunPaused(false); });
+            if (!run_->stopping()) add(TR("Resume"), name, [this] { setRunPaused(false); });
         } else if (!run_->stopping()) {
             add(TR("Pause"), name, [this] { setRunPaused(true); });
         }
@@ -180,9 +179,9 @@ std::vector<App::PaletteEntry> App::paletteEntries() {
         auto& r = *runs_[i].run;
         if (r.running() && !r.stopping()) {
             if (r.paused()) {
-                add(TR("Resume"), other_name, [this, i] { runs_[i].run->setPaused(false); });
+                add(TR("Resume"), other_name, [this, i] { setRunPaused(i, false); });
             } else {
-                add(TR("Pause"), other_name, [this, i] { runs_[i].run->setPaused(true); });
+                add(TR("Pause"), other_name, [this, i] { setRunPaused(i, true); });
             }
         }
     }

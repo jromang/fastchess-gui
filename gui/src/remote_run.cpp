@@ -375,7 +375,9 @@ std::string RemoteRun::endGame(int slot, uint64_t number, const std::string& res
 
 void RemoteRun::setPaused(bool paused) {
     if (state_ != State::Running) return;
-    if (process_.send(control::command(paused ? "pause" : "resume", 0))) status_.paused = paused;
+    if (!process_.send(control::command(paused ? "pause" : "resume", 0))) return;
+    status_.paused = paused;
+    if (!paused && !stop_requested_) stop_when_idle_ = status_.stop_idle = false;  // a resume takes the stop back too
 }
 
 bool RemoteRun::tryEngineAgain(int participant) {

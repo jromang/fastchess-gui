@@ -809,6 +809,8 @@ int runControlled(const std::string& target, const Storage& storage, const Headl
         try {
             if (kind == "pause" || kind == "resume") {
                 gate.setPaused(kind == "pause");
+                // A resume takes back "finish the running games, then stop", unless they are over.
+                if (kind == "resume" && !fastchess::atomic::stop) stop_idle = stopped_by_user = false;
             } else if (kind == "stop") {
                 stopped_by_user = true;
                 if (c.value("now", false)) {
@@ -948,8 +950,8 @@ int runControlled(const std::string& target, const Storage& storage, const Headl
                 stopNow();
             }
             auto& gate = fastchess::observer::PauseGate::instance();
-            // Idle means no game running and no pair waiting for its second game, so no result is thrown away.
-            if (stop_idle && !fastchess::atomic::stop && gate.running() == 0 && gate.openPairs() == 0) stopNow();
+            // The running games are over, their results kept; a pair begun is completed by the tournament's resume.
+            if (stop_idle && !fastchess::atomic::stop && gate.running() == 0) stopNow();
             observer.flush();
             observer.live().drain(games, stats);  // the window's lists, not kept here
             games.clear();

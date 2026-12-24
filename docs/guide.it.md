@@ -1413,12 +1413,13 @@ i motori di ogni partita viene scritto in `processor.tsv` nella cartella del tor
 limita ad avvisare; non decide mai una partita.
 
 ### Pausa, arresto e ripresa
-<!-- en: pause-stop-and-resume 100c55cf -->
+<!-- en: pause-stop-and-resume 05a667ce -->
 
 **Pausa** non avvia nuove coppie di partite. Le partite in corso arrivano alla fine, e così la seconda partita di una
 coppia la cui prima partita è iniziata, quindi una pausa non butta mai via un risultato. **Riprendi** continua.
 **Ferma** o termina prima le partite in corso, o si ferma subito (le partite interrotte non vengono contate e saranno
-rigiocate).
+rigiocate). Mentre le partite in corso finiscono non ne inizia nessun'altra, nemmeno la seconda partita di una coppia
+(giocata quando il torneo viene ripreso), e **Riprendi** annulla l'arresto.
 
 Un torneo fermato da un motore dice quale nella sua intestazione e nella pagina iniziale, sotto *Da sistemare*:
 *Interrotto: Alpha non è riuscito ad avviarsi: …* (dopo il suo ultimo tentativo), o *Alpha è andato in crash o non

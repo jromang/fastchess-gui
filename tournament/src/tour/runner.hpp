@@ -136,6 +136,7 @@ class Runner final : public fastchess::BaseTournament, public fastchess::observe
     GameCost in_flight_cost_;
     Allowance allowance_;
     std::atomic_bool allowance_changed_{false};
+    std::atomic_bool held_by_stop_{false};  // startNext() started nothing: the tournament stops once idle
     std::atomic<Wait> waiting_{Wait::None};
     std::string waiting_machine_;  // under mutex_
 

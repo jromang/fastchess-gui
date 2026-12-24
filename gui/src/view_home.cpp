@@ -430,7 +430,7 @@ home::RunCard App::runCard() {
 
     c.paused     = run_->paused();
     c.can_pause  = !run_->stopping();
-    c.can_resume = !run_->stopping() && !run_->stoppingWhenIdle();
+    c.can_resume = !run_->stopping();
     c.warn_state = run_->paused() || run_->stopping();
     c.state      = run_->stopping()           ? TR("Stopping…")
                    : run_->stoppingWhenIdle() ? TR("Stopping after the running games")
@@ -524,7 +524,7 @@ home::RunCard App::runCardOf(std::size_t index) {
     c.playing    = r.runningGames();
     c.paused     = r.paused();
     c.can_pause  = !r.stopping();
-    c.can_resume = !r.stopping() && !r.stoppingWhenIdle();
+    c.can_resume = !r.stopping();
     c.warn_state = r.paused() || r.stopping();
     c.state      = r.stopping()           ? TR("Stopping…")
                    : r.stoppingWhenIdle() ? TR("Stopping after the running games")
@@ -627,12 +627,7 @@ void App::drawRunCards() {
                 break;
             case home::CardAction::Pause:
             case home::CardAction::Resume: {
-                const bool pause = !runs_[run].run->paused();
-                if (run == shown_run_) {
-                    setRunPaused(pause);
-                } else {
-                    runs_[run].run->setPaused(pause);
-                }
+                setRunPaused(run, !runs_[run].run->paused());
                 break;
             }
             case home::CardAction::None:

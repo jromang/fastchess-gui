@@ -94,6 +94,9 @@ void Runner::start() {
     auto last              = StartFailures::Clock::now();
     uint64_t failures_seen = failures.version();
     while (!fastchess::atomic::stop) {
+        // "Finish the running games, then stop" taken back by a resume: the games it held back start.
+        if (held_by_stop_ && !fastchess::observer::PauseGate::instance().stoppingWhenIdle()) startNext();
+
         // A pause holds the next tries of the engines that failed to start: the time it lasts does not count.
         const auto now = StartFailures::Clock::now();
         if (fastchess::observer::PauseGate::instance().paused()) failures.postpone(now - last);
@@ -147,7 +150,10 @@ bool Runner::stall() {
 void Runner::startNext() {
     std::lock_guard<std::mutex> lock(mutex_);
 
-    while (!fastchess::atomic::stop && in_flight_ < static_cast<int>(pool_.getNumThreads())) {
+    // Stopping once the running games are over: no other game starts, not even the second of a pair, which the resume
+    // of the tournament plays (a pause lets it through).
+    held_by_stop_ = fastchess::observer::PauseGate::instance().stoppingWhenIdle();
+    while (!fastchess::atomic::stop && !held_by_stop_ && in_flight_ < static_cast<int>(pool_.getNumThreads())) {
         // The game found starts only if it fits the allowance with the games in flight (asked under the state's lock,
         // before it is claimed: a game held back is not claimed, and comes first next time).
         GameCost cost;

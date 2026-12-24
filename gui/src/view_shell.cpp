@@ -485,8 +485,7 @@ void App::drawWorkspaceHeader() {
     if (run_->running()) {
         const bool paused = run_->paused();
         if (paused) {
-            if (ui::iconButton("resume", ui::Icon::Play, TR("Resume"),
-                               !run_->stopping() && !run_->stoppingWhenIdle())) {
+            if (ui::iconButton("resume", ui::Icon::Play, TR("Resume"), !run_->stopping())) {
                 setRunPaused(false);
             }
         } else {

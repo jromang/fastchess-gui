@@ -847,9 +847,24 @@ void App::resumeAtLaunch() {
 
 void App::setRunPaused(bool paused) {
     run_->setPaused(paused);
+    if (!paused && !run_->stopping()) user_stop_ = false;  // "finish the running games, then stop", taken back
     const auto* open = shownRun();
     if (open && !open->quick_test && !user_stop_)
         storage_.setRunningMarker(RunningMarker{runMarkerDir(), paused, resume_guarded_, open->weight});
+}
+
+void App::setRunPaused(std::size_t index, bool paused) {
+    if (index >= runs_.size()) return;
+    if (index == shown_run_) return setRunPaused(paused);
+    auto& open = runs_[index];
+    auto& r    = *open.run;
+    r.setPaused(paused);
+    // Its stop taken back: resumed at the next launch again, as any tournament running.
+    if (const auto* t = r.tournament(); !paused && open.user_stop && !r.stopping() && t && !open.quick_test) {
+        open.user_stop = false;
+        storage_.setRunningMarker(
+            RunningMarker{fs::absolute(t->dir()).lexically_normal().string(), false, open.resume_guarded, open.weight});
+    }
 }
 
 void App::stopRun(bool now) {

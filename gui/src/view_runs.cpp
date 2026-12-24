@@ -434,7 +434,9 @@ tour::Claim claimOf(const Run& run, double weight) {
     c.ceiling = std::max(1, t->spec().conditions.concurrency);
     if (run.paused() || run.stoppingWhenIdle()) {
         const auto* remote = dynamic_cast<const RemoteRun*>(&run);
-        const int need     = run.runningGames() + (remote ? remote->status().open_pairs : 0);
+        // A pause lets the second games of the pairs begun through; a stop does not.
+        const bool pairs   = remote && !run.stoppingWhenIdle();
+        const int need     = run.runningGames() + (pairs ? remote->status().open_pairs : 0);
         c.active           = need > 0;
         c.ceiling          = std::min(c.ceiling, std::max(1, need));
     }

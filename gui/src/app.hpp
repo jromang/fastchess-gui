@@ -794,6 +794,7 @@ class App {
     void resumeRun(bool at_launch = false);
     void resumeAtLaunch();           // the tournament running when the program ended, see RunningMarker
     void setRunPaused(bool paused);  // and the marker follows
+    void setRunPaused(std::size_t index, bool paused);  // any open tournament; a resume takes back a stop once idle
     void stopRun(bool now);          // the user's stop: now, or once the running games are over
     [[nodiscard]] std::string runMarkerDir() const;  // the running tournament's folder, as the marker names it
     void enqueue();         // the current setup, to start after the running tournament

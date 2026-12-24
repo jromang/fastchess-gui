@@ -1451,12 +1451,14 @@ macht. Sie braucht von beidem je 20 s, um das zu beurteilen, und zählt jede ges
 ein Fortsetzen es behält. Sie warnt nur; sie entscheidet nie eine Partie.
 
 ### Pausieren, anhalten und fortsetzen
-<!-- en: pause-stop-and-resume 100c55cf -->
+<!-- en: pause-stop-and-resume 05a667ce -->
 
 **Pause** startet kein neues Partiepaar. Laufende Partien werden zu Ende gespielt, ebenso die zweite Partie eines
 Paars, dessen erste Partie begonnen hat, so dass eine Pause nie ein Ergebnis wegwirft. **Fortsetzen** macht weiter.
 **Stopp** spielt entweder zuerst die laufenden Partien zu Ende oder hält sofort an (die unterbrochenen Partien werden
-nicht gezählt und neu gespielt).
+nicht gezählt und neu gespielt). Während die laufenden Partien zu Ende gehen, beginnt keine weitere, auch nicht die
+zweite Partie eines Paars (sie wird gespielt, wenn das Turnier fortgesetzt wird), und **Fortsetzen** nimmt den Stopp
+zurück.
 
 Ein Turnier, das von einer Engine angehalten wurde, sagt in seinem Kopf und auf der Startseite unter *Zu erledigen*,
 welche es war: *Unterbrochen: Alpha konnte nicht starten: …* (nach ihrem letzten Versuch) oder *Alpha ist abgestürzt

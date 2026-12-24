@@ -1263,7 +1263,9 @@ tournament folder, so a resume keeps it. It only warns; it never decides a game.
 
 **Pause** starts no new game pair. Games in progress play to the end, and so does the second game of a pair whose
 first game has started, so a pause never throws a result away. **Resume** continues. **Stop** either finishes the
-running games first, or stops now (the interrupted games are not counted and will be played again).
+running games first, or stops now (the interrupted games are not counted and will be played again). While the running
+games finish, no other game starts, not even the second game of a pair (played once the tournament is resumed), and
+**Resume** takes the stop back.
 
 A tournament stopped by an engine says which one in its header and on the home page, under *Needs action*:
 *Interrupted: Alpha could not start: …* (after its last try), or *Alpha crashed or stopped responding (game 12)*

@@ -937,6 +937,38 @@ TEST_CASE("the engines' search output reaches the live view while they think") {
     REQUIRE(h.waitFinished());
 }
 
+TEST_CASE("finish the running games, then stop: not even a pair's second game starts; a resume takes it back") {
+    if (!fs::is_regular_file(randomMover())) {
+        MESSAGE("random mover not available on this platform, skipped");
+        return;
+    }
+
+    const auto root = fs::temp_directory_path() / "fcg-run-tests-stop-idle";
+    fcg::test::removeAll(root);
+
+    // One game at a time, long enough to be stopped while it is played.
+    const ScopedEnv mock_move_ms("FCG_MOCK_MOVE_MS", "10");
+    auto setup        = randomSetup(4);
+    setup.concurrency = 1;
+    Harness h;
+    REQUIRE(h.run.start(setup, randomEngines(), topologyFromCores({{0, 0}, {0, 1}}), root).empty());
+
+    // Taken back while the first game is played: the tournament goes on.
+    REQUIRE(h.waitFor([&] { return h.run.runningGames() == 1; }));
+    h.run.stopWhenIdle();
+    CHECK(h.run.stoppingWhenIdle());
+    h.run.setPaused(false);
+    CHECK_FALSE(h.run.stoppingWhenIdle());
+    REQUIRE(h.waitFor([&] { return h.games.size() == 2 && h.run.runningGames() == 1; }));
+
+    // The third game, the first of the second pair, ends; the fourth does not start.
+    h.run.stopWhenIdle();
+    REQUIRE(h.waitFinished());
+    CHECK(h.run.stoppedByUser());
+    CHECK(h.run.error().empty());
+    CHECK(h.games.size() == 3);
+}
+
 TEST_CASE("a game ended by the operator while it is played counts with their result, and the match goes on") {
     if (!fs::is_regular_file(randomMover())) {
         MESSAGE("random mover not available on this platform, skipped");

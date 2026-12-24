@@ -1422,12 +1422,13 @@ gráfica (`--run`): lo que usaron los motores de cada partida se escribe en `pro
 así que una reanudación lo conserva. Solo avisa; nunca decide una partida.
 
 ### Pausar, detener y reanudar
-<!-- en: pause-stop-and-resume 100c55cf -->
+<!-- en: pause-stop-and-resume 05a667ce -->
 
 **Pausa** no inicia ningún par de partidas nuevo. Las partidas en curso se juegan hasta el final, y también la
 segunda partida de un par cuya primera partida ha empezado, así que una pausa nunca desperdicia un resultado.
 **Reanudar** continúa. **Detener** termina primero las partidas en curso, o detiene ahora (las partidas
-interrumpidas no se cuentan y se volverán a jugar).
+interrumpidas no se cuentan y se volverán a jugar). Mientras terminan las partidas en curso no empieza ninguna otra, ni
+siquiera la segunda partida de un par (se juega al reanudar el torneo), y **Reanudar** anula la detención.
 
 Un torneo detenido por un motor dice cuál en su cabecera y en la página de inicio, bajo *Requiere atención*:
 *Interrumpido: Alpha no pudo arrancar: …* (tras su último intento), o *Alpha se colgó o dejó de responder (partida

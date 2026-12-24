@@ -1441,12 +1441,13 @@ partie est écrit dans `processor.tsv` dans le dossier du tournoi, si bien qu'un
 qu'avertir ; elle ne décide jamais une partie.
 
 ### Pause, arrêt et reprise
-<!-- en: pause-stop-and-resume 100c55cf -->
+<!-- en: pause-stop-and-resume 05a667ce -->
 
 **Pause** ne commence aucune nouvelle paire de parties. Les parties en cours vont jusqu'au bout, de même que la
 seconde partie d'une paire dont la première a commencé, si bien qu'une pause ne jette jamais un résultat. **Reprendre**
 continue. **Arrêter** termine d'abord les parties en cours, ou arrête tout de suite (les parties interrompues ne sont
-pas comptées et seront rejouées).
+pas comptées et seront rejouées). Pendant que les parties en cours se terminent, aucune autre ne commence, pas même la
+seconde partie d'une paire (jouée à la reprise du tournoi), et **Reprendre** annule l'arrêt.
 
 Un tournoi arrêté par un moteur dit lequel dans son en-tête et sur la page d'accueil, sous *À traiter* :
 *Interrompu : Alpha n'a pas pu démarrer : …* (après son dernier essai), ou *Alpha a planté ou ne répond plus

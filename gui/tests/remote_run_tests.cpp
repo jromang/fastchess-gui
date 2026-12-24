@@ -241,6 +241,14 @@ TEST_CASE("remote: a tournament in a process of its own; its copy follows; pause
     CHECK(h.most_running <= 1);
     CHECK(h.run.status().in_flight.threads <= 1);
 
+    // Stopped once the running games are over, then resumed before they are: it goes on.
+    h.run.stopWhenIdle();
+    CHECK(h.run.stoppingWhenIdle());
+    h.run.setPaused(false);
+    const auto at_resume = h.run.tournament()->results().size();
+    REQUIRE(h.waitFor([&] { return h.run.tournament()->results().size() >= at_resume + 4; }));
+    CHECK_FALSE(h.run.stoppingWhenIdle());
+
     // Stopped once the running games are over: nothing is lost.
     h.run.stopWhenIdle();
     CHECK(h.run.stoppingWhenIdle());
