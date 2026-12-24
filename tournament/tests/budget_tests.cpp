@@ -472,7 +472,8 @@ TEST_CASE("runner: games whose engines run on a full machine wait for it, those 
             if (runner.waiting() == Wait::Machine) {
                 waited = true;
                 std::lock_guard<std::mutex> lock(machine_mutex);
-                machine = runner.waitingMachine();
+                // Empty when the game started since the line above.
+                if (auto name = runner.waitingMachine(); !name.empty()) machine = std::move(name);
             }
             std::this_thread::sleep_for(1ms);
         }
