@@ -63,11 +63,11 @@ class Process : public IProcess {
         saAttr.bInheritHandle       = TRUE;
         saAttr.lpSecurityDescriptor = NULL;
 
-        if (!CreatePipeEx(&hChildStdoutRead, &hChildStdoutWrite, &saAttr)) {
+        if (!CreatePipeEx(&hChildStdoutRead, &hChildStdoutWrite, &saAttr, ChildEnd::Write)) {
             return Result::Error("failed to create stdout pipe");
         }
 
-        if (!CreatePipeEx(&hChildStdinRead, &hChildStdinWrite, &saAttr)) {
+        if (!CreatePipeEx(&hChildStdinRead, &hChildStdinWrite, &saAttr, ChildEnd::Read)) {
             CloseHandle(hChildStdoutRead);
             CloseHandle(hChildStdoutWrite);
             return Result::Error("failed to create stdin pipe");
@@ -85,7 +85,7 @@ class Process : public IProcess {
 
         err_open_ = Logger::should_log_ || capture_stderr;
         if (err_open_) {
-            if (!CreatePipeEx(&hChildStderrRead, &hChildStderrWrite, &saAttr)) {
+            if (!CreatePipeEx(&hChildStderrRead, &hChildStderrWrite, &saAttr, ChildEnd::Write)) {
                 closesHandles();
                 return Result::Error("failed to create stderr pipe");
             }

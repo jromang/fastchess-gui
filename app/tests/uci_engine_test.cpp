@@ -150,6 +150,25 @@ TEST_SUITE("Uci Engine Communication Tests") {
         CHECK(uci_engine.bestmove() == "c2c1q");
     }
 
+#ifdef _WIN64
+    TEST_CASE("An engine that reads its input with an OVERLAPPED structure waits for it") {
+        EngineConfiguration config;
+        config.cmd = path;
+
+        engine::UciEngine uci_engine(config, false);
+
+        REQUIRE(startTestEngine(uci_engine));
+        REQUIRE(uci_engine.writeEngine("overlapped_read"));
+        REQUIRE(uci_engine.readEngine("reading", std::chrono::milliseconds(5000)).code == engine::process::Status::OK);
+
+        // nothing to read yet: the engine has to wait
+        std::this_thread::sleep_for(std::chrono::milliseconds(200));
+
+        REQUIRE(uci_engine.writeEngine("hello"));
+        CHECK(uci_engine.readEngine("read hello", std::chrono::milliseconds(5000)).code == engine::process::Status::OK);
+    }
+#endif
+
     TEST_CASE("Generate exact position commands") {
         EngineConfiguration config;
         config.cmd = path;
