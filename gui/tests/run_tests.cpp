@@ -955,8 +955,8 @@ TEST_CASE("finish the running games, then stop: not even a pair's second game st
     const auto root = fs::temp_directory_path() / "fcg-run-tests-stop-idle";
     fcg::test::removeAll(root);
 
-    // One game at a time, long enough to be stopped while it is played.
-    const ScopedEnv mock_move_ms("FCG_MOCK_MOVE_MS", "10");
+    // One game at a time, long enough to be stopped while it is played, short enough for a slow machine.
+    const ScopedEnv mock_move_ms("FCG_MOCK_MOVE_MS", "3");
     auto setup        = randomSetup(4);
     setup.concurrency = 1;
     Harness h;
@@ -968,12 +968,15 @@ TEST_CASE("finish the running games, then stop: not even a pair's second game st
     CHECK(h.run.stoppingWhenIdle());
     h.run.setPaused(false);
     CHECK_FALSE(h.run.stoppingWhenIdle());
-    // The third game started: the second one still counts as running for a moment once it is recorded.
+    // The third game started: the second one still counts as running for a moment once it is recorded. Two whole games
+    // before it: a busy Mac took more than 20 s for them.
     SlotState slot;
-    REQUIRE(h.waitFor([&] {
-        if (auto* obs = h.run.observer()) obs->copySlot(0, slot);
-        return slot.active && slot.game_id == 3;
-    }));
+    REQUIRE(h.waitFor(
+        [&] {
+            if (auto* obs = h.run.observer()) obs->copySlot(0, slot);
+            return slot.active && slot.game_id == 3;
+        },
+        180s));
 
     // It is the first of the second pair: it ends, and the fourth does not start.
     h.run.stopWhenIdle();
