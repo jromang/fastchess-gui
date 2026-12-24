@@ -155,6 +155,7 @@ struct GraphEvents {
     int remove        = -1;     // an analysis to remove, by index
     bool pgn_options  = false;  // the setup's PGN options asked for (a chart its PGN lacks)
     bool action       = false;  // GraphDraw::action clicked
+    bool menu         = false;  // GraphDraw::menu_tip's arrow clicked
 };
 
 struct GraphDraw {
@@ -170,6 +171,8 @@ struct GraphDraw {
     // A button in the header, right, beside the progress (the continuous analysis's start or stop).
     const char* action     = nullptr;
     const char* action_tip = nullptr;
+    const char* action_key = nullptr;  // its key, said after it
+    const char* menu_tip   = nullptr;  // an arrow after it that opens a menu, with this tooltip; null: none
 };
 
 // Draws the graph in `size` (its header, legend, chart, phases and time strip); folded, only its header.

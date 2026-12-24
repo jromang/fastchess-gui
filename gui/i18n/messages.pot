@@ -622,9 +622,6 @@ msgstr ""
 msgid "Analysed by {}, {} per position."
 msgstr ""
 
-msgid "Analysis"
-msgstr ""
-
 msgid "Analysis ({}): {}"
 msgstr ""
 
@@ -2095,9 +2092,6 @@ msgstr ""
 msgid "G: the analysis engine goes through every position of the game, in the background, then again for longer at each pass: the graph comes at once and sharpens."
 msgstr ""
 
-msgid "G: the analysis engine goes through every position of the game, in the background, then again for longer at each pass: the graph comes at once and sharpens. Its inaccuracies, mistakes and blunders are marked."
-msgstr ""
-
 msgid "GPUs"
 msgstr ""
 
@@ -3246,9 +3240,6 @@ msgid "Once it has played two tournaments."
 msgstr ""
 
 msgid "Once its two games are played, a pair with a game flagged is voided (its games stay in the PGN files and the journal) and played again from an opening at the end of the book, which the tournament would play last; at most {} times for one pair."
-msgstr ""
-
-msgid "Once the game is over."
 msgstr ""
 
 msgid "One after the other, not while a tournament plays. Not the inactive ones."

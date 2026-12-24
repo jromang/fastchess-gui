@@ -652,10 +652,10 @@ am Zug ist. Die Uhren sind die der `[%clk]` der Züge, wenn die Partie sie hat; 
 Zeit verbrauchen.
 
 ### Die Analyse
-<!-- en: the-analysis 1e6120de -->
+<!-- en: the-analysis 67c520ff -->
 
-Eine Engine der Bibliothek durchsucht die gezeigte Stellung und folgt dem Brett. Die Karte zeigt ihre Engine, dann
-einen Knopf mit ihren *Threads*, ihrem *Hash* (0: der eigene der Engine) und ihren *Linien* (MultiPV), den ein Klick
+Eine Engine der Bibliothek durchsucht die gezeigte Stellung und folgt dem Brett. Die Karte beginnt mit
+*Analysieren* (A) und zeigt dann ihre Engine und einen Knopf mit ihren *Threads*, ihrem *Hash* (0: der eigene der Engine) und ihren *Linien* (MultiPV), den ein Klick
 öffnet: die Einstellungen der Analyse selbst, die für das nächste Mal erhalten bleiben und weder die Engine der
 Bibliothek noch irgendein Turnier ändern (die übrigen Optionswerte der Bibliothek werden so gesendet, wie eine Partie
 sie sendet). Rechts die Threads, die die Seite Brett von denen der Maschine belegt, in der Warnfarbe, während ein
@@ -681,12 +681,12 @@ Engine für die nächste Suche gestartet, mit ihrer Hashtabelle (und dem GPU-Spe
 Ein/Aus-Knopf neben der Engine, *Engine entladen* (auch in der Befehlspalette), beendet sie und die der Drohung.
 
 ### Eine ganze Partie analysieren
-<!-- en: analysing-a-whole-game a7e6166c -->
+<!-- en: analysing-a-whole-game ad3a3eb2 -->
 
-**Partie analysieren** (G, in den Werkzeugen der Seite oder in der Kopfzeile der Grafik) lässt die Analyse-Engine
+**Partie analysieren** (G, in der Kopfzeile der Grafik) lässt die Analyse-Engine
 (ihre Threads und ihr Hash, eine Linie) jede Stellung der Partie im Hintergrund durchsuchen, zuerst je 20 ms, dann bei
 jedem Durchgang erneut viermal so lange (80 ms, 0,3 s, 1,3 s, 5 s…), bis zu der Zeit, die mit dem Pfeil neben dem
-Knopf gewählt wird (0,3 s, 1,3 s, 5 s, 20 s pro Stellung oder *bis zum Stoppen*): Die Grafik ist nach ein, zwei
+Knopf oder in der Befehlspalette gewählt wird (0,3 s, 1,3 s, 5 s, 20 s pro Stellung oder *bis zum Stoppen*): Die Grafik ist nach ein, zwei
 Sekunden da und wird mit jedem Durchgang schärfer. Die Stellungen werden von der letzten zur ersten durchlaufen,
 sodass der Hash der Engine festhält, was nach einer Stellung kommt (gemessen: bei gleicher Zeit etwa 16 % näher an
 langen Suchen als von der ersten zur letzten), die Stellung auf dem Brett zuerst. Die Kopfzeile der Grafik nennt den

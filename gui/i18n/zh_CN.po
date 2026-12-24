@@ -615,9 +615,6 @@ msgstr "分析显示的对局"
 msgid "Analysed by {}, {} per position."
 msgstr "由 {} 分析，每个局面 {}。"
 
-msgid "Analysis"
-msgstr "分析"
-
 msgid "Analysis ({}): {}"
 msgstr "分析（{}）：{}"
 
@@ -2088,9 +2085,6 @@ msgstr "G：停止分析这盘棋。已完成的轮次会保留，下次从那�
 msgid "G: the analysis engine goes through every position of the game, in the background, then again for longer at each pass: the graph comes at once and sharpens."
 msgstr "G：分析引擎在后台逐一分析这盘棋的每个局面，之后每一轮用更长时间再分析一遍：图表立即出现并逐渐精确。"
 
-msgid "G: the analysis engine goes through every position of the game, in the background, then again for longer at each pass: the graph comes at once and sharpens. Its inaccuracies, mistakes and blunders are marked."
-msgstr "G：分析引擎在后台逐一分析这盘棋的每个局面，之后每一轮用更长时间再分析一遍：图表立即出现并逐渐精确。不精确、错误和大错都会被标出。"
-
 msgid "GPUs"
 msgstr "GPU"
 
@@ -3235,9 +3229,6 @@ msgstr "一旦它下过两个锦标赛。"
 
 msgid "Once its two games are played, a pair with a game flagged is voided (its games stay in the PGN files and the journal) and played again from an opening at the end of the book, which the tournament would play last; at most {} times for one pair."
 msgstr "一对对局的两局下完后，若其中有被标记的对局，则作废该对（其对局仍保留在 PGN 文件和日志中），并从开局库末尾的一个开局（比赛最后才会用到的）重新下；同一对最多 {} 次。"
-
-msgid "Once the game is over."
-msgstr "对局结束后。"
 
 msgid "One after the other, not while a tournament plays. Not the inactive ones."
 msgstr "逐个进行，锦标赛进行时不进行。不包括停用的。"

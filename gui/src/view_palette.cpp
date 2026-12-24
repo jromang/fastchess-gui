@@ -482,6 +482,13 @@ std::vector<App::PaletteEntry> App::paletteEntries() {
             startGameReview();
         });
     }
+    if (!board_.game.moves.empty()) {
+        for (const int64_t ceiling : REVIEW_CEILINGS) {
+            if (ceiling == board_.settings.review_ceiling_ms) continue;
+            add(std::string(TR("Refine the analysis of the game up to")) + " · " + reviewCeilingText(ceiling),
+                TR("Board"), [this, ceiling] { setReviewCeiling(ceiling); });
+        }
+    }
     add(TR("Copy PGN"), TR("Board"),
         [this] { ImGui::SetClipboardText(gamePgn(board_.tree, board_.chess960).c_str()); });
     add(board_.threat_on ? TR("Hide the threat") : TR("Show the threat"), TR("Board"), [this] {

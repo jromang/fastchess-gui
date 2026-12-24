@@ -572,8 +572,8 @@ time of each move, book moves taking none.
 
 ### The analysis
 
-An engine of the library searches the position shown and follows the board. The card shows its engine, then one
-button with its *Threads*, *Hash* (0: the engine's own) and *Lines* (MultiPV), which a click opens: the analysis's
+An engine of the library searches the position shown and follows the board. The card starts with *Analyse*
+(A), then shows its engine and one button with its *Threads*, *Hash* (0: the engine's own) and *Lines* (MultiPV), which a click opens: the analysis's
 own settings, kept for the next time, which change neither the engine of the library nor any tournament (the
 library's other option values are sent as a game sends them). At the right, the threads the Board page uses out of the
 machine's, in the warning colour while a tournament runs (its tooltip says how many threads the tournament's games
@@ -597,10 +597,10 @@ command palette), ends it and the threat's.
 
 ### Analysing a whole game
 
-**Analyse the game** (G, in the page's tools or in the graph's header) has the analysis engine (its threads and hash,
+**Analyse the game** (G, in the graph's header) has the analysis engine (its threads and hash,
 one line) search every position of the game in the background, first for 20 ms each, then again four times longer
-at each pass (80 ms, 0.3 s, 1.3 s, 5 s…), up to the time chosen with the arrow beside the button (0.3 s, 1.3 s, 5 s,
-20 s per position, or *until stopped*): the graph comes in a second or two and sharpens at each pass. The positions
+at each pass (80 ms, 0.3 s, 1.3 s, 5 s…), up to the time chosen with the arrow beside the button or in the command
+palette (0.3 s, 1.3 s, 5 s, 20 s per position, or *until stopped*): the graph comes in a second or two and sharpens at each pass. The positions
 go from the last to the first, which lets the engine's hash hold what comes after a position (measured: about 16 %
 closer to long searches than from the first to the last, for the same time), the position on the board first. The
 graph's header tells the pass, the time per position and the progress, and a thin band under its time strip what each

@@ -625,18 +625,16 @@ void App::drawBoardPage() {
     auto& b = board_;
 
     ui::pageTitle(TR("Board"), guideSection());
-    // The tools, on the title's line: open, paste, set up a position, analyse.
+    // The tools, on the title's line: open, paste, set up a position, play. Each analysis has its button in its card
+    // (#207): the position's in the analysis card, the game's in the graph's header.
     {
         const char* open    = TR("Open a PGN…");
         const char* paste   = TR("Paste");
         const char* edit    = TR("Edit the position");
         const char* play    = TR("Play a game…");
-        const char* analyse = b.analysing ? TR("Stop the analysis") : TR("Analyse");
-        const char* review  = b.reviewing() ? TR("Stop the game's analysis") : TR("Analyse the game");
         float width         = 0;
-        for (const char* label : {open, paste, edit, play, review, analyse})
-            width += ImGui::CalcTextSize(label).x + px(44);
-        width += ImGui::CalcTextSize("Ctrl+V").x + ImGui::CalcTextSize("A").x * 2 + ImGui::GetFrameHeight() + px(28);
+        for (const char* label : {open, paste, edit, play}) width += ImGui::CalcTextSize(label).x + px(44);
+        width += ImGui::CalcTextSize("Ctrl+V").x + px(12);
         ImGui::SameLine(std::max(ImGui::GetCursorPosX() + px(20), ImGui::GetContentRegionMax().x - width));
         ImGui::BeginDisabled(b.editor.has_value());
         if (ui::iconButton("board_open", ui::Icon::Folder, open)) {
@@ -666,44 +664,6 @@ void App::drawBoardPage() {
                                        "from this position, with a clock for each."));
         }
         ImGui::EndDisabled();
-        ImGui::SameLine();
-        // The game analysed in passes, up to the time per position chosen beside.
-        const bool live_game = b.watching && b.match && b.match_state.running;
-        ImGui::BeginDisabled(b.editor.has_value() || (!b.reviewing() && (b.game.moves.empty() || live_game)));
-        if (ui::iconButton("board_review", b.reviewing() ? ui::Icon::Stop : ui::Icon::Chart, review))
-            b.reviewing() ? cancelGameReview() : startGameReview();
-        if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
-            ImGui::SetTooltip("%s", live_game
-                                        ? TR("Once the game is over.")
-                                        : TR("G: the analysis engine goes through every position of the game, in "
-                                             "the background, then again for longer at each pass: the graph comes "
-                                             "at once and sharpens. Its inaccuracies, mistakes and blunders are "
-                                             "marked."));
-        }
-        ImGui::EndDisabled();
-        ImGui::SameLine(0, px(2));
-        if (ImGui::ArrowButton("##review_ceiling", ImGuiDir_Down)) ImGui::OpenPopup("##review_ceiling_menu");
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", TR("How far the analysis of the game goes."));
-        if (ImGui::BeginPopup("##review_ceiling_menu")) {
-            ImGui::TextDisabled("%s", TR("Refine the analysis of the game up to"));
-            for (const int64_t ceiling : {int64_t{320}, int64_t{1280}, int64_t{5120}, int64_t{20480}, int64_t{0}}) {
-                const auto label =
-                    ceiling > 0 ? trf("{} per position", ui::formatClock(ceiling)) : std::string(TR("until stopped"));
-                if (ImGui::MenuItem(label.c_str(), nullptr, b.settings.review_ceiling_ms == ceiling)) {
-                    b.settings.review_ceiling_ms = ceiling;
-                    saveBoardSettings();
-                }
-            }
-            ImGui::EndPopup();
-        }
-        ImGui::SameLine(0, px(4));
-        ImGui::TextDisabled("G");
-        ImGui::SameLine();
-        if (ui::iconButton("board_analyse", b.analysing ? ui::Icon::Stop : ui::Icon::Analyse, analyse))
-            setBoardAnalysis(!b.analysing);
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", TR("A: an engine of the library analyses the position."));
-        ImGui::SameLine(0, px(4));
-        ImGui::TextDisabled("A");
     }
 
     // Keys, unless a text field has them.
@@ -1460,8 +1420,13 @@ void App::drawBoardAnalysis() {
     const auto board = boardAt(b.game, b.chess960, b.ply);
 
     ui::beginCard("board_analysis");
+    if (ui::iconButton("board_analyse", b.analysing ? ui::Icon::Stop : ui::Icon::Analyse,
+                       b.analysing ? TR("Stop the analysis") : TR("Analyse")))
+        setBoardAnalysis(!b.analysing);
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", TR("A: an engine of the library analyses the position."));
+    ImGui::SameLine(0, px(4));
     ImGui::AlignTextToFramePadding();
-    ImGui::TextUnformatted(TR("Analysis"));
+    ImGui::TextDisabled("A");
     ImGui::SameLine();
     // The engine, among those of the library.
     ImGui::SetNextItemWidth(px(170));
@@ -1581,9 +1546,13 @@ void App::drawBoardAnalysis() {
         ImGui::TextWrapped("%s", a.error().c_str());
         ImGui::PopStyleColor();
     } else if (!a.active()) {
+        ImGui::PushTextWrapPos(0.0f);
         ImGui::TextDisabled("%s", TR("Press A, or Analyse, for the engine's best moves here."));
+        ImGui::PopTextWrapPos();
     } else if (!hasMoves(board)) {
+        ImGui::PushTextWrapPos(0.0f);
         ImGui::TextDisabled("%s", TR("The game is over in this position: go back in its moves to analyse it."));
+        ImGui::PopTextWrapPos();
     } else if (a.state() == Analyser::State::Starting) {
         ImGui::TextDisabled("%s", trf("Starting {}…", a.engine()).c_str());
     } else {
@@ -2270,6 +2239,15 @@ std::string App::boardGraphTip(int ply) const {
     return tip;
 }
 
+std::string App::reviewCeilingText(int64_t ceiling) {
+    return ceiling > 0 ? trf("{} per position", ui::formatClock(ceiling)) : std::string(TR("until stopped"));
+}
+
+void App::setReviewCeiling(int64_t ceiling) {
+    board_.settings.review_ceiling_ms = ceiling;
+    saveBoardSettings();
+}
+
 void App::drawBoardGraph(float height) {
     auto& b = board_;
     if (height <= 0) return;
@@ -2331,7 +2309,12 @@ void App::drawBoardGraph(float height) {
         draw.action_tip =
             TR("G: stop the analysis of the game. Its passes done are kept, and it goes on from there "
                "next time.");
-    } else if (!b.reviewing() && draw.can_add) {
+    } else if (b.reviewing()) {  // another game's, still going
+        draw.action = TR("Stop the game's analysis");
+        draw.action_tip =
+            TR("G: stop the analysis of the game. Its passes done are kept, and it goes on from there "
+               "next time.");
+    } else if (draw.can_add) {
         bool more = false;
         for (const auto& r : b.reviews) more |= r.passes > 0 && r.passes < reviewPasses(b.settings.review_ceiling_ms);
         draw.action     = more ? TR("Continue the analysis") : b.reviews.empty() ? TR("Analyse the game") : nullptr;
@@ -2339,11 +2322,22 @@ void App::drawBoardGraph(float height) {
             TR("G: the analysis engine goes through every position of the game, in the background, "
                "then again for longer at each pass: the graph comes at once and sharpens.");
     }
+    draw.action_key = draw.action ? "G" : nullptr;
+    if (draw.can_add || draw.action) draw.menu_tip = TR("How far the analysis of the game goes.");
     const auto ev = drawGameGraph("##board_graph", graph, b.settings.graph, draw,
                                   ImVec2(ImGui::GetContentRegionAvail().x, ImGui::GetContentRegionAvail().y));
     if (ev.go_to >= 0) showBoardLine(-1, ev.go_to);
     if (ev.view_changed) saveBoardSettings();
-    if (ev.action) running ? cancelGameReview() : startGameReview();
+    if (ev.action) b.reviewing() ? cancelGameReview() : startGameReview();
+    if (ev.menu) ImGui::OpenPopup("##review_ceiling_menu");
+    if (ImGui::BeginPopup("##review_ceiling_menu")) {
+        ImGui::TextDisabled("%s", TR("Refine the analysis of the game up to"));
+        for (const int64_t ceiling : REVIEW_CEILINGS) {
+            if (ImGui::MenuItem(reviewCeilingText(ceiling).c_str(), nullptr, b.settings.review_ceiling_ms == ceiling))
+                setReviewCeiling(ceiling);
+        }
+        ImGui::EndPopup();
+    }
     if (ev.judge >= 0 && static_cast<std::size_t>(ev.judge) < reviews.size())
         judgeWith(reviews[static_cast<std::size_t>(ev.judge)]->engine);
     if (ev.remove >= 0 && static_cast<std::size_t>(ev.remove) < reviews.size())

@@ -398,11 +398,25 @@ GraphEvents drawGameGraph(const char* id, const GameGraph& g, GraphView& view, c
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(px(8), ImGui::GetStyle().FramePadding.y));
     // The tabs that fit; the others in a menu, the one shown always among the tabs.
     std::vector<int> tabs, more;
+    std::string progress = d.progress;
+    // The arrow of the action's menu and its key.
+    const float menu_w = (d.menu_tip ? ImGui::GetFrameHeight() + ImGui::GetStyle().ItemSpacing.x : 0.0f) +
+                         (d.action_key ? ImGui::CalcTextSize(d.action_key).x + ImGui::GetStyle().ItemSpacing.x : 0.0f);
     {
+        // A progress too long for the header is cut, whole in its tooltip: the buttons after it stay in the card.
+        const float least = ImGui::CalcTextSize(graphChartName(view.chart)).x + px(18) + ImGui::GetFrameHeight() * 2 +
+                            px(16) + (d.action ? ImGui::CalcTextSize(d.action).x + px(24) : 0.0f) + menu_w;
+        const float rest  = width - least - px(10);
+        while (!progress.empty() && ImGui::CalcTextSize((progress + "…").c_str()).x > rest) {
+            do progress.pop_back();
+            while (!progress.empty() && (static_cast<unsigned char>(progress.back()) & 0xC0) == 0x80);
+            if (!progress.empty() && static_cast<unsigned char>(progress.back()) >= 0xC0) progress.pop_back();
+        }
+        if (progress.size() < d.progress.size() && !progress.empty()) progress += "…";
         const float room = width - ImGui::GetFrameHeight() - px(8) -
-                           (d.progress.empty() ? 0.0f : ImGui::CalcTextSize(d.progress.c_str()).x + px(10)) -
-                           (d.action ? ImGui::CalcTextSize(d.action).x + px(24) : 0.0f) - ImGui::GetFrameHeight() -
-                           px(8);
+                           (progress.empty() ? 0.0f : ImGui::CalcTextSize(progress.c_str()).x + px(10)) -
+                           (d.action ? ImGui::CalcTextSize(d.action).x + px(24) : 0.0f) - menu_w -
+                           ImGui::GetFrameHeight() - px(8);
         float used       = 0;
         const auto tab_w = [&](int c) {
             return ImGui::CalcTextSize(graphChartName(static_cast<GraphChart>(c))).x + px(16) + px(2);
@@ -504,19 +518,30 @@ GraphEvents drawGameGraph(const char* id, const GameGraph& g, GraphView& view, c
     ImGui::PopStyleVar();
     {
         const float fold_w = ImGui::GetFrameHeight();
-        const float prog_w = d.progress.empty() ? 0.0f : ImGui::CalcTextSize(d.progress.c_str()).x + px(10);
+        const float prog_w = progress.empty() ? 0.0f : ImGui::CalcTextSize(progress.c_str()).x + px(10);
         const float act_w =
             d.action ? ImGui::CalcTextSize(d.action).x + ImGui::GetStyle().FramePadding.x * 2 + px(8) : 0.0f;
-        ImGui::SameLine(
-            std::max(ImGui::GetCursorPosX(), top.x - ImGui::GetWindowPos().x + width - fold_w - prog_w - act_w));
-        if (!d.progress.empty()) {
+        ImGui::SameLine(std::max(ImGui::GetCursorPosX(),
+                                 top.x - ImGui::GetWindowPos().x + width - fold_w - prog_w - act_w - menu_w));
+        if (!progress.empty()) {
             ImGui::AlignTextToFramePadding();
-            ImGui::TextDisabled("%s", d.progress.c_str());
+            ImGui::TextDisabled("%s", progress.c_str());
+            if (progress != d.progress && ImGui::IsItemHovered()) ImGui::SetTooltip("%s", d.progress.c_str());
             ImGui::SameLine();
         }
         if (d.action) {
             if (ImGui::SmallButton(d.action)) ev.action = true;
             if (d.action_tip && ImGui::IsItemHovered()) ImGui::SetTooltip("%s", d.action_tip);
+            ImGui::SameLine();
+        }
+        if (d.menu_tip) {
+            if (ImGui::ArrowButton("##action_menu", ImGuiDir_Down)) ev.menu = true;
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", d.menu_tip);
+            ImGui::SameLine();
+        }
+        if (d.action_key) {
+            ImGui::AlignTextToFramePadding();
+            ImGui::TextDisabled("%s", d.action_key);
             ImGui::SameLine();
         }
         if (ImGui::ArrowButton("##fold", view.folded ? ImGuiDir_Down : ImGuiDir_Up)) {

@@ -408,6 +408,11 @@ class App {
     [[nodiscard]] int boardTablebasePly() const;  // the first position they know, -1 none
     void drawPlayerStrip(chess::Color side, float size, const std::vector<std::optional<int64_t>>& clocks);
     void drawBoardGraph(float height);  // the game graph card, under the moves
+    // How far the analysis of the game goes (#207), in time per position, 0 until stopped: the choices of the graph's
+    // menu and of the command palette.
+    static constexpr std::array<int64_t, 5> REVIEW_CEILINGS{320, 1280, 5120, 20480, 0};
+    [[nodiscard]] static std::string reviewCeilingText(int64_t ceiling);
+    void setReviewCeiling(int64_t ceiling);
     [[nodiscard]] float boardGraphHeight() const;
     [[nodiscard]] std::string boardGraphTip(int ply) const;  // the graph's tooltip at a position
     void pollBoard();  // every frame: the analysis follows the board while the page is shown

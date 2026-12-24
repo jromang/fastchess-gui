@@ -624,10 +624,10 @@ do `[%clk]` dos lances quando a partida os tem; senão, são reconstruídos a pa
 `10+0.1`: segundos e incremento) e do tempo de cada lance, os lances de livro não gastando nenhum.
 
 ### A análise
-<!-- en: the-analysis 1e6120de -->
+<!-- en: the-analysis 67c520ff -->
 
-Um engine da biblioteca analisa a posição mostrada e acompanha o tabuleiro. O cartão mostra o engine dela, depois um
-botão com *Threads*, *Hash* (0: o do próprio engine) e *Linhas* (MultiPV), que um clique abre: as configurações
+Um engine da biblioteca analisa a posição mostrada e acompanha o tabuleiro. O cartão começa com
+*Analisar* (A) e depois mostra o engine dela e um botão com *Threads*, *Hash* (0: o do próprio engine) e *Linhas* (MultiPV), que um clique abre: as configurações
 próprias da análise, guardadas para a próxima vez, que não alteram nem o engine da biblioteca nem nenhum torneio (os
 outros valores de opções da biblioteca são enviados como uma partida os envia). À direita, as threads que a página
 Tabuleiro usa, entre as da máquina, na cor de aviso enquanto um torneio roda (a dica diz quantas threads as partidas
@@ -652,12 +652,12 @@ próxima busca, com sua tabela hash (e a memória de GPU de um engine de rede ne
 do engine, *Descarregar o engine* (também na paleta de comandos), o encerra, e também o da ameaça.
 
 ### Analisar uma partida inteira
-<!-- en: analysing-a-whole-game a7e6166c -->
+<!-- en: analysing-a-whole-game ad3a3eb2 -->
 
-**Analisar a partida** (G, nas ferramentas da página ou no cabeçalho do gráfico) faz o engine de análise (as threads e
+**Analisar a partida** (G, no cabeçalho do gráfico) faz o engine de análise (as threads e
 o hash dele, uma linha) analisar cada posição da partida em segundo plano, primeiro por 20 ms cada uma, depois de novo
 por quatro vezes mais tempo a cada passada (80 ms, 0,3 s, 1,3 s, 5 s…), até o tempo escolhido com a seta ao lado do
-botão (0,3 s, 1,3 s, 5 s, 20 s por posição, ou *até ser parado*): o gráfico chega em um ou dois segundos e fica mais
+botão ou na paleta de comandos (0,3 s, 1,3 s, 5 s, 20 s por posição, ou *até ser parado*): o gráfico chega em um ou dois segundos e fica mais
 nítido a cada passada. As posições vão da última à primeira, o que deixa o hash do engine guardar o que vem depois de
 uma posição (medido: cerca de 16 % mais perto de buscas longas do que da primeira à última, pelo mesmo tempo),
 começando pela posição do tabuleiro. O cabeçalho do gráfico indica a passada, o tempo por posição e o progresso, e uma

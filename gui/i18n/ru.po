@@ -629,9 +629,6 @@ msgstr "Анализировать показанную партию"
 msgid "Analysed by {}, {} per position."
 msgstr "Проанализирована {}, {} на позицию."
 
-msgid "Analysis"
-msgstr "Анализ"
-
 msgid "Analysis ({}): {}"
 msgstr "Анализ ({}): {}"
 
@@ -2102,9 +2099,6 @@ msgstr "G: остановить анализ партии. Завершённы�
 msgid "G: the analysis engine goes through every position of the game, in the background, then again for longer at each pass: the graph comes at once and sharpens."
 msgstr "G: движок анализа проходит по каждой позиции партии в фоне, затем снова, дольше с каждым проходом: график появляется сразу и уточняется."
 
-msgid "G: the analysis engine goes through every position of the game, in the background, then again for longer at each pass: the graph comes at once and sharpens. Its inaccuracies, mistakes and blunders are marked."
-msgstr "G: движок анализа проходит по каждой позиции партии в фоне, затем снова, дольше с каждым проходом: график появляется сразу и уточняется. Неточности, ошибки и грубые ошибки отмечаются."
-
 msgid "GPUs"
 msgstr "GPU"
 
@@ -3259,9 +3253,6 @@ msgstr "Когда он сыграет два турнира."
 
 msgid "Once its two games are played, a pair with a game flagged is voided (its games stay in the PGN files and the journal) and played again from an opening at the end of the book, which the tournament would play last; at most {} times for one pair."
 msgstr "Когда обе её партии сыграны, пара с отмеченной партией аннулируется (её партии остаются в файлах PGN и в журнале) и переигрывается из дебюта в конце книги, который турнир сыграл бы последним; не больше {} раз для одной пары."
-
-msgid "Once the game is over."
-msgstr "Когда партия закончится."
 
 msgid "One after the other, not while a tournament plays. Not the inactive ones."
 msgstr "По очереди и не во время турнира. Кроме неактивных."

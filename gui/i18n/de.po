@@ -622,9 +622,6 @@ msgstr "Die gezeigte Partie analysieren"
 msgid "Analysed by {}, {} per position."
 msgstr "Analysiert von {}, {} pro Stellung."
 
-msgid "Analysis"
-msgstr "Analyse"
-
 msgid "Analysis ({}): {}"
 msgstr "Analyse ({}): {}"
 
@@ -2095,9 +2092,6 @@ msgstr "G: die Analyse der Partie anhalten. Ihre fertigen Durchgänge bleiben er
 msgid "G: the analysis engine goes through every position of the game, in the background, then again for longer at each pass: the graph comes at once and sharpens."
 msgstr "G: Die Analyse-Engine geht jede Stellung der Partie im Hintergrund durch, dann bei jedem Durchgang länger: Die Grafik ist sofort da und wird schärfer."
 
-msgid "G: the analysis engine goes through every position of the game, in the background, then again for longer at each pass: the graph comes at once and sharpens. Its inaccuracies, mistakes and blunders are marked."
-msgstr "G: Die Analyse-Engine geht jede Stellung der Partie im Hintergrund durch, dann bei jedem Durchgang länger: Die Grafik ist sofort da und wird schärfer. Ungenauigkeiten, Fehler und grobe Fehler werden markiert."
-
 msgid "GPUs"
 msgstr "GPUs"
 
@@ -3247,9 +3241,6 @@ msgstr "Sobald sie zwei Turniere gespielt hat."
 
 msgid "Once its two games are played, a pair with a game flagged is voided (its games stay in the PGN files and the journal) and played again from an opening at the end of the book, which the tournament would play last; at most {} times for one pair."
 msgstr "Sind ihre beiden Partien gespielt, wird ein Paar mit einer markierten Partie annulliert (seine Partien bleiben in den PGN-Dateien und im Journal) und von einer Eröffnung am Ende des Buchs neu gespielt, die das Turnier zuletzt spielen würde; höchstens {}-mal für ein Paar."
-
-msgid "Once the game is over."
-msgstr "Sobald die Partie vorbei ist."
 
 msgid "One after the other, not while a tournament plays. Not the inactive ones."
 msgstr "Einer nach dem anderen, nicht während ein Turnier läuft. Nicht die inaktiven."

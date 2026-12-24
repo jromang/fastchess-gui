@@ -636,10 +636,10 @@ suo tag `TimeControl` (`300+2`, `10+0.1`: secondi e incremento) e dal tempo di o
 ne consumino.
 
 ### Analisi
-<!-- en: the-analysis 1e6120de -->
+<!-- en: the-analysis 67c520ff -->
 
-Un motore della libreria analizza la posizione mostrata e segue la scacchiera. La scheda mostra il suo motore, poi un
-pulsante con i suoi *Threads*, *Hash* (0: quello del motore) e *Linee* (MultiPV), che un clic apre: le impostazioni
+Un motore della libreria analizza la posizione mostrata e segue la scacchiera. La scheda inizia con
+*Analizza* (A), poi mostra il suo motore e un pulsante con i suoi *Threads*, *Hash* (0: quello del motore) e *Linee* (MultiPV), che un clic apre: le impostazioni
 proprie dell'analisi, conservate per la volta successiva, che non cambiano né il motore della libreria né alcun torneo
 (gli altri valori delle opzioni della libreria vengono inviati come li invia una partita). A destra, i thread che la
 pagina Scacchiera usa su quelli della macchina, nel colore di avviso mentre un torneo è in corso (il suo tooltip dice
@@ -664,12 +664,12 @@ la ricerca successiva, con la sua tabella hash (e la memoria GPU di un motore a 
 accanto al motore, *Scarica il motore* (anche nella tavolozza dei comandi), lo termina, insieme a quello della minaccia.
 
 ### Analizzare una partita intera
-<!-- en: analysing-a-whole-game a7e6166c -->
+<!-- en: analysing-a-whole-game ad3a3eb2 -->
 
-**Analizza la partita** (G, negli strumenti della pagina o nell'intestazione del grafico) fa analizzare al motore
+**Analizza la partita** (G, nell'intestazione del grafico) fa analizzare al motore
 dell'analisi (i suoi thread e il suo hash, una linea) ogni posizione della partita in background, prima per 20 ms
 ciascuna, poi di nuovo quattro volte più a lungo a ogni passaggio (80 ms, 0.3 s, 1.3 s, 5 s…), fino al tempo scelto con
-la freccia accanto al pulsante (0.3 s, 1.3 s, 5 s, 20 s per posizione, o *fino all'arresto*): il grafico compare in un
+la freccia accanto al pulsante o nella tavolozza dei comandi (0.3 s, 1.3 s, 5 s, 20 s per posizione, o *fino all'arresto*): il grafico compare in un
 secondo o due e si affina a ogni passaggio. Le posizioni vanno dall'ultima alla prima, così l'hash del motore conserva
 ciò che viene dopo una posizione (misurato: circa il 16 % più vicino alle ricerche lunghe che dalla prima all'ultima, a
 parità di tempo), con la posizione sulla scacchiera per prima. L'intestazione del grafico indica il passaggio, il tempo

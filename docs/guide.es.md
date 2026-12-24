@@ -638,10 +638,10 @@ de su etiqueta `TimeControl` (`300+2`, `10+0.1`: segundos e incremento) y del ti
 jugadas de libro consuman ninguno.
 
 ### El análisis
-<!-- en: the-analysis 1e6120de -->
+<!-- en: the-analysis 67c520ff -->
 
-Un motor de la biblioteca busca en la posición mostrada y sigue al tablero. La tarjeta muestra su motor y luego un
-botón con sus *Threads*, su *Hash* (0: el del motor) y sus *Líneas* (MultiPV), que se abre con un clic: los ajustes
+Un motor de la biblioteca busca en la posición mostrada y sigue al tablero. La tarjeta empieza por
+*Analizar* (A) y muestra luego su motor y un botón con sus *Threads*, su *Hash* (0: el del motor) y sus *Líneas* (MultiPV), que se abre con un clic: los ajustes
 propios del análisis, que se conservan para la próxima vez y no cambian ni el motor de la biblioteca ni ningún torneo
 (los demás valores de opciones de la biblioteca se envían como los envía una partida). A la derecha, los hilos que usa
 la página Tablero de los de la máquina, en el color de aviso mientras se juega un torneo (su descripción emergente
@@ -666,12 +666,12 @@ la siguiente búsqueda, con su tabla hash (y la memoria de GPU de un motor de re
 al motor, *Descargar el motor* (también en la paleta de comandos), lo cierra, y también el de la amenaza.
 
 ### Analizar una partida entera
-<!-- en: analysing-a-whole-game a7e6166c -->
+<!-- en: analysing-a-whole-game ad3a3eb2 -->
 
-**Analizar la partida** (G, en las herramientas de la página o en la cabecera del gráfico) hace que el motor de
+**Analizar la partida** (G, en la cabecera del gráfico) hace que el motor de
 análisis (sus hilos y su hash, una línea) busque en cada posición de la partida en segundo plano, primero 20 ms cada
 una, luego de nuevo cuatro veces más en cada pasada (80 ms, 0,3 s, 1,3 s, 5 s…), hasta el tiempo elegido con la flecha
-junto al botón (0,3 s, 1,3 s, 5 s, 20 s por posición, o *hasta que lo detengas*): el gráfico aparece en un segundo o
+junto al botón o en la paleta de comandos (0,3 s, 1,3 s, 5 s, 20 s por posición, o *hasta que lo detengas*): el gráfico aparece en un segundo o
 dos y se afina en cada pasada. Las posiciones van de la última a la primera, lo que permite que el hash del motor
 guarde lo que viene después de una posición (medido: alrededor de un 16 % más cerca de las búsquedas largas que de la
 primera a la última, con el mismo tiempo), empezando por la posición del tablero. La cabecera del gráfico indica la
