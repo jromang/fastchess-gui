@@ -652,8 +652,8 @@ Under the moves, about the move shown: what the engine that played it said (its 
 nodes, speed, tablebase hits, as the PGN has them), the line it expected after it, each analysis's verdict (the share
 of the winning chances lost, the judgement, the best move and its score), and with the tablebases the result after the
 move and whether the move kept the one before it. *Show* lays a line on the board without touching the game: the
-position after it, the board framed, what it is written over it; Esc, a click on the board or a move through the game
-brings the game back. On the board, the move's judgement is a badge on its square, and the reply its engine expected
+position after it, the board framed, what it is written over it. ← → Home End and the buttons under the board then go through
+the line; Esc, a click on the board or a move clicked in the game brings the game back. On the board, the move's judgement is a badge on its square, and the reply its engine expected
 a dashed arrow.
 
 ### Variations

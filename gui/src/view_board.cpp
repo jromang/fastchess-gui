@@ -606,6 +606,20 @@ void App::boardPointer(const chess::Board& board, std::optional<chess::Square> p
     }
 }
 
+void App::stepBoard(NavStep step, int total) {
+    auto& b = board_;
+    if (step == NavStep::None) return;
+    if (!b.preview || b.preview->hover) {
+        b.ply = stepPly(step, b.ply, total);
+        return;
+    }
+    // Through the line shown, from the position it starts from to its last; the game stays where it is.
+    auto& p        = *b.preview;
+    const auto at  = boardAt(b.game, b.chess960, std::clamp(p.ply, 0, static_cast<int>(b.game.moves.size())));
+    const int last = static_cast<int>(legalPrefix(at, p.moves, p.moves.size()).size());
+    p.moves_played = stepPly(step, p.moves_played < 0 ? last : std::min(p.moves_played, last), last);
+}
+
 void App::drawBoardPage() {
     loadBoardSettings();
     auto& b = board_;
@@ -702,7 +716,7 @@ void App::drawBoardPage() {
     if (b.preview && !b.preview->hover && b.preview->at != b.ply) b.preview.reset();
     if (keys && !b.editor) {
         const int before = b.ply;
-        b.ply = stepPly(navKeys(b.flip), b.ply, total);
+        stepBoard(navKeys(b.flip), total);
         if (b.ply != before) b.preview.reset();
         if (ImGui::IsKeyPressed(ImGuiKey_Escape)) {
             if (b.preview)
@@ -1289,9 +1303,13 @@ void App::drawBoardColumn(float size) {
 
     // A line shown on the board instead of the game: its last position, framed.
     std::optional<LineBoard> line_board;
+    int line_ply = 0, line_total = 0;
     if (b.preview) {
-        auto at = boardAt(b.game, b.chess960, std::clamp(b.preview->ply, 0, static_cast<int>(b.game.moves.size())));
-        const auto moves = legalPrefix(at, b.preview->moves, b.preview->moves.size());
+        auto at    = boardAt(b.game, b.chess960, std::clamp(b.preview->ply, 0, static_cast<int>(b.game.moves.size())));
+        auto moves = legalPrefix(at, b.preview->moves, b.preview->moves.size());
+        line_total = static_cast<int>(moves.size());
+        line_ply   = b.preview->moves_played < 0 ? line_total : std::min(b.preview->moves_played, line_total);
+        moves.resize(static_cast<std::size_t>(line_ply));
         for (const auto& mv : moves) at.makeMove(mv);
         line_board.emplace(at);
         const float bar  = decor.eval_white;  // kept: the board does not move
@@ -1336,8 +1354,9 @@ void App::drawBoardColumn(float size) {
     // What the line is, over the board.
     if (line_board && b.preview) {
         auto* dl = ImGui::GetWindowDrawList();
-        const auto label =
-            b.preview->label + (b.preview->hover ? "" : "  ·  " + std::string(TR("Esc or a click: the game")));
+        const auto label = b.preview->label + (b.preview->hover ? ""
+                                                                : fmt::format("  ·  {}/{}  ·  {}", line_ply, line_total,
+                                                                              TR("Esc or a click: the game")));
         const ImVec2 ts = ImGui::CalcTextSize(label.c_str());
         const ImVec2 p0(top.x + evalBarSpace(size) + px(8), top.y + px(8));
         dl->AddRectFilled(p0, ImVec2(p0.x + ts.x + px(16), p0.y + ts.y + px(8)), IM_COL32(20, 24, 32, 215), px(6));
@@ -1384,8 +1403,11 @@ void App::drawBoardColumn(float size) {
     if (setup_.nav_buttons || (live && b.ply < total)) {
         const float copy = ImGui::CalcTextSize(TR("Copy FEN")).x + ImGui::GetStyle().FramePadding.x * 2 +
                            ImGui::GetStyle().ItemSpacing.x;
-        const auto click = drawBoardNav("##board_nav", b.ply, total, b.flip, setup_.nav_buttons, live, size - copy);
-        b.ply            = stepPly(click.step, b.ply, total);
+        // A line shown on the board: the buttons go through it, as the keys do.
+        const bool line  = b.preview && !b.preview->hover;
+        const auto click = drawBoardNav("##board_nav", line ? line_ply : b.ply, line ? line_total : total, b.flip,
+                                        setup_.nav_buttons, live && !line, size - copy);
+        stepBoard(click.step, total);
         if (click.hide) {
             setup_.nav_buttons = false;
             saveSetupSoon();

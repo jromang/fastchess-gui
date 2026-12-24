@@ -724,14 +724,15 @@ y lo que dijo cada motor; un clic o un arrastre lleva a la jugada. Un clic en un
 muestra; la flecha de la derecha pliega el gráfico.
 
 ### Esta jugada
-<!-- en: this-move a4a908f8 -->
+<!-- en: this-move 41d426ac -->
 
 Bajo las jugadas, sobre la jugada mostrada: lo que dijo el motor que la jugó (su puntuación, profundidad y seldepth,
 tiempo, nodos, velocidad, accesos a tablas de finales, según los tenga el PGN), la línea que esperaba tras ella, el
 veredicto de cada análisis (la parte de las probabilidades de ganar perdida, el juicio, la mejor jugada y su
 puntuación), y con las tablas de finales el resultado tras la jugada y si la jugada conservó el de antes. *Mostrar*
 pone una línea en el tablero sin tocar la partida: la posición tras ella, el tablero enmarcado, lo que es, escrito
-encima; Esc, un clic en el tablero o un paso por la partida devuelven la partida. En el tablero, el juicio de la jugada
+encima. ← → Inicio Fin y los botones bajo el tablero recorren entonces la línea; Esc, un clic en el tablero o en una
+jugada de la partida devuelven la partida. En el tablero, el juicio de la jugada
 es una insignia en su casilla, y la respuesta que esperaba su motor, una flecha discontinua.
 
 ### Variantes

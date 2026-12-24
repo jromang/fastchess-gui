@@ -710,14 +710,15 @@ disse; um clique ou um arrasto vai até o lance. Um clique numa curva na legenda
 recolhe o gráfico.
 
 ### Este lance
-<!-- en: this-move a4a908f8 -->
+<!-- en: this-move 41d426ac -->
 
 Sob os lances, sobre o lance mostrado: o que disse o engine que o jogou (a pontuação, a profundidade e a seldepth, o
 tempo, os nós, a velocidade, os acessos às tablebases, como o PGN os tem), a linha que ele esperava depois do lance, o
 veredito de cada análise (a parte das chances de vitória perdida, o julgamento, o melhor lance e a pontuação dele) e,
 com as tablebases, o resultado depois do lance e se o lance manteve o de antes. *Mostrar* põe uma linha no tabuleiro
-sem mexer na partida: a posição depois dela, o tabuleiro enquadrado e, por cima dele, o que ela é; Esc, um clique no
-tabuleiro ou um lance percorrido na partida traz a partida de volta. No tabuleiro, o julgamento do lance é um selo na
+sem mexer na partida: a posição depois dela, o tabuleiro enquadrado e, por cima dele, o que ela é. ← → Home End e os
+botões sob o tabuleiro percorrem então a linha; Esc, um clique no tabuleiro ou em um lance da partida traz a partida
+de volta. No tabuleiro, o julgamento do lance é um selo na
 casa dele, e a resposta que o engine dele esperava, uma seta tracejada.
 
 ### Variantes

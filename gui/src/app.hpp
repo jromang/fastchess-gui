@@ -389,6 +389,8 @@ class App {
     void saveConsoleLog(const std::string& path);
 
     // The Board page (view_board.cpp): a game or a position, and its analysis.
+    // The first, previous, next or last position of the game, or of the line shown on the board instead (#208).
+    void stepBoard(NavStep step, int total);
     void drawBoardPage();
     void drawBoardColumn(float size);  // the board, the buttons under it
     void drawBoardAnalysis();

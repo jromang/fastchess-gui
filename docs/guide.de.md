@@ -739,14 +739,15 @@ die Maus darüber, nennt die Grafik den Zug und was jede Engine sagte; ein Klick
 Klick auf eine Kurve in der Legende blendet sie aus oder ein; der Pfeil rechts klappt die Grafik ein.
 
 ### Dieser Zug
-<!-- en: this-move a4a908f8 -->
+<!-- en: this-move 41d426ac -->
 
 Unter den Zügen, zum gezeigten Zug: was die Engine, die ihn gespielt hat, sagte (ihre Bewertung, Tiefe und seldepth,
 Zeit, Knoten, Geschwindigkeit, Tablebase-Treffer, so wie das PGN sie hat), die Linie, die sie danach erwartete, der
 Befund jeder Analyse (der Anteil der verlorenen Gewinnchancen, das Urteil, der beste Zug und seine Bewertung), und mit
 den Tablebases das Ergebnis nach dem Zug und ob der Zug das vorherige gehalten hat. *Zeigen* legt eine Linie auf das
-Brett, ohne die Partie zu berühren: die Stellung danach, das Brett umrahmt, darüber geschrieben, was es ist; Esc, ein
-Klick auf das Brett oder ein Schritt durch die Partie holt die Partie zurück. Auf dem Brett ist das Urteil über den
+Brett, ohne die Partie zu berühren: die Stellung danach, das Brett umrahmt, darüber geschrieben, was es ist. ← → Pos1
+Ende und die Knöpfe unter dem Brett gehen dann durch die Linie; Esc, ein Klick auf das Brett oder auf einen Zug der
+Partie holt die Partie zurück. Auf dem Brett ist das Urteil über den
 Zug ein Abzeichen auf seinem Feld, und die Antwort, die seine Engine erwartete, ein gestrichelter Pfeil.
 
 ### Varianten

@@ -737,15 +737,15 @@ moteur a dit ; un clic ou un glissement va au coup. Un clic sur une courbe dans 
 flèche à droite replie le graphe.
 
 ### Ce coup
-<!-- en: this-move a4a908f8 -->
+<!-- en: this-move 41d426ac -->
 
 Sous les coups, à propos du coup affiché : ce qu'a dit le moteur qui l'a joué (son score, sa profondeur et sa
 seldepth, son temps, ses nœuds, sa vitesse, ses accès aux tables, tels que le PGN les a), la ligne qu'il attendait
 après lui, le verdict de chaque analyse (la part des chances de gain perdue, le jugement, le meilleur coup et son
 score), et avec les tables de finales le résultat après le coup et si le coup a gardé celui d'avant. *Afficher* pose
 une ligne sur l'échiquier sans toucher à la partie : la position après elle, l'échiquier encadré, et par-dessus ce
-qu'est cette ligne ; Échap, un clic sur l'échiquier ou un déplacement dans la partie ramène la partie. Sur
-l'échiquier, le jugement du coup est un badge sur sa case, et la réponse que son moteur attendait une flèche en
+qu'est cette ligne. ← → Début Fin et les boutons sous l'échiquier parcourent alors la ligne ; Échap, un clic sur
+l'échiquier ou sur un coup de la partie ramène la partie. Sur l'échiquier, le jugement du coup est un badge sur sa case, et la réponse que son moteur attendait une flèche en
 pointillés.
 
 ### Variantes

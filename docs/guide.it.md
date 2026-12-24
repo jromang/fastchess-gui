@@ -722,14 +722,15 @@ che ha detto ogni motore; un clic o un trascinamento va alla mossa. Un clic su u
 mostra; la freccia a destra chiude il grafico.
 
 ### Questa mossa
-<!-- en: this-move a4a908f8 -->
+<!-- en: this-move 41d426ac -->
 
 Sotto le mosse, sulla mossa mostrata: ciò che ha detto il motore che l'ha giocata (il suo punteggio, profondità e
 seldepth, tempo, nodi, velocità, accessi alle tablebase, come li ha il PGN), la linea che si aspettava dopo di essa, il
 verdetto di ogni analisi (la quota delle probabilità di vittoria persa, il giudizio, la mossa migliore e il suo
 punteggio), e con le tablebase il risultato dopo la mossa e se la mossa ha mantenuto quello di prima. *Mostra* posa una
 linea sulla scacchiera senza toccare la partita: la posizione dopo di essa, la scacchiera incorniciata, con scritto
-sopra di che cosa si tratta; Esc, un clic sulla scacchiera o una mossa nella partita riporta la partita. Sulla
+sopra di che cosa si tratta. ← → Inizio Fine e i pulsanti sotto la scacchiera percorrono allora la linea; Esc, un
+clic sulla scacchiera o su una mossa della partita riporta la partita. Sulla
 scacchiera, il giudizio della mossa è un distintivo sulla sua casa, e la risposta che il suo motore si aspettava una
 freccia tratteggiata.
 

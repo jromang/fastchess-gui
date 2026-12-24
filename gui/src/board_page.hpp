@@ -172,6 +172,7 @@ struct BoardPreview {
     std::vector<std::string> moves;  // UCI
     std::string label;               // what it is, over the board
     bool hover = false;              // shown while the mouse is on it: gone when it leaves
+    int moves_played = -1;                 // how many of its moves are on the board; -1: all, its last position
 };
 
 struct BoardPage {
