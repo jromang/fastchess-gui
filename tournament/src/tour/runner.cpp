@@ -282,8 +282,8 @@ void Runner::play(const GameTask& task, const GameCost& cost) {
     t_task = nullptr;
     closeSettledPairs();
     // Nor did that game begin its pair: with no other game of it played or being played, the pair is closed, so that
-    // a pause holds it back again and "stop when idle" does not wait for it while its engine is set aside.
-    if (failure && !t_started) {
+    // a pause holds it back again. Given up before its engine's failure was known ("stop when idle"), it is the same.
+    if (!t_started) {
         fastchess::observer::PauseGate::instance().closeSettled([&](std::uint64_t encounter) {
             return encounter == task.encounter.index && !state_.begun(task.encounter.index);
         });

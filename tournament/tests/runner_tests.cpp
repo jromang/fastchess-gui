@@ -419,6 +419,11 @@ TEST_CASE("runner: \"stop when idle\" gives up at once a game whose engine waits
         return;
     }
 
+    // The stop comes while the engine waits for its next try, or before its first failure is known.
+    std::string before_exit;
+    SUBCASE("after its first failure") {}
+    SUBCASE("before its first failure") { before_exit = "sleep 1\n"; }
+
     const auto dir = fs::temp_directory_path() / "fcg-tour-runner-retry-idle";
     fcg::test::removeAll(dir);
     fs::create_directories(dir);
@@ -428,7 +433,7 @@ TEST_CASE("runner: \"stop when idle\" gives up at once a game whose engine waits
     const auto script  = dir / "broken.sh";
     {
         std::ofstream out(script);
-        out << "#!/bin/sh\ntouch \"" << started.string() << "\"\nexit 1\n";
+        out << "#!/bin/sh\ntouch \"" << started.string() << "\"\n" << before_exit << "exit 1\n";
     }
     fs::permissions(script, fs::perms::owner_all);
 
@@ -437,12 +442,12 @@ TEST_CASE("runner: \"stop when idle\" gives up at once a game whose engine waits
     s.participants[1].engine.cmd = script.string();
     auto state                   = TournamentState::create(dir / "t", s);
 
-    // As the GUI does: stops once no game runs and no pair waits for its second game.
+    // As the GUI does: stops once no game runs.
     std::thread stopper([&] {
         while (!fs::exists(started)) std::this_thread::sleep_for(10ms);
         auto& gate = fastchess::observer::PauseGate::instance();
         gate.stopWhenIdle();
-        while (gate.running() > 0 || gate.openPairs() > 0) std::this_thread::sleep_for(10ms);
+        while (gate.running() > 0) std::this_thread::sleep_for(10ms);
         fastchess::atomic::stop = true;
     });
     const auto begun = std::chrono::steady_clock::now();
@@ -452,6 +457,8 @@ TEST_CASE("runner: \"stop when idle\" gives up at once a game whose engine waits
     CHECK(error.empty());
     CHECK_FALSE(fastchess::atomic::abnormal_termination);
     CHECK(state->results().empty());
+    // The game did not begin its pair: left open, a later pause would let its games through.
+    CHECK(fastchess::observer::PauseGate::instance().openPairs() == 0);
     CHECK(std::chrono::steady_clock::now() - begun < fastchess::BaseTournament::ENGINE_START_RETRY_PAUSE);
 }
 
