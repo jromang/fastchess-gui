@@ -129,11 +129,18 @@ the [Board](#board) page and analyses it.
 
 ### Version and new versions
 
-The version is in the window title and in **Settings**, whose *Copy* puts it on the clipboard with the system, for
-a bug report. *Tell me when a new version is out* (off by default) asks GitHub for the latest release at launch, at
-most once a day and in the background; when it is newer, the home page says so, with *Download page* (the release's
-page on GitHub, in the browser), *What's new* (its notes) and *Hide* (until the next version). Nothing is downloaded
-or installed by the program, and a failure (no network, GitHub unreachable) is only written in the log.
+**Settings** shows the version. *Copy* copies it with your operating system for a bug report. Choose whether to
+check for new versions. By default Fastchess-GUI never checks. You can ask for a notification or have it download
+and install updates when you quit. Both options check GitHub at launch, at most once a day. You can check manually
+at any time, read the release notes or hide a version.
+
+The download runs in the background. Resume it after a network interruption. Fastchess-GUI verifies the signature
+and the archive before offering to restart. You can also close the program later. Installation waits for other
+windows and running tournaments, including those left in the background. Your profile, engines and books stay in
+place, including in portable mode. You can go back to the previous version in **Settings** until the next update.
+
+Automatic installation requires an official release with its file list in a writable location. Otherwise use the
+download page or your package manager. On macOS move the app to Applications first.
 
 ### Reporting a problem
 

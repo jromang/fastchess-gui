@@ -277,12 +277,22 @@ void Storage::setMachineBudget(const MachineBudget& budget) const {
 update::Settings Storage::updateSettings() const {
     const auto s = settings();
     update::Settings out;
-    out.enabled   = setting(s, "check_new_version", false);
+    // "check_new_version", the only choice before automatic updates, still says whether one is told: an earlier version reads it.
+    const auto mode = setting(s, "new_versions", std::string{});
+    out.mode      = mode == "install"                                                            ? update::Mode::Install
+                    : mode == "tell" || (mode.empty() && setting(s, "check_new_version", false)) ? update::Mode::Tell
+                                                                                                 : update::Mode::Never;
+    out.chosen    = !mode.empty() || out.mode != update::Mode::Never;
     out.checked   = setting(s, "new_version_checked", int64_t{0});
     out.dismissed = setting(s, "new_version_dismissed", std::string{});
     if (s.contains("latest_release") && s["latest_release"].is_object()) {
         try {
-            out.latest = s["latest_release"].get<update::Release>();
+            auto release = s["latest_release"].get<update::Release>();
+            // Apply the same origin restrictions to cached data as to a fresh GitHub response.
+            if (!release.url.starts_with("https://github.com/jromang/fastchess-gui/"))
+                release.url = update::RELEASES_PAGE;
+            std::erase_if(release.assets, [](const auto& a) { return !a.url.starts_with(update::DOWNLOADS); });
+            out.latest = std::move(release);
         } catch (const nlohmann::json::exception&) {
         }
     }
@@ -306,7 +316,11 @@ void Storage::setGuideSettings(const GuideSettings& guide) const {
 
 void Storage::setUpdateSettings(const update::Settings& updates) const {
     auto settings                     = this->settings();
-    settings["check_new_version"]     = updates.enabled;
+    settings["check_new_version"]     = updates.mode != update::Mode::Never;
+    if (updates.chosen)
+        settings["new_versions"] = updates.mode == update::Mode::Install ? "install"
+                                   : updates.mode == update::Mode::Tell  ? "tell"
+                                                                         : "never";
     settings["new_version_checked"]   = updates.checked;
     settings["new_version_dismissed"] = updates.dismissed;
     if (updates.latest) {

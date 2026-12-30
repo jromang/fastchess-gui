@@ -148,14 +148,20 @@ Mausrad über einer Zugliste scrollt die Liste, nie die Züge. **A** auf einem b
 der Seite [Brett](#brett) und analysiert sie.
 
 ### Version und neue Versionen
-<!-- en: version-and-new-versions 70e3e9a2 -->
+<!-- en: version-and-new-versions 90bcfb13 -->
 
-Die Version steht im Fenstertitel und in den **Einstellungen**, deren *Kopieren* sie zusammen mit dem System in die
-Zwischenablage legt, für einen Fehlerbericht. *Mir sagen, wenn eine neue Version erscheint* (standardmäßig aus) fragt
-GitHub beim Start nach der neuesten Version, höchstens einmal am Tag und im Hintergrund; ist sie neuer, sagt die
-Startseite es dir, mit *Download-Seite* (die Seite der Version auf GitHub, im Browser), *Neuerungen* (ihre Hinweise)
-und *Ausblenden* (bis zur nächsten Version). Das Programm lädt nichts herunter und installiert nichts, und ein
-Fehlschlag (kein Netz, GitHub nicht erreichbar) wird nur ins Protokoll geschrieben.
+In den **Einstellungen** können Sie die Version zusammen mit dem Betriebssystem für einen Fehlerbericht kopieren.
+Die automatische Suche ist standardmäßig aus. Sie können sich benachrichtigen lassen oder neue Versionen beim
+Beenden installieren lassen. Beide Optionen prüfen GitHub beim Start höchstens einmal täglich. Eine manuelle
+Suche ist jederzeit möglich. Sie können die Änderungen lesen oder eine Version ausblenden.
+
+Der Download läuft im Hintergrund und lässt sich nach einer Unterbrechung fortsetzen. Nach der Prüfung der
+Signatur und des Archivs können Sie neu starten oder das Programm später schließen. Die Installation wartet auf
+andere Fenster und laufende Turniere, auch im Hintergrund. Profil, Engines und Bücher bleiben auch im portablen
+Modus erhalten. Bis zum nächsten Update können Sie in den **Einstellungen** zur vorigen Version zurückkehren.
+
+Dazu brauchen Sie eine offizielle Version mit Dateiliste in einem beschreibbaren Ordner. Nutzen Sie sonst die
+Downloadseite oder den Paketmanager. Verschieben Sie die App unter macOS zuerst nach Programme.
 
 ### Ein Problem melden
 <!-- en: reporting-a-problem 3e4e5989 -->

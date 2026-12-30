@@ -696,9 +696,6 @@ msgstr "文本格式"
 msgid "Asks where to write the book, then reads the games in the background; the book is added to the library."
 msgstr "先询问开局库的保存位置，然后在后台读取对局；开局库会加入库中。"
 
-msgid "At launch, at most once a day, the program asks GitHub for its latest release; the home page tells when there is a newer one, with its notes and a link to its page. Nothing is downloaded nor installed."
-msgstr "启动时（每天最多一次），程序向 GitHub 查询其最新发布版本；有更新的版本时，主页会提示，并显示其说明和页面链接。不会下载或安装任何东西。"
-
 msgid "At least two engines: their programs, or the engine list of another program."
 msgstr "至少两个引擎：它们的程序，或其他程序的引擎列表。"
 
@@ -1290,6 +1287,9 @@ msgstr "并发"
 msgid "Concurrent games"
 msgstr "同时进行的对局"
 
+msgid "Confirm: go back to {}"
+msgstr "确认：返回 {}"
+
 msgid "Connected. Host key {}, as before."
 msgstr "已连接。主机密钥 {}，与之前相同。"
 
@@ -1538,6 +1538,15 @@ msgstr "下载页面"
 
 msgid "Download page of fastchess-gui {}"
 msgstr "fastchess-gui {} 的下载页面"
+
+msgid "Download the new versions and install them when I quit"
+msgstr "下载新版本并在退出时安装"
+
+msgid "Downloaded from GitHub in the background, checked, then installed when fastchess-gui closes."
+msgstr "在后台从 GitHub 下载，经检查后，在 Fastchess-GUI 关闭时安装。"
+
+msgid "Downloading fastchess-gui {}"
+msgstr "正在下载 Fastchess-GUI {}"
 
 msgid "Drag to reorder, or Ctrl+Up and Ctrl+Down to the top or the bottom, Alt+Up and Alt+Down by one. Ctrl or Shift click selects several; Delete removes them. ⋯, or a right click, opens a participant's own settings."
 msgstr "拖动可调整顺序，Ctrl+上/下移到最前或最后，Alt+上/下移动一位。按住 Ctrl 或 Shift 点击可多选；Delete 移除。⋯ 或右键打开参赛者自己的设置。"
@@ -2196,6 +2205,9 @@ msgstr "请填写登录用户名。"
 msgid "Gloss %.0f %%"
 msgstr "光泽 %.0f %%"
 
+msgid "Go back to {}"
+msgstr "返回 {}"
+
 msgid "Go to the engines"
 msgstr "前往引擎页"
 
@@ -2441,6 +2453,9 @@ msgstr "无法删除：{}"
 msgid "It expected"
 msgstr "预期"
 
+msgid "It goes on from where it stopped."
+msgstr "将从中断处继续下载。"
+
 msgid "It goes to the trash, from where it can be put back."
 msgstr "它会被移到回收站，可以从那里恢复。"
 
@@ -2597,6 +2612,9 @@ msgstr "保留在库中，但不出现在引擎选择列表（配置、测试集
 msgid "Kept in the profile only, never in a tournament's files or the log."
 msgstr "只保存在配置文件中，绝不写入锦标赛文件或日志。"
 
+msgid "Kept until the next update."
+msgstr "保留到下次更新。"
+
 msgid "Key file"
 msgstr "密钥文件"
 
@@ -2728,6 +2746,9 @@ msgstr "登录后报告机器的系统、线程、内存和可用空间，以及
 
 msgid "Look again"
 msgstr "重新查看"
+
+msgid "Look for a new version"
+msgstr "查找新版本"
 
 msgid "Looking for {} on {}…"
 msgstr "正在查找 {}（在 {} 上）…"
@@ -2862,6 +2883,9 @@ msgstr "回合"
 msgid "Move down"
 msgstr "下移"
 
+msgid "Move fastchess-gui to the Applications folder first."
+msgstr "请先将 Fastchess-GUI 移到“应用程序”文件夹。"
+
 msgid "Move sounds"
 msgstr "走棋声音"
 
@@ -2900,6 +2924,9 @@ msgstr "棋盘下方的导航按钮"
 
 msgid "Needs action"
 msgstr "需要处理"
+
+msgid "Never look for new versions"
+msgstr "从不查找新版本"
 
 msgid "New engine A"
 msgstr "新引擎 A"
@@ -3259,6 +3286,9 @@ msgstr "在队列中上移一位。"
 
 msgid "One port per game"
 msgstr "每局一个端口"
+
+msgid "One question to GitHub a day at most; nothing else is sent."
+msgstr "每天最多向 GitHub 查询一次；不会发送其他任何内容。"
 
 msgid "Only for the file's name, shown below, as the testers name their files."
 msgstr "仅用于下方显示的文件名，按测试者命名文件的方式。"
@@ -3948,6 +3978,9 @@ msgstr "重新启动"
 
 msgid "Restart an engine that crashes"
 msgstr "重启崩溃的引擎"
+
+msgid "Restart now"
+msgstr "立即重新启动"
 
 msgid "Restart the engine for every game"
 msgstr "每局对局都重启引擎"
@@ -4885,6 +4918,12 @@ msgstr "评估曲线已隐藏：窗口高度不够。"
 msgid "The exposure, quality, varnish and gloss as they were at first; the lighting stays."
 msgstr "恢复初始的曝光、质量、清漆和光泽；布光保持不变。"
 
+msgid "The file downloaded is damaged. It was deleted, and nothing was installed."
+msgstr "下载的文件已损坏。文件已删除，未安装任何内容。"
+
+msgid "The file downloaded is not signed by fastchess-gui. It was deleted, and nothing was installed."
+msgstr "下载的文件没有 Fastchess-GUI 的签名。文件已删除，未安装任何内容。"
+
 msgid "The file named \"portable\" beside the program keeps everything in this folder. The paths in {} are kept relative to it, so that folder can be moved or copied to another machine."
 msgstr "程序旁名为“portable”的文件让所有内容都保存在此文件夹中。{} 中的路径以相对于它的形式保存，因此该文件夹可以移动或复制到另一台机器。"
 
@@ -5079,6 +5118,12 @@ msgstr "轮到走棋的一方正在考虑的着法及其预期的应着，以将
 
 msgid "The moves of the Board page written with the pieces of the set chosen above (Nf3 becomes a knight and f3), in its moves and its analysis's lines."
 msgstr "棋盘页面的着法用上面所选棋子套装的图形书写（Nf3 写成马和 f3），包括其着法和分析的变化。"
+
+msgid "The new version could not be installed, and nothing changed: {}"
+msgstr "无法安装新版本，一切保持原样：{}"
+
+msgid "The new version could not be installed: {}"
+msgstr "无法安装新版本：{}"
 
 msgid "The next tournament starts beside those running as soon as the cores of the budget (Settings) are more than they can take, each at its concurrency."
 msgstr "一旦预算（设置）中的核心多于进行中的锦标赛按各自并发数所能占用的，下一个锦标赛就与它们同时启动。"
@@ -5446,6 +5491,9 @@ msgstr "此和棋率与此 RMS 偏差不相容。"
 msgid "This engine once more, with another book"
 msgstr "再加入一次此引擎，使用另一个开局库"
 
+msgid "This fastchess-gui does not come from an archive of its releases: it is updated the way it was installed."
+msgstr "此 Fastchess-GUI 并非来自其发布的压缩包：请按安装时的方式更新。"
+
 msgid "This game"
 msgstr "这局对局"
 
@@ -5709,6 +5757,9 @@ msgstr "直到下一个版本。"
 msgid "Up to {} engines."
 msgstr "最多 {} 个引擎。"
 
+msgid "Update"
+msgstr "更新"
+
 msgid "Update fastchess-gui"
 msgstr "更新 fastchess-gui"
 
@@ -5717,6 +5768,9 @@ msgstr "请更新显卡驱动，或在虚拟机或远程桌面的设置中开启
 
 msgid "Update {}"
 msgstr "更新 {}"
+
+msgid "Update · {}"
+msgstr "更新 · {}"
 
 msgid "Use it for the next tournament"
 msgstr "用于下一个锦标赛"
@@ -5753,9 +5807,6 @@ msgstr "清漆 %.0f %%"
 
 msgid "Version"
 msgstr "版本"
-
-msgid "Version {} is out."
-msgstr "版本 {} 已发布。"
 
 msgid "Void this game (no replay)"
 msgstr "作废这局对局（不重下）"
@@ -6153,6 +6204,9 @@ msgstr "— 作者 {}，采用 {} 许可证。"
 msgid "bye"
 msgstr "轮空"
 
+msgid "cancelled"
+msgstr "已取消"
+
 msgid "changed here since"
 msgstr "本机程序已更改"
 
@@ -6238,6 +6292,9 @@ msgstr "失败"
 msgid "fastchess-gui cannot draw its window."
 msgstr "fastchess-gui 无法绘制其窗口。"
 
+msgid "fastchess-gui cannot replace itself in {}: this folder is protected."
+msgstr "Fastchess-GUI 无法在 {} 中替换自身：该文件夹受保护。"
+
 msgid "fastchess-gui for {} {}"
 msgstr "适用于 {} {} 的 fastchess-gui"
 
@@ -6247,8 +6304,14 @@ msgstr "fastchess-gui 不在 {} 中：“安装”会把它放到那里。"
 msgid "fastchess-gui is not installed on {}: Install it from Settings > Machines."
 msgstr "{} 上未安装 fastchess-gui：请在 设置 > 机器 中安装。"
 
+msgid "fastchess-gui is up to date: {}."
+msgstr "Fastchess-GUI 已是最新：{}。"
+
 msgid "fastchess-gui not installed"
 msgstr "未安装 fastchess-gui"
+
+msgid "fastchess-gui restarts with the version before. Your profile is not touched, and this version is no longer proposed."
+msgstr "Fastchess-GUI 将以之前的版本重新启动。您的个人资料不受影响，也不会再提示当前版本。"
 
 msgid "fastchess-gui was copied to {}, but it does not start there: {}"
 msgstr "fastchess-gui 已复制到 {}，但在那里无法启动：{}"
@@ -6256,8 +6319,20 @@ msgstr "fastchess-gui 已复制到 {}，但在那里无法启动：{}"
 msgid "fastchess-gui was not asked to start this engine on a machine."
 msgstr "fastchess-gui 未被要求在机器上启动此引擎。"
 
+msgid "fastchess-gui {} could not be downloaded: {}"
+msgstr "无法下载 Fastchess-GUI {}：{}"
+
+msgid "fastchess-gui {} could not be written on the disk: {}"
+msgstr "无法将 Fastchess-GUI {} 写入磁盘：{}"
+
+msgid "fastchess-gui {} has no signed file for this system."
+msgstr "Fastchess-GUI {} 没有适用于本系统的已签名文件。"
+
 msgid "fastchess-gui {} installed in {} (protocol {})."
 msgstr "fastchess-gui {} 已安装到 {}（协议 {}）。"
+
+msgid "fastchess-gui {} is downloaded and checked."
+msgstr "Fastchess-GUI {} 已下载并通过检查。"
 
 msgid "fastchess-gui {} is in {} (protocol {})."
 msgstr "fastchess-gui {} 位于 {}（协议 {}）。"
@@ -6265,14 +6340,41 @@ msgstr "fastchess-gui {} 位于 {}（协议 {}）。"
 msgid "fastchess-gui {} is in {}, too old to run tournaments for this window: Update replaces it."
 msgstr "fastchess-gui {} 位于 {}，版本太旧，无法为本窗口运行比赛：“更新”会替换它。"
 
+msgid "fastchess-gui {} is not downloaded yet: {}."
+msgstr "Fastchess-GUI {} 尚未下载完成：{}。"
+
 msgid "fastchess-gui {} is out (this is {})."
 msgstr "fastchess-gui {} 已发布（当前为 {}）。"
+
+msgid "fastchess-gui {} is out."
+msgstr "Fastchess-GUI {} 已发布。"
+
+msgid "fastchess-gui {} is out. It cannot replace itself in {}: this folder is protected."
+msgstr "Fastchess-GUI {} 已发布。它无法在 {} 中替换自身：该文件夹受保护。"
+
+msgid "fastchess-gui {} is out. To let it update itself, close it and move fastchess-gui to the Applications folder: macOS runs it from a temporary place for now."
+msgstr "Fastchess-GUI {} 已发布。若要让它自行更新，请关闭它并将 Fastchess-GUI 移到“应用程序”文件夹：目前 macOS 从临时位置运行它。"
+
+msgid "fastchess-gui {} is ready. It will be installed after the tournament “{}”, when the program closes."
+msgstr "Fastchess-GUI {} 已就绪。将在锦标赛“{}”结束后、程序关闭时安装。"
+
+msgid "fastchess-gui {} is ready. It will be installed after the tournaments running, when the program closes."
+msgstr "Fastchess-GUI {} 已就绪。将在正在进行的锦标赛结束后、程序关闭时安装。"
+
+msgid "fastchess-gui {} is ready. It will be installed once the other windows of fastchess-gui are closed, and the tournaments they left playing are over."
+msgstr "Fastchess-GUI {} 已就绪。待 Fastchess-GUI 的其他窗口关闭、它们留下的锦标赛结束后安装。"
+
+msgid "fastchess-gui {} is ready. It will be installed when you close the program."
+msgstr "Fastchess-GUI {} 已就绪。将在您关闭程序时安装。"
 
 msgid "fastchess-gui {} on {} cannot run tournaments for this window: Update it from Settings > Machines."
 msgstr "fastchess-gui {}（{} 上）无法为本窗口运行比赛：请在 设置 > 机器 中更新。"
 
 msgid "fastchess-gui {} — {} physical cores, {} threads"
 msgstr "fastchess-gui {} — {} 个物理核心，{} 个线程"
+
+msgid "fastchess-gui {}: checking and unpacking…"
+msgstr "Fastchess-GUI {}：正在检查和解压…"
 
 msgid "fastchess-gui's folder on the machine, for the program, its tournaments, books and tablebases: relative to the user's home folder, or absolute (/srv/fcg, D:\\fcg)."
 msgstr "机器上 fastchess-gui 的文件夹，用于程序、比赛、开局库和残局库：相对于用户主文件夹，或绝对路径（/srv/fcg、D:\\fcg）。"
@@ -6637,8 +6739,17 @@ msgstr "只选最佳着法"
 msgid "the driver gives OpenGL {}"
 msgstr "驱动提供的是 OpenGL {}"
 
+msgid "the file could not be read to its end"
+msgstr "无法完整读取文件"
+
+msgid "the file could not be written (is the disk full?)"
+msgstr "无法写入文件（磁盘是否已满？）"
+
 msgid "the file is not found"
 msgstr "找不到文件"
+
+msgid "the file that came is not the one expected"
+msgstr "收到的文件不是预期的文件"
 
 msgid "the game already has this result"
 msgstr "该对局已是这个结果"
@@ -6844,8 +6955,14 @@ msgstr "内存允许 {} 局"
 msgid "{} and {}"
 msgstr "{} 和 {}"
 
+msgid "{} answered {}"
+msgstr "{} 返回了 {}"
+
 msgid "{} asks to be started again for every game: Restart the engine for every game is ticked."
 msgstr "{} 要求每局都重新启动：已勾选“每局对局都重启引擎”。"
+
+msgid "{} asks to wait: too many requests"
+msgstr "{} 要求等待：请求过多"
 
 msgid "{} at {}"
 msgstr "{}：{}"
@@ -6868,6 +6985,9 @@ msgstr "{} 无法在 {} 上设为可执行：{}"
 
 msgid "{} cannot be named in a Windows command: leave out quotes and %."
 msgstr "{} 不能用在 Windows 命令中：请去掉引号和 %。"
+
+msgid "{} cannot be reached from here"
+msgstr "无法从这里连接 {}"
 
 msgid "{} cannot be reached on port {} ({}): check the host name, that the machine is on and that its SSH server runs."
 msgstr "{} 无法通过端口 {} 连接（{}）：请检查主机名、机器是否开机以及其 SSH 服务器是否运行。"

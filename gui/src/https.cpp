@@ -2,9 +2,11 @@
 
 #include <algorithm>
 #include <cctype>
+#include <charconv>
 #include <chrono>
 #include <cstdlib>
 #include <optional>
+#include <vector>
 
 #include <mbedtls/error.h>
 #include <mbedtls/net_sockets.h>
@@ -21,6 +23,11 @@ namespace fcg {
 
 namespace {
 
+std::string lower(std::string s) {
+    for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return s;
+}
+
 struct Url {
     bool tls = true;
     std::string host;
@@ -29,6 +36,7 @@ struct Url {
 };
 
 std::optional<Url> parseUrl(std::string_view url) {
+    if (url.find_first_of(" \r\n\t") != std::string_view::npos) return std::nullopt;
     Url u;
     if (url.rfind("https://", 0) == 0) {
         url.remove_prefix(8);
@@ -49,15 +57,10 @@ std::optional<Url> parseUrl(std::string_view url) {
 }
 
 // GitHub's API refuses a request without one.
-constexpr const char* USER_AGENT = "fastchess-gui/" FCG_VERSION;
+constexpr const char* USER_AGENT = "fastchess-gui/" FCG_VERSION " (+https://github.com/jromang/fastchess-gui)";
 
 // A server that answers at all connects in far less.
 constexpr int CONNECT_TIMEOUT_MS = 10000;
-
-std::string lower(std::string s) {
-    for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    return s;
-}
 
 std::string base64(std::string_view data) {
     static constexpr char DIGITS[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -166,13 +169,16 @@ class Connection {
     Connection& operator=(const Connection&) = delete;
 
     // An error message, empty once connected (and the server's certificate checked). Through `proxy`, when given.
-    std::string open(const Url& url, const std::optional<Proxy>& proxy, int timeout_ms) {
+    // `cancel`, when given, ends the wait for the connection ("cancelled").
+    std::string open(const Url& url, const std::optional<Proxy>& proxy, int timeout_ms,
+                     const std::atomic<bool>* cancel = nullptr) {
         timeout_ms_ = static_cast<uint32_t>(timeout_ms);
         // Our own connect, which gives up in time (mbedtls_net_connect waits as long as the system does), and whose
         // socket the engines started meanwhile do not inherit. Mbed TLS keeps sockets as int, on Windows too.
         std::string error;
         const auto fd = net::connectHost(proxy ? proxy->host : url.host, proxy ? proxy->port : url.port,
-                                         std::min(timeout_ms, CONNECT_TIMEOUT_MS), error);
+                                         std::min(timeout_ms, CONNECT_TIMEOUT_MS), error, cancel);
+        if (cancel && cancel->load()) return "cancelled";
         if (!fd) return proxy ? fmt::format("{} (the proxy of {})", error, proxy->variable) : error;
         net_.fd = static_cast<int>(*fd);
         if (proxy) {
@@ -230,24 +236,28 @@ class Connection {
         return true;
     }
 
-    // Everything the server sends until it closes the connection; false on a timeout or an error.
-    bool receiveAll(std::string& out) {
-        unsigned char buffer[4096];
-        while (true) {
-            const int n = tls_ ? mbedtls_ssl_read(&ssl_, buffer, sizeof(buffer))
-                               : mbedtls_net_recv_timeout(&net_, buffer, sizeof(buffer), timeout_ms_);
-            if (n > 0) {
-                out.append(reinterpret_cast<const char*>(buffer), static_cast<std::size_t>(n));
-                continue;
-            }
-            if (n == 0 || n == MBEDTLS_ERR_SSL_PEER_CLOSE_NOTIFY) return true;
-            if (n == MBEDTLS_ERR_SSL_WANT_READ || n == MBEDTLS_ERR_SSL_WANT_WRITE ||
-                n == MBEDTLS_ERR_SSL_RECEIVED_NEW_SESSION_TICKET) {
-                continue;
-            }
-            // Some servers just close the socket once the answer is sent.
-            return n == MBEDTLS_ERR_NET_CONN_RESET && !out.empty();
+    // Up to `size` bytes, waiting `wait_ms` at most for the first: their number, 0 once the server closed, -1 when
+    // nothing came in time, -2 on an error. A TLS read that times out leaves the connection unusable, so the socket
+    // is awaited instead, and a record that has begun to come is read whole (within the timeout of open()).
+    int receiveSome(unsigned char* buffer, std::size_t size, uint32_t wait_ms) {
+        if (!tls_) {
+            const int n = mbedtls_net_recv_timeout(&net_, buffer, size, wait_ms);
+            if (n > 0) return n;
+            if (n == 0 || n == MBEDTLS_ERR_NET_CONN_RESET) return 0;
+            return n == MBEDTLS_ERR_SSL_TIMEOUT || n == MBEDTLS_ERR_SSL_WANT_READ ? -1 : -2;
         }
+        if (mbedtls_ssl_get_bytes_avail(&ssl_) == 0 && mbedtls_ssl_check_pending(&ssl_) == 0) {
+            const int ready = mbedtls_net_poll(&net_, MBEDTLS_NET_POLL_READ, wait_ms);
+            if (ready == 0) return -1;
+            if (ready < 0) return -2;
+        }
+        const int n = mbedtls_ssl_read(&ssl_, buffer, size);
+        if (n > 0) return n;
+        if (n == 0 || n == MBEDTLS_ERR_SSL_PEER_CLOSE_NOTIFY || n == MBEDTLS_ERR_NET_CONN_RESET) return 0;
+        if (n == MBEDTLS_ERR_SSL_WANT_READ || n == MBEDTLS_ERR_SSL_WANT_WRITE ||
+            n == MBEDTLS_ERR_SSL_RECEIVED_NEW_SESSION_TICKET)
+            return -1;  // a record that was not data
+        return -2;
     }
 
    private:
@@ -296,6 +306,35 @@ class Connection {
     bool tls_            = false;
     uint32_t timeout_ms_ = 20000;
 };
+
+// The connection to `url`'s server opened, through the proxy the environment names for it (HTTPS only: plain HTTP is
+// for the tests, on this machine). An error message, empty once open; "cancelled" when `cancel` ended the wait.
+std::string connect(Connection& connection, const Url& url, int timeout_s, const std::atomic<bool>* cancel) {
+    const auto proxy = url.tls ? proxyFor(url.host) : std::nullopt;
+    if (proxy && !proxy->error.empty()) return proxy->error;
+    return connection.open(url, proxy, timeout_s * 1000, cancel);
+}
+
+std::string requestHead(const HttpRequest& request, const Url& url) {
+    std::string head =
+        fmt::format("{} {} HTTP/1.1\r\nHost: {}\r\nUser-Agent: {}\r\n", request.method, url.path, url.host, USER_AGENT);
+    if (!request.token.empty()) head += "Authorization: Bearer " + request.token + "\r\n";
+    if (!request.content_type.empty()) head += "Content-Type: " + request.content_type + "\r\n";
+    for (const auto& [name, value] : request.headers) head += name + ": " + value + "\r\n";
+    if (!request.body.empty() || request.method == "POST" || request.method == "PUT" || request.method == "PATCH") {
+        head += fmt::format("Content-Length: {}\r\n", request.body.size());
+    }
+    return head + "Connection: close\r\n\r\n";
+}
+
+std::string sendRequest(Connection& connection, const HttpRequest& request, const Url& url,
+                        const std::atomic<bool>* cancel) {
+    if (cancel && cancel->load()) return "cancelled";
+    if (auto error = connect(connection, url, request.timeout_s, cancel); !error.empty()) return error;
+    if (!connection.send(requestHead(request, url)) || !connection.send(request.body))
+        return "the request could not be sent to " + url.host;
+    return {};
+}
 
 }  // namespace
 
@@ -392,61 +431,268 @@ HttpResult httpPost(const HttpRequest& request) {
     return httpRequest(post);
 }
 
-HttpResult httpRequest(const HttpRequest& request) {
-    HttpResult result;
-    const auto url = parseUrl(request.url);
-    if (!url) {
-        result.error = "not an http or https URL: " + request.url;
-        return result;
-    }
+HttpResult httpRequest(const HttpRequest& request, const std::atomic<bool>* cancel) {
+    // The stream's way, which a cancel ends at once: its answer kept whole, a redirection's as it is.
+    std::string head, body;
+    HttpStream stream;
+    stream.cancel    = cancel;
+    stream.idle_s    = request.timeout_s;
+    stream.redirects = 0;
+    stream.on_head   = [&](int, std::string_view h) {
+        head = h;
+        return true;
+    };
+    stream.on_data = [&](std::string_view data) {
+        body.append(data);
+        return true;
+    };
+    auto result = httpStream(request, stream);
+    result.head = std::move(head);
+    result.body = std::move(body);
+    return result;
+}
 
-    // HTTPS only: plain HTTP is for the tests, on this machine.
-    const auto proxy = url->tls ? proxyFor(url->host) : std::nullopt;
-    if (proxy && !proxy->error.empty()) {
-        result.error = proxy->error;
-        return result;
-    }
+namespace {
+
+// The URL a redirection's Location names, from the URL that answered.
+std::string resolveLocation(const Url& from, std::string_view location) {
+    if (location.rfind("https://", 0) == 0 || location.rfind("http://", 0) == 0) return std::string(location);
+    const std::string scheme = from.tls ? "https:" : "http:";
+    if (location.rfind("//", 0) == 0) return scheme + std::string(location);
+    const bool usual_port = from.port == (from.tls ? "443" : "80");
+    const auto origin     = scheme + "//" + from.host + (usual_port ? "" : ":" + from.port);
+    if (!location.empty() && location.front() == '/') return origin + std::string(location);
+    auto folder = from.path.substr(0, from.path.find('?'));
+    folder      = folder.substr(0, folder.rfind('/') + 1);
+    return origin + folder + std::string(location);
+}
+
+bool redirection(int status) {
+    return status == 301 || status == 302 || status == 303 || status == 307 || status == 308;
+}
+
+// One request, its answer given to `stream`; when `follow` and the answer is a redirection that names where to, its
+// target in `location` instead, the body left unread.
+HttpResult streamOnce(const HttpRequest& request, const Url& url, const HttpStream& stream, bool follow,
+                      std::string& location) {
+    HttpResult result;
     Connection connection;
-    if (auto error = connection.open(*url, proxy, request.timeout_s * 1000); !error.empty()) {
+    if (auto error = sendRequest(connection, request, url, stream.cancel); !error.empty()) {
         result.error = std::move(error);
         return result;
     }
-    std::string head = fmt::format("{} {} HTTP/1.1\r\nHost: {}\r\nUser-Agent: {}\r\n", request.method, url->path,
-                                   url->host, USER_AGENT);
-    if (!request.token.empty()) head += "Authorization: Bearer " + request.token + "\r\n";
-    if (!request.content_type.empty()) head += "Content-Type: " + request.content_type + "\r\n";
-    for (const auto& [name, value] : request.headers) head += name + ": " + value + "\r\n";
-    if (request.method != "GET" || !request.body.empty()) {
-        head += fmt::format("Content-Length: {}\r\n", request.body.size());
-    }
-    head += "Connection: close\r\n\r\n";
-    if (!connection.send(head) || !connection.send(request.body)) {
-        result.error = "the request could not be sent to " + url->host;
-        return result;
-    }
-    std::string answer;
-    if (!connection.receiveAll(answer) && answer.empty()) {
-        result.error = "no answer from " + url->host + " in time";
-        return result;
-    }
 
-    // "HTTP/1.1 200 OK", headers, a blank line, the body.
-    const auto headers_end = answer.find("\r\n\r\n");
-    const auto space       = answer.find(' ');
-    if (answer.rfind("HTTP/", 0) != 0 || headers_end == std::string::npos || space == std::string::npos) {
-        result.error = "not an HTTP answer from " + url->host;
+    const auto idle    = std::chrono::seconds(std::max(1, stream.idle_s));
+    const auto stopped = [&] { return stream.cancel && stream.cancel->load(std::memory_order_relaxed); };
+    auto last          = std::chrono::steady_clock::now();
+    std::vector<unsigned char> buffer(std::size_t{1} << 16);
+
+    // The status line and the headers.
+    std::string answer;
+    std::size_t end = std::string::npos;
+    while (end == std::string::npos) {
+        if (stopped()) {
+            result.error = "cancelled";
+            return result;
+        }
+        const int n = connection.receiveSome(buffer.data(), buffer.size(), 250);
+        if (n > 0) {
+            answer.append(reinterpret_cast<const char*>(buffer.data()), static_cast<std::size_t>(n));
+            last = std::chrono::steady_clock::now();
+            end  = answer.find("\r\n\r\n");
+            if (end == std::string::npos && answer.size() > (std::size_t{1} << 20)) {
+                result.error = "not an HTTP answer from " + url.host;
+                return result;
+            }
+        } else if (n == 0 || n == -2) {
+            result.error = "no answer from " + url.host;
+            return result;
+        } else if (std::chrono::steady_clock::now() - last > idle) {
+            result.error = "no answer from " + url.host + " in time";
+            return result;
+        }
+    }
+    const std::string_view head_in(answer.data(), end);
+    const auto space = head_in.find(' ');
+    int status       = 0;
+    if (head_in.rfind("HTTP/", 0) != 0 || space == std::string_view::npos ||
+        std::from_chars(head_in.data() + space + 1, head_in.data() + head_in.size(), status).ec != std::errc()) {
+        result.error = "not an HTTP answer from " + url.host;
         return result;
     }
-    try {
-        result.status = std::stoi(answer.substr(space + 1, 3));
-    } catch (...) {
-        result.error = "not an HTTP answer from " + url->host;
-        return result;
+    result.status = status;
+    if (follow && redirection(status)) {
+        if (const auto to = httpHeader(head_in, "Location"); to && !to->empty()) {
+            location = resolveLocation(url, *to);
+            return result;
+        }
     }
-    const auto headers = lower(answer.substr(0, headers_end));
-    result.body        = answer.substr(headers_end + 4);
-    if (headers.find("\r\ntransfer-encoding: chunked") != std::string::npos) result.body = unchunk(result.body);
+    if (stream.on_head && !stream.on_head(status, head_in)) return result;
+
+    // The body: chunked, of a length given, or up to the end of the connection.
+    const auto encoding = httpHeader(head_in, "Transfer-Encoding");
+    const bool chunked  = encoding && lower(*encoding).find("chunked") != std::string::npos;
+    std::optional<uint64_t> length;
+    if (const auto value = httpHeader(head_in, "Content-Length"); value && !chunked) {
+        uint64_t v = 0;
+        if (std::from_chars(value->data(), value->data() + value->size(), v).ec == std::errc()) length = v;
+    }
+    if (length && *length == 0) return result;
+    if (status == 204 || status == 304 || request.method == "HEAD") return result;
+    uint64_t received = 0;
+    ChunkDecoder chunks;
+    bool more          = true;  // the body goes on
+    const auto deliver = [&](std::string_view data) {
+        if (data.empty()) return;
+        if (chunked) {
+            if (!chunks.feed(data, [&](std::string_view piece) { return !stream.on_data || stream.on_data(piece); })) {
+                if (chunks.failed()) result.error = "a badly chunked answer from " + url.host;
+                more = false;
+                return;
+            }
+            more = !chunks.done();
+            return;
+        }
+        if (length)
+            data = data.substr(0, static_cast<std::size_t>(std::min<uint64_t>(data.size(), *length - received)));
+        received += data.size();
+        if (!data.empty() && stream.on_data && !stream.on_data(data)) more = false;
+        if (length && received >= *length) more = false;
+    };
+    deliver(std::string_view(answer).substr(end + 4));
+    while (more) {
+        if (stopped()) {
+            result.error = "cancelled";
+            return result;
+        }
+        const int n = connection.receiveSome(buffer.data(), buffer.size(), 250);
+        if (n > 0) {
+            last = std::chrono::steady_clock::now();
+            deliver(std::string_view(reinterpret_cast<const char*>(buffer.data()), static_cast<std::size_t>(n)));
+        } else if (n == 0) {
+            if ((chunked && !chunks.done()) || (length && received < *length)) {
+                result.error = "the answer of " + url.host + " was cut short";
+            }
+            return result;
+        } else if (n == -2) {
+            result.error = "the connection to " + url.host + " failed";
+            return result;
+        } else if (std::chrono::steady_clock::now() - last > idle) {
+            result.error = fmt::format("nothing from {} for {} s", url.host, stream.idle_s);
+            return result;
+        }
+    }
     return result;
+}
+
+}  // namespace
+
+std::optional<std::string> httpHeader(std::string_view head, std::string_view name) {
+    std::size_t at = head.find("\r\n");  // the status line left out
+    while (at != std::string_view::npos) {
+        const auto start = at + 2;
+        auto stop        = head.find("\r\n", start);
+        const auto line  = head.substr(start, stop == std::string_view::npos ? std::string_view::npos : stop - start);
+        const auto colon = line.find(':');
+        if (colon == name.size() && std::equal(name.begin(), name.end(), line.begin(), [](char a, char b) {
+                return std::tolower(static_cast<unsigned char>(a)) == std::tolower(static_cast<unsigned char>(b));
+            })) {
+            auto value = line.substr(colon + 1);
+            while (!value.empty() && (value.front() == ' ' || value.front() == '\t')) value.remove_prefix(1);
+            while (!value.empty() && (value.back() == ' ' || value.back() == '\t')) value.remove_suffix(1);
+            return std::string(value);
+        }
+        at = stop;
+    }
+    return std::nullopt;
+}
+
+HttpResult httpStream(const HttpRequest& request, const HttpStream& stream) {
+    HttpRequest current = request;
+    auto url            = parseUrl(current.url);
+    for (int hop = 0;; ++hop) {
+        if (!url) {
+            HttpResult result;
+            result.error = "not an http or https URL: " + current.url;
+            return result;
+        }
+        std::string location;
+        auto result = streamOnce(current, *url, stream, hop < stream.redirects, location);
+        if (location.empty()) return result;
+        const auto next = parseUrl(location);
+        if (!next) {
+            result.error = "redirected to " + location + ", which is no http or https URL";
+            return result;
+        }
+        if (url->tls && !next->tls) {
+            result.error = "redirected from https to http (" + location + "): refused";
+            return result;
+        }
+        // The token goes to the site it was made for only.
+        if (next->host != url->host || next->port != url->port) {
+            current.token.clear();
+            std::erase_if(current.headers, [](const auto& header) {
+                return lower(header.first) == "authorization" || lower(header.first) == "cookie";
+            });
+        }
+        if (result.status == 303 || ((result.status == 301 || result.status == 302) && current.method == "POST")) {
+            current.method = "GET";
+            current.body.clear();
+            current.content_type.clear();
+        }
+        current.url = location;
+        url         = next;
+    }
+}
+
+bool ChunkDecoder::feed(std::string_view in, const std::function<bool(std::string_view)>& out) {
+    while (!in.empty() && state_ != State::Done) {
+        if (state_ == State::Data) {
+            const auto take = static_cast<std::size_t>(std::min<uint64_t>(left_, in.size()));
+            const auto data = in.substr(0, take);
+            in.remove_prefix(take);
+            left_ -= take;
+            if (left_ == 0) state_ = State::DataEnd;
+            if (!out(data)) return false;
+            continue;
+        }
+        // A line: a chunk's size, the end of its data, or one of the trailer's.
+        const auto eol = in.find('\n');
+        line_.append(in.substr(0, eol));
+        if (line_.size() > 4096) {
+            failed_ = true;
+            return false;
+        }
+        if (eol == std::string_view::npos) return true;
+        in.remove_prefix(eol + 1);
+        if (!line_.empty() && line_.back() == '\r') line_.pop_back();
+        if (state_ == State::Size) {
+            const std::string_view size = std::string_view(line_).substr(0, line_.find(';'));  // extensions left out
+            uint64_t value              = 0;
+            const auto [p, ec]          = std::from_chars(size.data(), size.data() + size.size(), value, 16);
+            if (size.empty() || ec != std::errc() || p != size.data() + size.size()) {
+                failed_ = true;
+                return false;
+            }
+            left_  = value;
+            state_ = value == 0 ? State::Trailer : State::Data;
+        } else if (state_ == State::DataEnd) {
+            if (!line_.empty()) {
+                failed_ = true;
+                return false;
+            }
+            state_ = State::Size;
+        } else if (line_.empty()) {
+            state_ = State::Done;  // the blank line that ends the trailer
+        }
+        line_.clear();
+    }
+    return true;
+}
+
+std::string urlHost(std::string_view url) {
+    const auto u = parseUrl(url);
+    return u ? u->host : std::string();
 }
 
 }  // namespace fcg

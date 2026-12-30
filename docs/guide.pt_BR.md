@@ -141,14 +141,20 @@ sob os tabuleiros*, e *Mostrar…* para trazê-los de volta). A roda do mouse so
 nunca os lances. **A** em qualquer tabuleiro abre a posição dele na página [Tabuleiro](#tabuleiro) e a analisa.
 
 ### Versão e novas versões
-<!-- en: version-and-new-versions 70e3e9a2 -->
+<!-- en: version-and-new-versions 90bcfb13 -->
 
-A versão está no título da janela e em **Preferências**, cujo *Copiar* a coloca na área de transferência junto com o
-sistema, para um relatório de bug. *Avisar quando sair uma nova versão* (desligado por padrão) pergunta ao GitHub,
-ao iniciar, qual é a última versão publicada, no máximo uma vez por dia e em segundo plano; quando ela é mais
-recente, a página inicial avisa, com *Página de download* (a página da versão no GitHub, no navegador), *Novidades*
-(as notas dela) e *Ocultar* (até a próxima versão). O programa não baixa nem instala nada, e uma falha (sem rede,
-GitHub inacessível) só é registrada no log.
+Em **Configurações**, copie a versão e o sistema para relatar um erro. A busca automática vem desativada.
+Você pode receber avisos ou baixar as novas versões e instalá-las ao sair. Nos dois casos, o programa consulta
+o GitHub ao iniciar, no máximo uma vez por dia. A qualquer momento você pode verificar se há atualizações, ler
+as novidades ou ocultar uma versão.
+
+O download em segundo plano pode ser retomado após uma interrupção. Depois de verificar a assinatura e o arquivo,
+você pode reiniciar ou fechar o programa mais tarde. A instalação aguarda o fechamento das outras janelas e o fim
+dos torneios, inclusive em segundo plano. O perfil, os motores e os livros são preservados mesmo no modo portátil.
+Até a próxima atualização você pode voltar à versão anterior em **Configurações**.
+
+É preciso ter uma versão oficial com a lista de arquivos em uma pasta com permissão de escrita. Caso contrário,
+use a página de download ou o gerenciador de pacotes. No macOS, mova primeiro o app para Aplicativos.
 
 ### Relatar um problema
 <!-- en: reporting-a-problem 3e4e5989 -->

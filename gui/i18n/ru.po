@@ -710,9 +710,6 @@ msgstr "Текстом"
 msgid "Asks where to write the book, then reads the games in the background; the book is added to the library."
 msgstr "Спрашивает, куда записать книгу, затем читает партии в фоне; книга добавляется в библиотеку."
 
-msgid "At launch, at most once a day, the program asks GitHub for its latest release; the home page tells when there is a newer one, with its notes and a link to its page. Nothing is downloaded nor installed."
-msgstr "При запуске, не чаще раза в день, программа запрашивает у GitHub свой последний выпуск; главная страница сообщит вам о более новой версии, покажет её описание и ссылку на её страницу. Ничего не скачивается и не устанавливается."
-
 msgid "At least two engines: their programs, or the engine list of another program."
 msgstr "Не менее двух движков: их программы или список движков другой программы."
 
@@ -1304,6 +1301,9 @@ msgstr "Параллельность"
 msgid "Concurrent games"
 msgstr "Одновременные партии"
 
+msgid "Confirm: go back to {}"
+msgstr "Подтвердить: вернуться к {}"
+
 msgid "Connected. Host key {}, as before."
 msgstr "Подключено. Ключ хоста {}, как и раньше."
 
@@ -1552,6 +1552,15 @@ msgstr "Страница загрузки"
 
 msgid "Download page of fastchess-gui {}"
 msgstr "Страница загрузки fastchess-gui {}"
+
+msgid "Download the new versions and install them when I quit"
+msgstr "Загружать новые версии и устанавливать их при выходе"
+
+msgid "Downloaded from GitHub in the background, checked, then installed when fastchess-gui closes."
+msgstr "Загружается с GitHub в фоне, проверяется и устанавливается при закрытии Fastchess-GUI."
+
+msgid "Downloading fastchess-gui {}"
+msgstr "Загрузка Fastchess-GUI {}"
 
 msgid "Drag to reorder, or Ctrl+Up and Ctrl+Down to the top or the bottom, Alt+Up and Alt+Down by one. Ctrl or Shift click selects several; Delete removes them. ⋯, or a right click, opens a participant's own settings."
 msgstr "Перетаскивание меняет порядок, Ctrl+Вверх и Ctrl+Вниз — в начало или в конец, Alt+Вверх и Alt+Вниз — на одну позицию. Щелчок с Ctrl или Shift выделяет несколько; Delete удаляет их. ⋯ или щелчок правой кнопкой открывает собственные настройки участника."
@@ -2210,6 +2219,9 @@ msgstr "Укажите пользователя для входа."
 msgid "Gloss %.0f %%"
 msgstr "Глянец %.0f %%"
 
+msgid "Go back to {}"
+msgstr "Вернуться к {}"
+
 msgid "Go to the engines"
 msgstr "Перейти к движкам"
 
@@ -2459,6 +2471,9 @@ msgstr "Не удалось удалить: {}"
 msgid "It expected"
 msgstr "Ожидал"
 
+msgid "It goes on from where it stopped."
+msgstr "Загрузка продолжится с того места, где остановилась."
+
 msgid "It goes to the trash, from where it can be put back."
 msgstr "Он попадёт в корзину, откуда его можно восстановить."
 
@@ -2615,6 +2630,9 @@ msgstr "Остаётся в библиотеке, но не предлагает
 msgid "Kept in the profile only, never in a tournament's files or the log."
 msgstr "Хранится только в профиле, никогда — в файлах турнира или в журнале."
 
+msgid "Kept until the next update."
+msgstr "Хранится до следующего обновления."
+
 msgid "Key file"
 msgstr "Файл ключа"
 
@@ -2746,6 +2764,9 @@ msgstr "Входит, затем сообщает систему машины, �
 
 msgid "Look again"
 msgstr "Посмотреть снова"
+
+msgid "Look for a new version"
+msgstr "Искать новую версию"
 
 msgid "Looking for {} on {}…"
 msgstr "Поиск {} на {}…"
@@ -2882,6 +2903,9 @@ msgstr "Ход №"
 msgid "Move down"
 msgstr "Вниз"
 
+msgid "Move fastchess-gui to the Applications folder first."
+msgstr "Сначала переместите Fastchess-GUI в папку «Программы»."
+
 msgid "Move sounds"
 msgstr "Звуки ходов"
 
@@ -2920,6 +2944,9 @@ msgstr "Кнопки навигации под досками"
 
 msgid "Needs action"
 msgstr "Требует внимания"
+
+msgid "Never look for new versions"
+msgstr "Никогда не искать новые версии"
 
 msgid "New engine A"
 msgstr "Новый движок A"
@@ -3283,6 +3310,9 @@ msgstr "На одно место выше в очереди."
 
 msgid "One port per game"
 msgstr "Отдельный порт для каждой партии"
+
+msgid "One question to GitHub a day at most; nothing else is sent."
+msgstr "Не больше одного запроса к GitHub в день; больше ничего не отправляется."
 
 msgid "Only for the file's name, shown below, as the testers name their files."
 msgstr "Только для имени файла, показанного ниже, как тестеры называют свои файлы."
@@ -3982,6 +4012,9 @@ msgstr "Перезапустить"
 
 msgid "Restart an engine that crashes"
 msgstr "Перезапускать вылетевший движок"
+
+msgid "Restart now"
+msgstr "Перезапустить сейчас"
 
 msgid "Restart the engine for every game"
 msgstr "Перезапускать движок для каждой партии"
@@ -4937,6 +4970,12 @@ msgstr "Кривая оценки скрыта: окно слишком низк
 msgid "The exposure, quality, varnish and gloss as they were at first; the lighting stays."
 msgstr "Экспозиция, качество, лак и глянец как вначале; освещение остаётся."
 
+msgid "The file downloaded is damaged. It was deleted, and nothing was installed."
+msgstr "Загруженный файл повреждён. Он удалён, ничего не установлено."
+
+msgid "The file downloaded is not signed by fastchess-gui. It was deleted, and nothing was installed."
+msgstr "Загруженный файл не подписан Fastchess-GUI. Он удалён, ничего не установлено."
+
 msgid "The file named \"portable\" beside the program keeps everything in this folder. The paths in {} are kept relative to it, so that folder can be moved or copied to another machine."
 msgstr "Файл с именем «portable» рядом с программой хранит всё в этой папке. Пути внутри {} сохраняются относительно неё, поэтому эту папку можно перемещать или копировать на другой компьютер."
 
@@ -5131,6 +5170,12 @@ msgstr "Ход, который обдумывает сторона, чья оч�
 
 msgid "The moves of the Board page written with the pieces of the set chosen above (Nf3 becomes a knight and f3), in its moves and its analysis's lines."
 msgstr "Ходы страницы «Доска» записываются фигурками выбранного выше набора (Кf3 становится конём и f3) — в ходах и в вариантах анализа."
+
+msgid "The new version could not be installed, and nothing changed: {}"
+msgstr "Не удалось установить новую версию, ничего не изменилось: {}"
+
+msgid "The new version could not be installed: {}"
+msgstr "Не удалось установить новую версию: {}"
 
 msgid "The next tournament starts beside those running as soon as the cores of the budget (Settings) are more than they can take, each at its concurrency."
 msgstr "Следующий турнир запускается рядом с идущими, как только ядер в бюджете (настройки) больше, чем они могут взять, каждый со своей параллельностью."
@@ -5504,6 +5549,9 @@ msgstr "Эта доля ничьих и это RMS-смещение несовм
 msgid "This engine once more, with another book"
 msgstr "Этот движок ещё раз, с другой книгой"
 
+msgid "This fastchess-gui does not come from an archive of its releases: it is updated the way it was installed."
+msgstr "Этот Fastchess-GUI не из архива его выпусков: он обновляется так же, как был установлен."
+
 msgid "This game"
 msgstr "Эта партия"
 
@@ -5771,6 +5819,9 @@ msgstr "До следующей версии."
 msgid "Up to {} engines."
 msgstr "До {} движков."
 
+msgid "Update"
+msgstr "Обновить"
+
 msgid "Update fastchess-gui"
 msgstr "Обновить fastchess-gui"
 
@@ -5779,6 +5830,9 @@ msgstr "Обновите графический драйвер или включ
 
 msgid "Update {}"
 msgstr "Обновить {}"
+
+msgid "Update · {}"
+msgstr "Обновить · {}"
 
 msgid "Use it for the next tournament"
 msgstr "Использовать для следующего турнира"
@@ -5815,9 +5869,6 @@ msgstr "Лак %.0f %%"
 
 msgid "Version"
 msgstr "Версия"
-
-msgid "Version {} is out."
-msgstr "Вышла версия {}."
 
 msgid "Void this game (no replay)"
 msgstr "Аннулировать эту партию (без переигровки)"
@@ -6221,6 +6272,9 @@ msgstr "— автор: {}, лицензия {}."
 msgid "bye"
 msgstr "без пары"
 
+msgid "cancelled"
+msgstr "отменено"
+
 msgid "changed here since"
 msgstr "с тех пор изменён здесь"
 
@@ -6308,6 +6362,9 @@ msgstr "не работает"
 msgid "fastchess-gui cannot draw its window."
 msgstr "fastchess-gui не может отрисовать своё окно."
 
+msgid "fastchess-gui cannot replace itself in {}: this folder is protected."
+msgstr "Fastchess-GUI не может заменить себя в {}: эта папка защищена."
+
 msgid "fastchess-gui for {} {}"
 msgstr "fastchess-gui для {} {}"
 
@@ -6317,8 +6374,14 @@ msgstr "fastchess-gui нет в {}: «Установить» поместит е
 msgid "fastchess-gui is not installed on {}: Install it from Settings > Machines."
 msgstr "fastchess-gui не установлен на {}: установите его в разделе Параметры > Машины."
 
+msgid "fastchess-gui is up to date: {}."
+msgstr "Fastchess-GUI обновлён: {}."
+
 msgid "fastchess-gui not installed"
 msgstr "fastchess-gui не установлен"
+
+msgid "fastchess-gui restarts with the version before. Your profile is not touched, and this version is no longer proposed."
+msgstr "Fastchess-GUI перезапустится с предыдущей версией. Ваш профиль не изменится, а эта версия больше не будет предлагаться."
 
 msgid "fastchess-gui was copied to {}, but it does not start there: {}"
 msgstr "fastchess-gui скопирован на {}, но там не запускается: {}"
@@ -6326,8 +6389,20 @@ msgstr "fastchess-gui скопирован на {}, но там не запус�
 msgid "fastchess-gui was not asked to start this engine on a machine."
 msgstr "fastchess-gui не получал запроса запустить этот движок на машине."
 
+msgid "fastchess-gui {} could not be downloaded: {}"
+msgstr "Не удалось загрузить Fastchess-GUI {}: {}"
+
+msgid "fastchess-gui {} could not be written on the disk: {}"
+msgstr "Не удалось записать Fastchess-GUI {} на диск: {}"
+
+msgid "fastchess-gui {} has no signed file for this system."
+msgstr "У Fastchess-GUI {} нет подписанного файла для этой системы."
+
 msgid "fastchess-gui {} installed in {} (protocol {})."
 msgstr "fastchess-gui {} установлен в {} (протокол {})."
+
+msgid "fastchess-gui {} is downloaded and checked."
+msgstr "Fastchess-GUI {} загружен и проверен."
 
 msgid "fastchess-gui {} is in {} (protocol {})."
 msgstr "fastchess-gui {} находится в {} (протокол {})."
@@ -6335,14 +6410,41 @@ msgstr "fastchess-gui {} находится в {} (протокол {})."
 msgid "fastchess-gui {} is in {}, too old to run tournaments for this window: Update replaces it."
 msgstr "fastchess-gui {} находится в {}, но слишком стар, чтобы играть турниры для этого окна: «Обновить» заменит его."
 
+msgid "fastchess-gui {} is not downloaded yet: {}."
+msgstr "Fastchess-GUI {} ещё не загружен: {}."
+
 msgid "fastchess-gui {} is out (this is {})."
 msgstr "Вышел fastchess-gui {} (у вас {})."
+
+msgid "fastchess-gui {} is out."
+msgstr "Вышел Fastchess-GUI {}."
+
+msgid "fastchess-gui {} is out. It cannot replace itself in {}: this folder is protected."
+msgstr "Вышел Fastchess-GUI {}. Он не может заменить себя в {}: эта папка защищена."
+
+msgid "fastchess-gui {} is out. To let it update itself, close it and move fastchess-gui to the Applications folder: macOS runs it from a temporary place for now."
+msgstr "Вышел Fastchess-GUI {}. Чтобы он обновлялся самостоятельно, закройте его и переместите Fastchess-GUI в папку «Программы»: пока macOS запускает его из временного места."
+
+msgid "fastchess-gui {} is ready. It will be installed after the tournament “{}”, when the program closes."
+msgstr "Fastchess-GUI {} готов. Он установится после турнира «{}», при закрытии программы."
+
+msgid "fastchess-gui {} is ready. It will be installed after the tournaments running, when the program closes."
+msgstr "Fastchess-GUI {} готов. Он установится после идущих турниров, при закрытии программы."
+
+msgid "fastchess-gui {} is ready. It will be installed once the other windows of fastchess-gui are closed, and the tournaments they left playing are over."
+msgstr "Fastchess-GUI {} готов. Он установится, когда другие окна Fastchess-GUI будут закрыты, а оставленные ими турниры закончатся."
+
+msgid "fastchess-gui {} is ready. It will be installed when you close the program."
+msgstr "Fastchess-GUI {} готов. Он установится, когда вы закроете программу."
 
 msgid "fastchess-gui {} on {} cannot run tournaments for this window: Update it from Settings > Machines."
 msgstr "fastchess-gui {} на {} не может играть турниры для этого окна: обновите его в разделе Параметры > Машины."
 
 msgid "fastchess-gui {} — {} physical cores, {} threads"
 msgstr "fastchess-gui {} — физических ядер: {}, потоков: {}"
+
+msgid "fastchess-gui {}: checking and unpacking…"
+msgstr "Fastchess-GUI {}: проверка и распаковка…"
 
 msgid "fastchess-gui's folder on the machine, for the program, its tournaments, books and tablebases: relative to the user's home folder, or absolute (/srv/fcg, D:\\fcg)."
 msgstr "Папка fastchess-gui на машине — для программы, её турниров, книг и эндшпильных таблиц: относительно домашней папки пользователя или абсолютная (/srv/fcg, D:\\fcg)."
@@ -6713,8 +6815,17 @@ msgstr "только лучшие ходы"
 msgid "the driver gives OpenGL {}"
 msgstr "драйвер предоставляет OpenGL {}"
 
+msgid "the file could not be read to its end"
+msgstr "файл не удалось прочитать до конца"
+
+msgid "the file could not be written (is the disk full?)"
+msgstr "файл не удалось записать (диск заполнен?)"
+
 msgid "the file is not found"
 msgstr "файл не найден"
+
+msgid "the file that came is not the one expected"
+msgstr "пришёл не тот файл, который ожидался"
 
 msgid "the game already has this result"
 msgstr "у партии уже этот результат"
@@ -6926,8 +7037,14 @@ msgstr "память позволяет {}"
 msgid "{} and {}"
 msgstr "{} и {}"
 
+msgid "{} answered {}"
+msgstr "{} ответил кодом {}"
+
 msgid "{} asks to be started again for every game: Restart the engine for every game is ticked."
 msgstr "{} требует перезапуска для каждой партии: отмечено «Перезапускать движок для каждой партии»."
+
+msgid "{} asks to wait: too many requests"
+msgstr "{} просит подождать: слишком много запросов"
 
 msgid "{} at {}"
 msgstr "{} на {}"
@@ -6952,6 +7069,9 @@ msgstr "{} нельзя сделать исполняемым на {}: {}"
 
 msgid "{} cannot be named in a Windows command: leave out quotes and %."
 msgstr "{} нельзя указать в команде Windows: уберите кавычки и %."
+
+msgid "{} cannot be reached from here"
+msgstr "{} недоступен отсюда"
 
 msgid "{} cannot be reached on port {} ({}): check the host name, that the machine is on and that its SSH server runs."
 msgstr "{} недоступен на порту {} ({}): проверьте имя хоста, что машина включена и её сервер SSH работает."

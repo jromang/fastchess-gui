@@ -703,9 +703,6 @@ msgstr "Como texto"
 msgid "Asks where to write the book, then reads the games in the background; the book is added to the library."
 msgstr "Pergunta onde gravar o livro e depois lê as partidas em segundo plano; o livro é adicionado à biblioteca."
 
-msgid "At launch, at most once a day, the program asks GitHub for its latest release; the home page tells when there is a newer one, with its notes and a link to its page. Nothing is downloaded nor installed."
-msgstr "Ao iniciar, no máximo uma vez por dia, o programa pergunta ao GitHub qual é a sua última versão publicada; a página inicial avisa você quando há uma mais recente, com as notas e um link para a página dela. Nada é baixado nem instalado."
-
 msgid "At least two engines: their programs, or the engine list of another program."
 msgstr "Pelo menos dois engines: os programas deles, ou a lista de engines de outro programa."
 
@@ -1297,6 +1294,9 @@ msgstr "Paralelismo"
 msgid "Concurrent games"
 msgstr "Partidas simultâneas"
 
+msgid "Confirm: go back to {}"
+msgstr "Confirmar: voltar para a {}"
+
 msgid "Connected. Host key {}, as before."
 msgstr "Conectado. Chave do host {}, como antes."
 
@@ -1545,6 +1545,15 @@ msgstr "Página de download"
 
 msgid "Download page of fastchess-gui {}"
 msgstr "Página de download do fastchess-gui {}"
+
+msgid "Download the new versions and install them when I quit"
+msgstr "Baixar as novas versões e instalá-las ao sair"
+
+msgid "Downloaded from GitHub in the background, checked, then installed when fastchess-gui closes."
+msgstr "Baixada do GitHub em segundo plano, verificada e instalada quando o Fastchess-GUI for fechado."
+
+msgid "Downloading fastchess-gui {}"
+msgstr "Baixando o Fastchess-GUI {}"
 
 msgid "Drag to reorder, or Ctrl+Up and Ctrl+Down to the top or the bottom, Alt+Up and Alt+Down by one. Ctrl or Shift click selects several; Delete removes them. ⋯, or a right click, opens a participant's own settings."
 msgstr "Arraste para reordenar, ou Ctrl+Cima e Ctrl+Baixo para o topo ou o fim, Alt+Cima e Alt+Baixo de um em um. Ctrl ou Shift clique seleciona vários; Delete os remove. ⋯, ou um clique direito, abre as configurações próprias de um participante."
@@ -2203,6 +2212,9 @@ msgstr "Informe o usuário para entrar."
 msgid "Gloss %.0f %%"
 msgstr "Brilho %.0f %%"
 
+msgid "Go back to {}"
+msgstr "Voltar para a {}"
+
 msgid "Go to the engines"
 msgstr "Ir para os engines"
 
@@ -2450,6 +2462,9 @@ msgstr "Não foi possível excluí-lo: {}"
 msgid "It expected"
 msgstr "Esperava"
 
+msgid "It goes on from where it stopped."
+msgstr "O download continua de onde parou."
+
 msgid "It goes to the trash, from where it can be put back."
 msgstr "Vai para a lixeira, de onde pode ser restaurado."
 
@@ -2606,6 +2621,9 @@ msgstr "Mantido na biblioteca, mas fora dos seletores de engines (configuração
 msgid "Kept in the profile only, never in a tournament's files or the log."
 msgstr "Guardado só no perfil, nunca nos arquivos de um torneio nem no log."
 
+msgid "Kept until the next update."
+msgstr "Guardada até a próxima atualização."
+
 msgid "Key file"
 msgstr "Arquivo de chave"
 
@@ -2737,6 +2755,9 @@ msgstr "Entra e depois informa o sistema da máquina, threads, memória e espaç
 
 msgid "Look again"
 msgstr "Ver de novo"
+
+msgid "Look for a new version"
+msgstr "Procurar uma nova versão"
 
 msgid "Looking for {} on {}…"
 msgstr "Procurando {} em {}…"
@@ -2872,6 +2893,9 @@ msgstr "Lance"
 msgid "Move down"
 msgstr "Descer"
 
+msgid "Move fastchess-gui to the Applications folder first."
+msgstr "Mova primeiro o Fastchess-GUI para a pasta Aplicativos."
+
 msgid "Move sounds"
 msgstr "Sons dos lances"
 
@@ -2910,6 +2934,9 @@ msgstr "Botões de navegação sob os tabuleiros"
 
 msgid "Needs action"
 msgstr "Requer atenção"
+
+msgid "Never look for new versions"
+msgstr "Nunca procurar novas versões"
 
 msgid "New engine A"
 msgstr "Novo engine A"
@@ -3271,6 +3298,9 @@ msgstr "Uma posição acima na fila."
 
 msgid "One port per game"
 msgstr "Uma porta por partida"
+
+msgid "One question to GitHub a day at most; nothing else is sent."
+msgstr "No máximo uma pergunta ao GitHub por dia; nada mais é enviado."
 
 msgid "Only for the file's name, shown below, as the testers name their files."
 msgstr "Só para o nome do arquivo, mostrado abaixo, como os testadores nomeiam seus arquivos."
@@ -3965,6 +3995,9 @@ msgstr "Reiniciar"
 
 msgid "Restart an engine that crashes"
 msgstr "Reiniciar um engine que der crash"
+
+msgid "Restart now"
+msgstr "Reiniciar agora"
 
 msgid "Restart the engine for every game"
 msgstr "Reiniciar o engine a cada partida"
@@ -4911,6 +4944,12 @@ msgstr "A curva de avaliação foi omitida: a janela é baixa demais para ela."
 msgid "The exposure, quality, varnish and gloss as they were at first; the lighting stays."
 msgstr "A exposição, a qualidade, o verniz e o brilho como eram no início; a iluminação fica."
 
+msgid "The file downloaded is damaged. It was deleted, and nothing was installed."
+msgstr "O arquivo baixado está danificado. Ele foi excluído e nada foi instalado."
+
+msgid "The file downloaded is not signed by fastchess-gui. It was deleted, and nothing was installed."
+msgstr "O arquivo baixado não está assinado pelo Fastchess-GUI. Ele foi excluído e nada foi instalado."
+
 msgid "The file named \"portable\" beside the program keeps everything in this folder. The paths in {} are kept relative to it, so that folder can be moved or copied to another machine."
 msgstr "O arquivo chamado \"portable\" ao lado do programa mantém tudo nesta pasta. Os caminhos em {} são guardados relativos a ela, para que essa pasta possa ser movida ou copiada para outra máquina."
 
@@ -5105,6 +5144,12 @@ msgstr "O lance em que o lado a jogar está pensando e a resposta que ele espera
 
 msgid "The moves of the Board page written with the pieces of the set chosen above (Nf3 becomes a knight and f3), in its moves and its analysis's lines."
 msgstr "Os lances da página Tabuleiro escritos com as peças do conjunto escolhido acima (Cf3 vira um cavalo e f3), em seus lances e nas linhas da sua análise."
+
+msgid "The new version could not be installed, and nothing changed: {}"
+msgstr "Não foi possível instalar a nova versão, e nada mudou: {}"
+
+msgid "The new version could not be installed: {}"
+msgstr "Não foi possível instalar a nova versão: {}"
 
 msgid "The next tournament starts beside those running as soon as the cores of the budget (Settings) are more than they can take, each at its concurrency."
 msgstr "O próximo torneio começa ao lado dos que estão em andamento assim que os núcleos do orçamento (Configurações) forem mais do que eles podem usar, cada um com sua concorrência."
@@ -5475,6 +5520,9 @@ msgstr "Esta taxa de empates e este viés RMS não são compatíveis."
 msgid "This engine once more, with another book"
 msgstr "Este engine mais uma vez, com outro livro"
 
+msgid "This fastchess-gui does not come from an archive of its releases: it is updated the way it was installed."
+msgstr "Este Fastchess-GUI não vem de um arquivo das suas versões: ele é atualizado da forma como foi instalado."
+
 msgid "This game"
 msgstr "Esta partida"
 
@@ -5740,6 +5788,9 @@ msgstr "Até a próxima versão."
 msgid "Up to {} engines."
 msgstr "Até {} motores."
 
+msgid "Update"
+msgstr "Atualizar"
+
 msgid "Update fastchess-gui"
 msgstr "Atualizar o fastchess-gui"
 
@@ -5748,6 +5799,9 @@ msgstr "Atualize o driver gráfico ou ative a aceleração 3D nas configuraçõe
 
 msgid "Update {}"
 msgstr "Atualizar {}"
+
+msgid "Update · {}"
+msgstr "Atualizar · {}"
 
 msgid "Use it for the next tournament"
 msgstr "Usar no próximo torneio"
@@ -5784,9 +5838,6 @@ msgstr "Verniz %.0f %%"
 
 msgid "Version"
 msgstr "Versão"
-
-msgid "Version {} is out."
-msgstr "A versão {} foi lançada."
 
 msgid "Void this game (no replay)"
 msgstr "Anular esta partida (sem jogá-la de novo)"
@@ -6187,6 +6238,9 @@ msgstr "por {}, sob a licença {}."
 msgid "bye"
 msgstr "folga"
 
+msgid "cancelled"
+msgstr "cancelado"
+
 msgid "changed here since"
 msgstr "alterado aqui desde então"
 
@@ -6273,6 +6327,9 @@ msgstr "falha"
 msgid "fastchess-gui cannot draw its window."
 msgstr "O fastchess-gui não consegue desenhar a sua janela."
 
+msgid "fastchess-gui cannot replace itself in {}: this folder is protected."
+msgstr "O Fastchess-GUI não pode se substituir em {}: esta pasta é protegida."
+
 msgid "fastchess-gui for {} {}"
 msgstr "fastchess-gui para {} {}"
 
@@ -6282,8 +6339,14 @@ msgstr "O fastchess-gui não está em {}: Instalar o coloca lá."
 msgid "fastchess-gui is not installed on {}: Install it from Settings > Machines."
 msgstr "O fastchess-gui não está instalado em {}: instale-o em Preferências > Máquinas."
 
+msgid "fastchess-gui is up to date: {}."
+msgstr "O Fastchess-GUI está atualizado: {}."
+
 msgid "fastchess-gui not installed"
 msgstr "fastchess-gui não instalado"
+
+msgid "fastchess-gui restarts with the version before. Your profile is not touched, and this version is no longer proposed."
+msgstr "O Fastchess-GUI reinicia com a versão anterior. O seu perfil não é alterado, e esta versão não é mais oferecida."
 
 msgid "fastchess-gui was copied to {}, but it does not start there: {}"
 msgstr "O fastchess-gui foi copiado para {}, mas não inicia lá: {}"
@@ -6291,8 +6354,20 @@ msgstr "O fastchess-gui foi copiado para {}, mas não inicia lá: {}"
 msgid "fastchess-gui was not asked to start this engine on a machine."
 msgstr "O fastchess-gui não recebeu o pedido de iniciar este engine numa máquina."
 
+msgid "fastchess-gui {} could not be downloaded: {}"
+msgstr "Não foi possível baixar o Fastchess-GUI {}: {}"
+
+msgid "fastchess-gui {} could not be written on the disk: {}"
+msgstr "Não foi possível gravar o Fastchess-GUI {} no disco: {}"
+
+msgid "fastchess-gui {} has no signed file for this system."
+msgstr "O Fastchess-GUI {} não tem arquivo assinado para este sistema."
+
 msgid "fastchess-gui {} installed in {} (protocol {})."
 msgstr "fastchess-gui {} instalado em {} (protocolo {})."
+
+msgid "fastchess-gui {} is downloaded and checked."
+msgstr "O Fastchess-GUI {} foi baixado e verificado."
 
 msgid "fastchess-gui {} is in {} (protocol {})."
 msgstr "fastchess-gui {} está em {} (protocolo {})."
@@ -6300,14 +6375,41 @@ msgstr "fastchess-gui {} está em {} (protocolo {})."
 msgid "fastchess-gui {} is in {}, too old to run tournaments for this window: Update replaces it."
 msgstr "fastchess-gui {} está em {}, antigo demais para rodar torneios para esta janela: Atualizar o substitui."
 
+msgid "fastchess-gui {} is not downloaded yet: {}."
+msgstr "O Fastchess-GUI {} ainda não foi baixado: {}."
+
 msgid "fastchess-gui {} is out (this is {})."
 msgstr "O fastchess-gui {} foi lançado (você tem a {})."
+
+msgid "fastchess-gui {} is out."
+msgstr "O Fastchess-GUI {} está disponível."
+
+msgid "fastchess-gui {} is out. It cannot replace itself in {}: this folder is protected."
+msgstr "O Fastchess-GUI {} está disponível. Ele não pode se substituir em {}: esta pasta é protegida."
+
+msgid "fastchess-gui {} is out. To let it update itself, close it and move fastchess-gui to the Applications folder: macOS runs it from a temporary place for now."
+msgstr "O Fastchess-GUI {} está disponível. Para que ele se atualize sozinho, feche-o e mova o Fastchess-GUI para a pasta Aplicativos: por enquanto, o macOS o executa de um local temporário."
+
+msgid "fastchess-gui {} is ready. It will be installed after the tournament “{}”, when the program closes."
+msgstr "O Fastchess-GUI {} está pronto. Será instalado depois do torneio “{}”, quando o programa for fechado."
+
+msgid "fastchess-gui {} is ready. It will be installed after the tournaments running, when the program closes."
+msgstr "O Fastchess-GUI {} está pronto. Será instalado depois dos torneios em andamento, quando o programa for fechado."
+
+msgid "fastchess-gui {} is ready. It will be installed once the other windows of fastchess-gui are closed, and the tournaments they left playing are over."
+msgstr "O Fastchess-GUI {} está pronto. Será instalado quando as outras janelas do Fastchess-GUI forem fechadas e os torneios que elas deixaram em andamento terminarem."
+
+msgid "fastchess-gui {} is ready. It will be installed when you close the program."
+msgstr "O Fastchess-GUI {} está pronto. Será instalado quando você fechar o programa."
 
 msgid "fastchess-gui {} on {} cannot run tournaments for this window: Update it from Settings > Machines."
 msgstr "O fastchess-gui {} em {} não pode rodar torneios para esta janela: atualize-o em Preferências > Máquinas."
 
 msgid "fastchess-gui {} — {} physical cores, {} threads"
 msgstr "fastchess-gui {} — {} núcleos físicos, {} threads"
+
+msgid "fastchess-gui {}: checking and unpacking…"
+msgstr "Fastchess-GUI {}: verificando e descompactando…"
 
 msgid "fastchess-gui's folder on the machine, for the program, its tournaments, books and tablebases: relative to the user's home folder, or absolute (/srv/fcg, D:\\fcg)."
 msgstr "A pasta do fastchess-gui na máquina, para o programa, seus torneios, livros e tablebases: relativa à pasta pessoal do usuário, ou absoluta (/srv/fcg, D:\\fcg)."
@@ -6675,8 +6777,17 @@ msgstr "só os melhores lances"
 msgid "the driver gives OpenGL {}"
 msgstr "o driver oferece OpenGL {}"
 
+msgid "the file could not be read to its end"
+msgstr "o arquivo não pôde ser lido até o fim"
+
+msgid "the file could not be written (is the disk full?)"
+msgstr "o arquivo não pôde ser gravado (o disco está cheio?)"
+
 msgid "the file is not found"
 msgstr "o arquivo não foi encontrado"
+
+msgid "the file that came is not the one expected"
+msgstr "o arquivo recebido não é o esperado"
 
 msgid "the game already has this result"
 msgstr "a partida já tem este resultado"
@@ -6885,8 +6996,14 @@ msgstr "{} permitidas pela memória"
 msgid "{} and {}"
 msgstr "{} e {}"
 
+msgid "{} answered {}"
+msgstr "{} respondeu {}"
+
 msgid "{} asks to be started again for every game: Restart the engine for every game is ticked."
 msgstr "{} pede para ser reiniciado a cada partida: “Reiniciar o engine a cada partida” está marcado."
+
+msgid "{} asks to wait: too many requests"
+msgstr "{} pede para esperar: pedidos demais"
 
 msgid "{} at {}"
 msgstr "{} em {}"
@@ -6910,6 +7027,9 @@ msgstr "{} não pode ser tornado executável em {}: {}"
 
 msgid "{} cannot be named in a Windows command: leave out quotes and %."
 msgstr "{} não pode ser usado num comando do Windows: evite aspas e %."
+
+msgid "{} cannot be reached from here"
+msgstr "não é possível acessar {} daqui"
 
 msgid "{} cannot be reached on port {} ({}): check the host name, that the machine is on and that its SSH server runs."
 msgstr "{} não pode ser alcançado na porta {} ({}): verifique o nome do host, se a máquina está ligada e se o servidor SSH dela está rodando."

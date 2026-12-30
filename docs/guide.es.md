@@ -145,14 +145,20 @@ lista de jugadas desplaza la lista, nunca las jugadas. **A** en cualquier tabler
 [Tablero](#tablero) y la analiza.
 
 ### Versión y nuevas versiones
-<!-- en: version-and-new-versions 70e3e9a2 -->
+<!-- en: version-and-new-versions 90bcfb13 -->
 
-La versión está en el título de la ventana y en **Ajustes**, cuyo *Copiar* la pone en el portapapeles junto con el
-sistema, para un informe de error. *Avisarme cuando salga una versión nueva* (desactivado por defecto) pregunta a
-GitHub por la última versión publicada al iniciar, como mucho una vez al día y en segundo plano; cuando es más
-reciente, la página de inicio lo indica, con *Página de descarga* (la página de esa versión en GitHub, en el
-navegador), *Novedades* (sus notas) y *Ocultar* (hasta la próxima versión). El programa no descarga ni instala nada,
-y un fallo (sin red, GitHub inaccesible) solo se escribe en el registro.
+En **Ajustes** puede copiar la versión junto con el sistema para informar de un error. La búsqueda automática
+está desactivada de forma predeterminada. Puede recibir un aviso o descargar las versiones nuevas e instalarlas
+al salir. En ambos casos se consulta GitHub al iniciar, como máximo una vez al día. Puede buscar en cualquier
+momento, leer las novedades u ocultar una versión.
+
+La descarga en segundo plano puede reanudarse tras un corte. Una vez comprobados la firma y el archivo, puede
+reiniciar o cerrar el programa más tarde. La instalación espera al cierre de las demás ventanas y al fin de los
+torneos, incluso en segundo plano. Se conservan el perfil, los motores y los libros, también en modo portátil.
+Hasta la siguiente actualización puede volver a la versión anterior en **Ajustes**.
+
+Se necesita una versión oficial con su lista de archivos en una carpeta con permiso de escritura. En otro caso
+use la página de descarga o el gestor de paquetes. En macOS mueva primero la aplicación a Aplicaciones.
 
 ### Informar de un problema
 <!-- en: reporting-a-problem 3e4e5989 -->

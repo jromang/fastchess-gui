@@ -317,6 +317,9 @@ jobs:
           cp -R gui/assets/licenses "dist/${macos}/"
           # Not signed by a developer (that needs an Apple Developer account): signed ad hoc, the whole bundle
           # sealed, which Apple silicon requires. Gatekeeper still asks, at the first start, to allow it.
+          contents="dist/${macos}/fastchess-gui.app/Contents"
+          mkdir -p "${contents}/Resources"
+          python3 tools/file_list.py "${contents}" "${contents}/Resources/FILES.txt"
           codesign --force --deep --sign - "dist/${macos}/fastchess-gui.app"
           codesign --verify --deep --strict "dist/${macos}/fastchess-gui.app"
           # ditto keeps the bundle as it is: permissions, signature, extended attributes.
@@ -332,6 +335,7 @@ jobs:
     name: Release
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [linux, windows-build, windows-tests, macos]
+    environment: release
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -354,6 +358,7 @@ jobs:
           chmod +x "dist/${linux}/fastchess-gui"
           cp ${docs} "dist/${linux}/"
           cp -r gui/assets/licenses "dist/${linux}/"
+          python3 tools/file_list.py "dist/${linux}"
           tar -C dist -czf "dist/${linux}.tar.gz" "${linux}"
 
           windows="fastchess-gui-${version}-windows-x86_64"
@@ -361,6 +366,7 @@ jobs:
           cp artifacts/windows/fastchess-gui.exe "dist/${windows}/"
           cp ${docs} "dist/${windows}/"
           cp -r gui/assets/licenses "dist/${windows}/"
+          python3 tools/file_list.py "dist/${windows}"
           (cd dist && zip -qr "${windows}.zip" "${windows}")
 
           # Packaged on the Mac, the application bundle signed there.
@@ -369,6 +375,21 @@ jobs:
           (cd dist && sha256sum *.tar.gz *.zip > SHA256SUMS.txt)
           ls -l dist
 
+      - name: Sign
+        # The list of the archives' SHA-256, signed (Ed25519): the program installs nothing that is not. Checked with
+        # the public key the program has, so that a wrong secret stops here and not on the users' machines.
+        env:
+          UPDATE_KEY: ${{ secrets.UPDATE_KEY }}
+        run: |
+          [ -n "${UPDATE_KEY}" ] || { echo "The release environment has no UPDATE_KEY"; exit 1; }
+          trap 'rm -f "${RUNNER_TEMP}/update-key.pem"' EXIT
+          (umask 077; printf '%s\n' "${UPDATE_KEY}" > "${RUNNER_TEMP}/update-key.pem")
+          openssl pkeyutl -sign -rawin -inkey "${RUNNER_TEMP}/update-key.pem" -in dist/SHA256SUMS.txt \
+            -out dist/SHA256SUMS.txt.sig
+          public=$(openssl pkey -in "${RUNNER_TEMP}/update-key.pem" -pubout -outform DER | tail -c 32 | xxd -p -c 64)
+          grep -q "\"${public}\"" gui/src/self_update.cpp || { echo "The program does not know this key"; exit 1; }
+          [ "$(stat -c %s dist/SHA256SUMS.txt.sig)" = 64 ]
+
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -376,4 +397,4 @@ jobs:
           notes="docs/releases/${GITHUB_REF_NAME}.md"
           if [ -f "$notes" ]; then args=(--notes-file "$notes"); else args=(--generate-notes); fi
           gh release create "${GITHUB_REF_NAME}" --title "fastchess-gui ${GITHUB_REF_NAME}" "${args[@]}" \
-            dist/*.tar.gz dist/*.zip dist/SHA256SUMS.txt
+            dist/*.tar.gz dist/*.zip dist/SHA256SUMS.txt dist/SHA256SUMS.txt.sig

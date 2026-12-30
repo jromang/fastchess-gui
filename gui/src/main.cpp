@@ -88,6 +88,7 @@ struct Shot {
 };
 
 struct Args {
+    bool updated = false;
     std::string profile;
     bool autostart = false;
     std::vector<Shot> shots;
@@ -114,7 +115,8 @@ Args parseArgs(int argc, char** argv) {
         const std::string a = argv[i];
         auto next           = [&]() -> std::string { return i + 1 < argc ? argv[++i] : ""; };
 
-        if (a == "--profile")
+        if (a == "--updated") args.updated = true;
+        else if (a == "--profile")
             args.profile = next();
         else if (a == "--autostart")
             args.autostart = true;
@@ -412,8 +414,34 @@ void useBookCache(const fcg::Storage& storage) {
     (void)fcg::tour::pruneBookCache(30);
 }
 
+void startAgain(const fcg::update::Place& place, bool opened, int argc, char** argv) {
+    std::vector<std::string> again;
+    for (int i = 1; i < argc; ++i) {
+        const std::string a = argv[i];
+        if (a == "--updated") continue;
+        if (opened && a == "--autostart") continue;
+        again.push_back(a);
+    }
+    again.push_back("--updated");
+    auto program = (place.folder / place.program).string();
+    if (place.bundle) {  // through macOS, which reads the application anew
+        again.insert(again.begin(), {"-n", program, "--args"});
+        program = "/usr/bin/open";
+    }
+    fcg::ChildProcess child;
+    std::string error;
+    if (!child.start(program, again, error, true)) {
+        std::fprintf(stderr, "error: %s\n", error.c_str());
+        return;
+    }
+    child.closeInput();
+    child.closeOutput();
+}
+
 // The program, headless or with its window; its arguments as given, for --detach to start itself again with them.
 int run(const Args& args, int argc, char** argv) {
+    const auto program = fcg::update::runningProgram();
+    fcg::update::InUse in_use(program);
     fcg::Console::instance().attach();
     fastchess::engine::xboard_adapter = selfPath(argc > 0 ? argv[0] : "");
     fcg::tour::book_adapter           = fastchess::engine::xboard_adapter;
@@ -478,6 +506,17 @@ int run(const Args& args, int argc, char** argv) {
         broadcast.lichess    = args.lichess;
         broadcast.tunnel     = args.tunnel;
         return fcg::runHeadless(args.run, storage, fcg::detectTopology(), broadcast, args.control);
+    }
+
+    if (args.shots.empty() && !args.updated) {
+        const auto place = fcg::update::placeOf(program);
+        const auto state = fcg::update::stateOf(place);
+        const bool ready = !state.ready.empty() && fcg::update::compareVersions(state.ready, FCG_VERSION) > 0;
+        if ((state.installing || ready) && in_use.alone() &&
+            (state.installing ? fcg::update::recover(place) : fcg::update::install(place, FCG_VERSION).ok)) {
+            startAgain(place, false, argc, argv);
+            return 0;
+        }
     }
 
 #if !defined(_WIN32) && !defined(__APPLE__)
@@ -567,7 +606,10 @@ int run(const Args& args, int argc, char** argv) {
 
     fcg::render::initBackends();
 
+    fcg::UpdateAtQuit update;
     fcg::AppOptions options;
+    options.program = program;
+    options.in_use = &in_use;
     options.autostart    = args.autostart;
     options.focus_window = args.focus;
     options.ui_scale     = scale;
@@ -660,6 +702,7 @@ int run(const Args& args, int argc, char** argv) {
             const auto spent  = std::chrono::steady_clock::now() - frame_start;
             if (spent < target) std::this_thread::sleep_for(target - spent);
         }
+        update = app.updateAtQuit();
     }
 
     if (remember_place) profile.setWindowPlace(tracker.place());
@@ -668,6 +711,16 @@ int run(const Args& args, int argc, char** argv) {
     ImPlot::DestroyContext();
     ImGui::DestroyContext();
     SDL_Quit();
+
+    // The new version put in place, now that nothing of this one runs but this: the tournaments just stopped
+    // are given a moment to end; one left playing keeps its program, and the version waits for the next time.
+    if (update.install || update.back) {
+        for (int i = 0; i < 30 && !in_use.alone(); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        if (in_use.alone())
+            (void)(update.back ? fcg::update::goBack(update.place, FCG_VERSION)
+                               : fcg::update::install(update.place, FCG_VERSION));
+    }
+    if (update.restart) startAgain(update.place, true, argc, argv);
 
     return 0;
 }

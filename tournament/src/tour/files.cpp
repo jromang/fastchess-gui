@@ -47,17 +47,22 @@ std::string lastError() {
 
 std::atomic_bool sync_to_disk{true};
 
-#ifndef _WIN32
+}  // namespace
+
 // The rename of a file is on the disk once its folder is.
 void syncFolder(const fs::path& dir) {
+#ifdef _WIN32
+    (void)dir;
+#else
     if (!sync_to_disk) return;
     const int fd = ::open(dir.empty() ? "." : dir.c_str(), O_RDONLY | O_CLOEXEC);
     if (fd < 0) return;
     ::fsync(fd);
     ::close(fd);
-}
 #endif
+}
 
+namespace {
 std::string readAll(const fs::path& file) {
     std::ifstream in(file, std::ios::binary);
     return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};

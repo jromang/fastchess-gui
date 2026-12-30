@@ -499,7 +499,7 @@ if(FCG_BUILD_GUI)
     )
     target_compile_options(fcg_lib PRIVATE -Wall -Wextra)
     target_compile_definitions(fcg_lib PUBLIC FCG_VERSION="${PROJECT_VERSION}")
-    target_link_libraries(fcg_lib PUBLIC fcg_tournament imgui_lib PRIVATE mbedtls fcg_libssh2 tinygettext fcg_md4c)
+    target_link_libraries(fcg_lib PUBLIC fcg_tournament imgui_lib PRIVATE mbedtls fcg_libssh2 fcg_monocypher tinygettext fcg_md4c)
     if(WIN32)
         # shell32: the Recycle Bin (trash.cpp).
         target_link_libraries(fcg_lib PUBLIC ws2_32 shell32)

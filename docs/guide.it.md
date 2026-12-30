@@ -146,14 +146,20 @@ rotellina del mouse su un elenco di mosse scorre l'elenco, mai le mosse. **A** s
 posizione nella pagina [Scacchiera](#scacchiera) e la analizza.
 
 ### Versione e nuove versioni
-<!-- en: version-and-new-versions 70e3e9a2 -->
+<!-- en: version-and-new-versions 90bcfb13 -->
 
-La versione è nel titolo della finestra e in **Impostazioni**, il cui *Copia* la mette negli appunti insieme al
-sistema, per una segnalazione di bug. *Avvisami quando esce una nuova versione* (disattivato per impostazione
-predefinita) chiede a GitHub l'ultima versione pubblicata all'avvio, al massimo una volta al giorno e in background;
-quando è più recente, la pagina iniziale lo dice, con *Pagina di download* (la pagina della versione su GitHub, nel
-browser), *Novità* (le sue note) e *Nascondi* (fino alla versione successiva). Il programma non scarica né installa
-nulla, e un errore (nessuna rete, GitHub irraggiungibile) viene solo scritto nel log.
+In **Impostazioni** puoi copiare la versione insieme al sistema per segnalare un problema. La ricerca automatica
+è disattivata per impostazione predefinita. Puoi ricevere un avviso oppure scaricare le nuove versioni e installarle
+alla chiusura. In entrambi i casi GitHub viene consultato all’avvio al massimo una volta al giorno. Puoi sempre
+avviare la ricerca manuale, leggere le novità o nascondere una versione.
+
+Il download in background può riprendere dopo un’interruzione. Verificati la firma e l’archivio, puoi riavviare
+o chiudere il programma più tardi. L’installazione attende la chiusura delle altre finestre e la fine dei tornei,
+anche in background. Profilo, motori e libri restano intatti anche in modalità portatile. Fino al prossimo
+aggiornamento puoi tornare alla versione precedente in **Impostazioni**.
+
+Serve una versione ufficiale con l’elenco dei file in una cartella scrivibile. Altrimenti usa la pagina di download
+o il gestore di pacchetti. Su macOS sposta prima l’app in Applicazioni.
 
 ### Segnalare un problema
 <!-- en: reporting-a-problem 3e4e5989 -->

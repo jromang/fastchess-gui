@@ -46,6 +46,7 @@
 #include "run.hpp"
 #include "stats.hpp"
 #include "storage.hpp"
+#include "update_ui.hpp"
 #include "suite_run.hpp"
 #include "tablebases.hpp"
 #include "topology.hpp"
@@ -119,6 +120,8 @@ void wdlLine(const std::array<int64_t, 3>& wdl);
 [[nodiscard]] std::vector<BoardArrow> pvArrows(const SlotState& st, const chess::Board& board);
 
 struct AppOptions {
+    std::filesystem::path program;
+    update::InUse* in_use = nullptr;
     bool autostart = false;
     std::string focus_window;  // page or tab shown at startup (for screenshots)
     float ui_scale = 1.0f;     // DPI scale, to rebuild the style when the theme changes
@@ -135,6 +138,7 @@ class App {
 
     // The window asked to close: confirm first if a match is running.
     void requestQuit();
+    [[nodiscard]] UpdateAtQuit updateAtQuit();
     [[nodiscard]] bool shouldQuit() const noexcept { return quit_; }
     // Frames wanted at a steadier pace than the usual 30 a second: a 3D board's camera moving.
     [[nodiscard]] bool wantsSmoothFrames() const { return board3d_.moving(); }
@@ -1424,16 +1428,25 @@ class App {
     std::filesystem::path resume_crashed_;  // the tournament whose resume at launch ended the program
 
     // New versions (update_check.hpp): the check at launch, a notice on the home page, the version in Settings.
-    void startUpdateCheck(bool asked);  // `asked`: from Settings, its result shown there
+    void startUpdates();
+    void startUpdateCheck(bool asked);  // `asked`: by the user, its result told
     void pollUpdateCheck();
+    [[nodiscard]] UpdateStage updateStage() const;
+    void prepareUpdate();
+    void cancelUpdate();
+    [[nodiscard]] std::string updateWaits();
+    void restartForUpdate();
+    void goBackVersion();
+    void setUpdateMode(update::Mode mode);
     void drawUpdateNotice();
+    void drawUpdateNotes();
     void drawVersionSettings();
     void copyVersion();
     update::Settings updates_;
     update::Checker update_checker_;
-    bool update_asked_ = false;  // the check running was asked from Settings
-    std::string update_status_;  // what the check asked from Settings found
-    bool update_notes_open_ = false;
+    bool update_asked_ = false;  // the check running was asked by the user
+    std::string update_status_;  // what it found
+    std::unique_ptr<ProgramUpdate> program_update_;
 
     // "Report a problem…" (report.hpp): a new GitHub issue in the browser, filled with the version, the system and
     // the log; `seen`, when given, fills what went wrong.

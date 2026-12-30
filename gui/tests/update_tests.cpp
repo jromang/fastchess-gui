@@ -3,6 +3,7 @@
 #include <chrono>
 #include <cstdlib>
 #include <filesystem>
+#include <fstream>
 #include <thread>
 
 #include <fmt/include/fmt/format.h>
@@ -28,6 +29,16 @@ TEST_CASE("new version: versions compared number by number") {
     CHECK(compareVersions("0.6.0-rc1", "0.6.0") < 0);
     CHECK(compareVersions("0.6.0-rc1", "0.5.9") > 0);
     CHECK(compareVersions("0.6.0-rc2", "0.6.0-rc1") > 0);
+    // The previews' numbers as numbers, not as text.
+    CHECK(compareVersions("0.7.0-preview.10", "0.7.0-preview.9") > 0);
+    CHECK(compareVersions("v0.7.0-preview.9", "0.7.0-preview.10") < 0);
+    CHECK(compareVersions("0.7.0-preview.8", "v0.7.0-preview.8") == 0);
+    CHECK(compareVersions("0.7.0-preview.8", "0.7.0") < 0);
+    CHECK(compareVersions("0.7.0-preview.8", "0.6.13") > 0);
+    CHECK(compareVersions("0.6.0-rc10", "0.6.0-rc9") > 0);
+    CHECK(compareVersions("0.7.0-preview.010", "0.7.0-preview.9") > 0);
+    CHECK(compareVersions("0.7.0-preview.99999999999999999999", "0.7.0-preview.9") > 0);  // no overflow
+    CHECK(compareVersions("0.7.0-preview.9.1", "0.7.0-preview.9") > 0);
     // Nonsense is not newer than anything.
     CHECK(compareVersions("", "0.5.9") < 0);
     CHECK(compareVersions("latest", "0.0.1") < 0);
@@ -43,6 +54,18 @@ TEST_CASE("new version: GitHub's answer read") {
     CHECK(r->version == "0.6.0");
     CHECK(r->url == "https://github.com/jromang/fastchess-gui/releases/tag/v0.6.0");
     CHECK(r->notes.find("Several tournaments") != std::string::npos);
+
+    // Its files, those of its own releases.
+    const auto files = parseRelease(R"({"tag_name": "v0.6.0", "assets": [
+        {"name": "a.zip", "size": 5, "browser_download_url": "https://github.com/jromang/fastchess-gui/releases/download/v0.6.0/a.zip"},
+        {"name": "b.zip", "size": 5, "browser_download_url": "https://example.com/b.zip"}, {"name": 3}]})");
+    CHECK_FALSE(files.has_value());  // not GitHub's answer
+    const auto two = parseRelease(R"({"tag_name": "v0.6.0", "assets": [
+        {"name": "a.zip", "size": 5, "browser_download_url": "https://github.com/jromang/fastchess-gui/releases/download/v0.6.0/a.zip"},
+        {"name": "b.zip", "size": 5, "browser_download_url": "https://example.com/b.zip"}]})");
+    REQUIRE(two.has_value());
+    REQUIRE(two->assets.size() == 1);
+    CHECK(two->assets[0].name == "a.zip");
 
     // A page elsewhere is not opened: the releases' page instead.
     const auto other = parseRelease(R"({"tag_name": "0.6.0", "html_url": "https://example.com/x", "body": null})");
@@ -77,8 +100,8 @@ TEST_CASE("new version: asked at most once a day") {
 
 TEST_CASE("new version: the notice, for a newer version not dismissed") {
     Settings s;
-    s.enabled = true;
-    s.latest  = Release{"0.6.0", "notes", RELEASES_PAGE};
+    s.mode   = Mode::Tell;
+    s.latest = Release{"0.6.0", "notes", RELEASES_PAGE};
     CHECK(notice(s, "0.5.9") == &*s.latest);
     CHECK(notice(s, "0.6.0") == nullptr);
     CHECK(notice(s, "0.6.1") == nullptr);
@@ -86,8 +109,8 @@ TEST_CASE("new version: the notice, for a newer version not dismissed") {
     CHECK(notice(s, "0.5.9") == nullptr);
     s.latest->version = "0.6.1";  // a newer one shows again
     CHECK(notice(s, "0.5.9") != nullptr);
-    s.enabled = false;  // the user no longer wants to know
-    CHECK(notice(s, "0.5.9") == nullptr);
+    s.mode = Mode::Never;  // found with "Look for a new version" all the same
+    CHECK(notice(s, "0.5.9") != nullptr);
 }
 
 TEST_CASE("new version: what settings.json keeps") {
@@ -95,22 +118,42 @@ TEST_CASE("new version: what settings.json keeps") {
                      fmt::format("fcg-tests-update-{}", std::chrono::steady_clock::now().time_since_epoch().count());
     const Storage storage(dir);
     auto s = storage.updateSettings();
-    CHECK_FALSE(s.enabled);  // off by default
+    CHECK(s.mode == Mode::Never);  // off by default
+    CHECK_FALSE(s.chosen);
     CHECK(s.checked == 0);
     CHECK_FALSE(s.latest.has_value());
 
-    s.enabled   = true;
+    s.mode      = Mode::Install;
+    s.chosen    = true;
     s.checked   = 1'800'000'000;
-    s.latest    = Release{"0.6.0", "## Notes", "https://github.com/jromang/fastchess-gui/releases/tag/v0.6.0"};
+    s.latest    = Release{"0.6.0",
+                          "## Notes",
+                          "https://github.com/jromang/fastchess-gui/releases/tag/v0.6.0",
+                          {{"SHA256SUMS.txt", std::string(DOWNLOADS) + "v0.6.0/SHA256SUMS.txt", 12},
+                           {"bad.zip", "https://example.org/x", 12}}};
     s.dismissed = "0.5.10";
     storage.setUpdateSettings(s);
     const auto read = storage.updateSettings();
-    CHECK(read.enabled);
+    CHECK(read.mode == Mode::Install);
+    CHECK(read.chosen);
+    REQUIRE(read.latest.has_value());
+    REQUIRE(read.latest->assets.size() == 1);
+    CHECK(read.latest->assets[0].size == 12);
     CHECK(read.checked == 1'800'000'000);
     REQUIRE(read.latest.has_value());
     CHECK(read.latest->version == "0.6.0");
     CHECK(read.latest->notes == "## Notes");
     CHECK(read.dismissed == "0.5.10");
+    // The one choice there was before: told, and not asked again. An earlier version reads it still.
+    std::ifstream kept(dir / "settings.json");
+    CHECK(nlohmann::json::parse(kept)["check_new_version"] == true);
+    kept.close();
+    std::ofstream(dir / "settings.json") << R"({"check_new_version": true})";
+    CHECK(storage.updateSettings().mode == Mode::Tell);
+    CHECK(storage.updateSettings().chosen);
+    std::ofstream(dir / "settings.json") << R"({"check_new_version": false})";
+    CHECK(storage.updateSettings().mode == Mode::Never);
+    CHECK_FALSE(storage.updateSettings().chosen);
 
     std::error_code ec;
     fs::remove_all(dir, ec);

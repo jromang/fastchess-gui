@@ -147,14 +147,23 @@ souris sur une liste de coups fait défiler la liste, jamais les coups. **A** su
 position sur la page [Échiquier](#échiquier) et l'analyse.
 
 ### Version et nouvelles versions
-<!-- en: version-and-new-versions 70e3e9a2 -->
+<!-- en: version-and-new-versions 90bcfb13 -->
 
-La version est dans le titre de la fenêtre et dans **Réglages**, dont *Copier* la met dans le presse-papiers avec le
-système, pour un rapport de bug. *Me prévenir quand une nouvelle version sort* (désactivé par défaut) demande à GitHub
-la dernière version publiée au lancement, au plus une fois par jour et en arrière-plan ; quand elle est plus récente,
-la page d'accueil le dit, avec *Page de téléchargement* (la page de la version sur GitHub, dans le navigateur),
-*Nouveautés* (ses notes) et *Masquer* (jusqu'à la version suivante). Le programme ne télécharge et n'installe rien,
-et un échec (pas de réseau, GitHub injoignable) est seulement écrit dans le journal.
+**Réglages** affiche la version. *Copier* la copie avec le nom du système pour un rapport de bug. Par défaut,
+Fastchess-GUI ne recherche aucune mise à jour. Vous pouvez choisir de recevoir une notification ou de télécharger
+les nouvelles versions et de les installer à la fermeture. Dans les deux cas, le programme interroge GitHub au
+démarrage, au plus une fois par jour. Vous pouvez à tout moment lancer une recherche, lire les nouveautés ou masquer
+une version.
+
+Le téléchargement se fait en arrière-plan et peut reprendre après une coupure. Fastchess-GUI vérifie la signature
+et l’archive avant de proposer un redémarrage. Vous pouvez aussi fermer le programme plus tard. L’installation
+attend la fermeture des autres fenêtres et la fin des tournois, même en arrière-plan. Votre profil, vos moteurs et
+vos livres restent en place, y compris en mode portable. **Réglages** permet de revenir à la version précédente
+jusqu’à la prochaine mise à jour.
+
+L’installation automatique nécessite une version officielle avec sa liste de fichiers dans un dossier accessible
+en écriture. Sinon, utilisez la page de téléchargement ou votre gestionnaire de paquets. Sur macOS, déplacez
+d’abord l’application dans Applications.
 
 ### Signaler un problème
 <!-- en: reporting-a-problem 3e4e5989 -->

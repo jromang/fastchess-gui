@@ -19,6 +19,9 @@ namespace fcg::tour {
 // Flushes `file` and asks the system to put its data on the disk. False when that fails.
 [[nodiscard]] bool syncFile(std::FILE* file);
 
+// Persist changes to directory entries on POSIX.
+void syncFolder(const std::filesystem::path& dir);
+
 // Whether syncFile() and replaceFile() wait for the disk; on unless turned off. The tests turn it off: their files
 // need not survive a power loss, and on Windows thousands of syncs at once take minutes.
 void setSyncToDisk(bool on);

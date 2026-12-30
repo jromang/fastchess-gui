@@ -193,6 +193,11 @@ Ready-made binaries are on the [releases page](https://github.com/jromang/fastch
   `xattr -dr com.apple.quarantine` on the unzipped folder. Built and tested by CI only so far: reports from Mac
   users are welcome.
 
+**Updates** are optional. In Settings you can check manually, enable notifications, or have the program download
+signed updates and install them when you quit. Installation waits for running tournaments. Keep the file list
+from the official archive alongside the application. You can return to the previous version from Settings.
+See [how updates are signed and installed](docs/design/updates.md).
+
 ## Building
 
 A C++20 compiler and CMake 3.24 or newer. SDL3, Dear ImGui (docking branch), ImPlot, nanosvg,
