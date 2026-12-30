@@ -3,6 +3,9 @@
 #include <types/exception.hpp>
 
 #include <algorithm>
+#include <chrono>
+#include <cstdio>
+#include <fstream>
 #include <iterator>
 #include <vector>
 #include <regex>
@@ -75,6 +78,23 @@ TEST_SUITE("Option Parsing Tests") {
         CHECK_THROWS_WITH_AS(cli::OptionsParser{args}, "Error; cannot use tc and st together!", fastchess_exception);
     }
 
+    TEST_CASE("Should throw tc and st not usable together if st comes first") {
+        const auto args = baseArgs(
+            {"-engine", "cmd=app/tests/mock/engine/dummy_engine", "name=Gamma", "st=5", "tc=10/9.64"});
+
+        CHECK_THROWS_WITH_AS(cli::OptionsParser{args}, "Error; cannot use tc and st together!", fastchess_exception);
+    }
+
+    TEST_CASE("Should keep timemargin if it comes before tc") {
+        const auto args = baseArgs(
+            {"-engine", "cmd=app/tests/mock/engine/dummy_engine", "name=Gamma", "timemargin=500", "tc=1+0.1"});
+        const auto engines = cli::OptionsParser(args).getEngineConfigs();
+
+        CHECK(engines[2].limit.tc.timemargin == 500);
+        CHECK(engines[2].limit.tc.time == 1000);
+        CHECK(engines[2].limit.tc.increment == 100);
+    }
+
     TEST_CASE("Should throw no timecontrol specified") {
         const auto args = cli::Args{
             "fastchess.exe",
@@ -101,6 +121,26 @@ TEST_SUITE("Option Parsing Tests") {
         CHECK_THROWS_WITH_AS(cli::OptionsParser{args},
                              "Error: Concurrency exceeds number of CPUs. Use -force-concurrency to override.",
                              fastchess_exception);
+    }
+
+    TEST_CASE("Should throw when no concurrency is left") {
+        for (const std::string concurrency : {"-20000", "-2147483648"}) {
+            CAPTURE(concurrency);
+            CHECK_THROWS_AS(cli::OptionsParser{baseArgs({"-concurrency", concurrency})}, fastchess_exception);
+        }
+    }
+
+    TEST_CASE("Should throw without games or rounds") {
+        for (const std::string number : {"0", "-1"}) {
+            CAPTURE(number);
+            CHECK_THROWS_WITH_AS(cli::OptionsParser{baseArgs({"-games", number})},
+                                 "Error: -games must be at least 1!", fastchess_exception);
+            CHECK_THROWS_WITH_AS(cli::OptionsParser{baseArgs({"-rounds", number})},
+                                 "Error: -rounds must be at least 1!", fastchess_exception);
+        }
+
+        // games and rounds are swapped when there are more than 2 games
+        CHECK_THROWS_AS(cli::OptionsParser{baseArgs({"-games", "3", "-rounds", "0"})}, fastchess_exception);
     }
 
     TEST_CASE("Should throw too many games") {
@@ -630,6 +670,50 @@ TEST_SUITE("Option Parsing Tests") {
         REQUIRE(engines.size() == 2);
         CHECK(engines[0].name == "engine1");
         CHECK(engines[1].name == "engine2");
+    }
+
+    TEST_CASE("Saved config keeps the settings of the tournament") {
+        const cli::OptionsParser parser{
+            baseArgs({"-use-affinity", "3,5", "-startup-ms", "1234", "-ucinewgame-ms", "2345", "-ping-ms", "3456",
+                      "-strict", "-tbadjudicate", "DRAW"})};
+
+        const std::string file = "tmp_saved_settings_config.json";
+
+        nlohmann::ordered_json json = parser.getTournamentConfig();
+        json["engines"]             = parser.getEngineConfigs();
+        json["stats"]               = parser.getResults();
+        std::ofstream(file) << json;
+
+        const auto loaded = cli::OptionsParser{buildArgs({"fastchess.exe", "-config", "file=" + file})}
+                                .getTournamentConfig();
+        const auto replaced =
+            cli::OptionsParser{buildArgs({"fastchess.exe", "-config", "file=" + file, "-use-affinity", "7"})}
+                .getTournamentConfig();
+
+        std::remove(file.c_str());
+
+        CHECK(loaded.affinity);
+        CHECK(loaded.affinity_cpus == std::vector<int>({3, 5}));
+        CHECK(loaded.startup_time == std::chrono::milliseconds(1234));
+        CHECK(loaded.ucinewgame_time == std::chrono::milliseconds(2345));
+        CHECK(loaded.ping_time == std::chrono::milliseconds(3456));
+        CHECK(loaded.strict);
+        CHECK(loaded.tb_adjudication.result_type == config::TbAdjudication::ResultType::DRAW);
+
+        CHECK(replaced.affinity_cpus == std::vector<int>({7}));
+    }
+
+    TEST_CASE("Config of an older version uses the defaults for missing settings") {
+        const auto config =
+            cli::OptionsParser{buildArgs({"fastchess.exe", "-config", "file=app/tests/configs/config.json"})}
+                .getTournamentConfig();
+
+        CHECK(config.affinity_cpus.empty());
+        CHECK(config.startup_time == std::chrono::seconds(10));
+        CHECK(config.ucinewgame_time == std::chrono::seconds(60));
+        CHECK(config.ping_time == std::chrono::seconds(60));
+        CHECK(!config.strict);
+        CHECK(config.tb_adjudication.result_type == config::TbAdjudication::ResultType::BOTH);
     }
 
     TEST_CASE("Engine name should be auto-assigned and suffixed") {

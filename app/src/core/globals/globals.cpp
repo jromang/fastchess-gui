@@ -11,7 +11,6 @@
 #endif
 
 #include <core/logger/logger.hpp>
-#include <core/threading/thread_vector.hpp>
 
 namespace fastchess {
 
@@ -23,21 +22,19 @@ std::atomic_bool interrupted          = false;
 
 util::ThreadVector<ProcessInformation> process_list;
 
-void writeToOpenPipes() {
-    const uint64_t dummy_data = 1;
-
+void interruptReaders() {
     process_list.lock();
 
     for (const auto& process : process_list) {
-        LOG_TRACE("Writing to process with pid/handle: {}", process.identifier);
+        LOG_TRACE("Interrupting reads from process with pid/handle: {}", process.identifier);
 #ifdef _WIN64
-        [[maybe_unused]] DWORD bytes_written;
-        WriteFile(process.fd_write, &dummy_data, sizeof(dummy_data), &bytes_written, nullptr);
+        SetEvent(process.stop_event);
 #else
+        const uint64_t dummy_data = 1;
         [[maybe_unused]] ssize_t bytes_written;
         bytes_written = write(process.fd_write, &dummy_data, sizeof(dummy_data));
-#endif
         assert(bytes_written == sizeof(dummy_data));
+#endif
     }
 
     process_list.unlock();
@@ -53,8 +50,9 @@ void stopProcesses() {
         // the handle belongs to the engine's Process, which closes it
         TerminateProcess(process.identifier, 1);
 #else
-        kill(process.identifier, SIGINT);
-        kill(process.identifier, SIGKILL);
+        // an engine leads a process group, which the processes it started belong to
+        kill(-process.identifier, SIGINT);
+        kill(-process.identifier, SIGKILL);
 #endif
     }
 
@@ -75,6 +73,11 @@ BOOL WINAPI handler(DWORD signal) {
         case CTRL_CLOSE_EVENT:
         case CTRL_LOGOFF_EVENT:
         case CTRL_SHUTDOWN_EVENT:
+            consoleHandlerAction();
+            // Windows ends the process as soon as this returns, or after a few seconds. The handler has a thread of its
+            // own: keep it waiting, so that the main thread can save the results and exit.
+            Sleep(INFINITE);
+            break;
         case CTRL_C_EVENT:
         case CTRL_BREAK_EVENT:
             consoleHandlerAction();
@@ -116,6 +119,12 @@ void setCtrlCHandler() {
     // Handle SIGTERM like SIGINT, so that job schedulers and container
     // stops wind the tournament down gracefully as well.
     if (sigaction(SIGTERM, &sa, NULL) == -1) {
+        perror("Error setting up signal handler");
+    }
+
+    // Sent when the terminal is closed. It stays ignored if it already is, as with nohup.
+    struct sigaction hup;
+    if (sigaction(SIGHUP, NULL, &hup) == -1 || (hup.sa_handler != SIG_IGN && sigaction(SIGHUP, &sa, NULL) == -1)) {
         perror("Error setting up signal handler");
     }
 }

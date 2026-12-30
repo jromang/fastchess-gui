@@ -108,11 +108,7 @@ process::Result UciEngine::isready(std::optional<std::chrono::milliseconds> thre
     const auto res = process_.readOutput(output, "readyok", threshold.value_or(getPingTime()));
 
     // print output in case we are using delayed logging
-    if (!realtime_logging_) {
-        for (const auto& line : output) {
-            Logger::readFromEngine(line.line, line.time, config_.name, line.std == process::Standard::ERR);
-        }
-    }
+    if (!realtime_logging_) writeLog(output);
 
     if (!res) {
         if (!atomic::stop) {
@@ -205,40 +201,19 @@ bool UciEngine::ucinewgame() {
     return isready(startTimeout().value_or(getUciNewGameTime())).code == process::Status::OK;
 }
 
-std::optional<std::string> UciEngine::idName() {
-    if (initialized_) return id_name_;
+bool UciEngine::requestId() {
+    if (initialized_) return true;
 
-    if (!uci()) {
-        Logger::print<Logger::Level::WARN>("Warning; Engine {} didn't respond to uci.", config_.name);
+    if (uci() && uciok()) return true;
 
-        return std::nullopt;
-    }
+    Logger::print<Logger::Level::WARN>("Warning; Engine {} didn't respond to uci.", config_.name);
 
-    if (!uciok()) {
-        Logger::print<Logger::Level::WARN>("Warning; Engine {} didn't respond to uci.", config_.name);
-        return std::nullopt;
-    }
-
-    return id_name_;
+    return false;
 }
 
-std::optional<std::string> UciEngine::idAuthor() {
-    if (initialized_) return id_author_;
+std::optional<std::string> UciEngine::idName() { return requestId() ? id_name_ : std::nullopt; }
 
-    if (!uci()) {
-        Logger::print<Logger::Level::WARN>("Warning; Engine {} didn't respond to uci.", config_.name);
-
-        return std::nullopt;
-    }
-
-    if (!uciok()) {
-        Logger::print<Logger::Level::WARN>("Warning; Engine {} didn't respond to uci.", config_.name);
-
-        return std::nullopt;
-    }
-
-    return id_author_;
-}
+std::optional<std::string> UciEngine::idAuthor() { return requestId() ? id_author_ : std::nullopt; }
 
 bool UciEngine::uci() {
     LOG_TRACE_THREAD("Sending uci to engine {}", config_.name);
@@ -258,11 +233,7 @@ bool UciEngine::uciok(std::optional<ms> threshold) {
     const auto res = readEngine("uciok", threshold.value_or(getPingTime()));
     const auto ok  = res.code == process::Status::OK;
 
-    for (const auto& line : output_) {
-        if (!realtime_logging_) {
-            Logger::readFromEngine(line.line, line.time, config_.name, line.std == process::Standard::ERR);
-        }
-    }
+    if (!realtime_logging_) writeLog();
 
     for (const auto& line : getStdoutLines()) {
         if (line->line.compare(0, 8, "id name ") == 0) {
@@ -381,9 +352,7 @@ tl::expected<bool, std::string> UciEngine::start(const std::optional<std::vector
     return true;
 }
 
-bool UciEngine::refreshUci() {
-    LOG_TRACE_THREAD("Refreshing engine {}", config_.name);
-
+void UciEngine::sendOptions() {
     // Reorder to send Threads option first, to help multi-threaded configurations
 
     auto options = config_.options;
@@ -407,6 +376,16 @@ bool UciEngine::refreshUci() {
                                                config_.name, e.what());
         }
     }
+}
+
+bool UciEngine::refreshUci() {
+    LOG_TRACE_THREAD("Refreshing engine {}", config_.name);
+
+    // Options persist in the engine process, so they only have to be sent once.
+    if (!options_sent_) {
+        sendOptions();
+        options_sent_ = true;
+    }
 
     if (!ucinewgame()) {
         LOG_WARN_THREAD("Engine {} failed to start/refresh (ucinewgame).", config_.name);
@@ -423,8 +402,10 @@ process::Result UciEngine::readEngine(std::string_view last_word, std::optional<
     return process_.readOutput(output_, last_word, threshold.value_or(getPingTime()));
 }
 
-void UciEngine::writeLog() const {
-    for (const auto& line : output_) {
+void UciEngine::writeLog() const { writeLog(output_); }
+
+void UciEngine::writeLog(const std::vector<process::Line>& lines) const {
+    for (const auto& line : lines) {
         Logger::readFromEngine(line.line, line.time, config_.name, line.std == process::Standard::ERR);
     }
 }
@@ -444,7 +425,7 @@ std::string UciEngine::lastInfoLine() const {
 
         // only consider info lines with score and (multipv 1 if present)
         if (line.find("info") == std::string::npos || line.find(" score ") == std::string::npos ||
-            (line.find(" multipv ") != std::string::npos && line.find(" multipv 1") == std::string::npos)) {
+            parseInfo(line).multipv.value_or(1) != 1) {
             continue;
         }
 

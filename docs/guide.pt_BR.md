@@ -361,11 +361,11 @@ matches concluídos, *Clonar …* para o torneio mostrado e os últimos concluí
 A página **Engines** é a biblioteca de engines: a lista à esquerda, a ficha do engine escolhido à direita.
 
 ### Adicionar e verificar engines
-<!-- en: adding-and-checking-engines c390113a -->
+<!-- en: adding-and-checking-engines ab788a8b -->
 
 **Adicionar…** registra um executável UCI. O engine é iniciado uma vez para ler o nome, o autor e as opções. As
 opções são editadas numa tabela: os valores alterados ficam destacados, e só os valores diferentes do padrão do
-engine são enviados com `setoption` no início de cada partida. `Threads` e `Hash` vêm primeiro.
+engine são enviados com `setoption` uma vez por processo do engine. `Threads` e `Hash` vêm primeiro.
 
 - **Duplicar** cria uma segunda entrada para o mesmo binário, com outras opções (um `Hash` diferente, um nível de
   força, outro arquivo de rede…). As entradas recebem o nome do `id name` UCI quando são adicionadas e podem ser

@@ -365,11 +365,11 @@ ultimi match terminati, *Clona …* per il torneo mostrato e gli ultimi terminat
 La pagina **Motori** è la libreria dei motori: l'elenco a sinistra, la scheda del motore scelto a destra.
 
 ### Aggiungere e verificare i motori
-<!-- en: adding-and-checking-engines c390113a -->
+<!-- en: adding-and-checking-engines ab788a8b -->
 
 **Aggiungi…** registra un eseguibile UCI. Il motore viene avviato una volta per leggerne il nome, l'autore e le
 opzioni. Le opzioni si modificano in una tabella: i valori modificati sono evidenziati, e solo i valori diversi dal
-predefinito del motore vengono inviati con `setoption` all'inizio di ogni partita. `Threads` e `Hash` vengono per
+predefinito del motore vengono inviati con `setoption` una sola volta per processo del motore. `Threads` e `Hash` vengono per
 primi.
 
 - **Duplica** crea una seconda voce per lo stesso binario, con altre opzioni (un `Hash` diverso, un livello di forza,

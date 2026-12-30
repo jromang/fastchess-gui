@@ -330,7 +330,7 @@ The **Engines** page is the engine library: the list on the left, the card of th
 
 **Add…** registers a UCI executable. The engine is started once to read its name, author and options. Options
 are edited in a table: modified values are highlighted, and only values that differ from the engine default are
-sent with `setoption` at the start of every game. `Threads` and `Hash` come first.
+sent with `setoption` once per engine process. `Threads` and `Hash` come first.
 
 - **Duplicate** makes a second entry for the same binary, with other options (a different `Hash`, a skill level,
   a different network file…). Entries are named after the UCI `id name` when first added and can be renamed.

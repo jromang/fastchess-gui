@@ -53,6 +53,7 @@ SRC_FILES_TEST   := \
 	$(TESTDIR)/chess_library_test.cpp \
 	$(TESTDIR)/cli_test.cpp \
 	$(TESTDIR)/config_test.cpp \
+	$(TESTDIR)/cpuinfo_win_test.cpp \
 	$(TESTDIR)/elo_test.cpp \
 	$(TESTDIR)/epd_builder_test.cpp \
 	$(TESTDIR)/epd_reader_test.cpp \
@@ -67,9 +68,11 @@ SRC_FILES_TEST   := \
 	$(TESTDIR)/pgn_builder_test.cpp \
 	$(TESTDIR)/pgn_reader_test.cpp \
 	$(TESTDIR)/player.cpp \
+	$(TESTDIR)/process_test.cpp \
 	$(TESTDIR)/scoreboard_test.cpp \
 	$(TESTDIR)/sprt_test.cpp \
 	$(TESTDIR)/syzygy_test.cpp \
+	$(TESTDIR)/threadpool_test.cpp \
 	$(TESTDIR)/timecontrol_test.cpp \
 	$(TESTDIR)/tournament_manager_test.cpp \
 	$(TESTDIR)/uci_engine_test.cpp \

@@ -833,9 +833,7 @@ void interruptEngineProcesses() {
         TerminateProcess(process.identifier, 1);
 #else
         // With what it started: the engine behind a wrapper script that does not exec, or behind the WinBoard
-        // adapter, would keep the read waiting, and be left running. A process still listed may have been reaped
-        // already (fastchess reaps an engine that ended when it next looks at it, and takes it off the list later):
-        // its pid may be another process's by now, so nothing is signalled unless it is still a child of ours.
+        // adapter, could keep the read waiting. This also reaches children in a group of their own.
         (void)killProcessTree(process.identifier);
 #endif
     }

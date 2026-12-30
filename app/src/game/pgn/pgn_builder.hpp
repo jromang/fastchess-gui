@@ -44,7 +44,7 @@ class PgnBuilder {
     // Converts a UCI move to either SAN, LAN or keeps it as UCI
     [[nodiscard]] std::string moveNotation(chess::Board& board, const std::string& move) const noexcept;
 
-    std::string createComment(const MoveData& move, const MoveData& next_move, bool illegal, bool last,
+    std::string createComment(const MoveData& move, const MoveData* illegal_move, bool last,
                               chess::Color mover) noexcept;
 
     // The [%eval ...] [%clk ...] [%emt ...] part of a ChessBase style comment.

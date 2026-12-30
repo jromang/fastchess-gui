@@ -252,17 +252,16 @@ new one filled with the version, the system and the end of the log, to read and 
 
 ## Relationship with fastchess
 
-This is a fork of fastchess. The command line tool, its Makefile and its 182 tests are untouched in behaviour.
-The GUI only adds hooks that do nothing until an observer is installed (the command line tool never installs
-one):
+This fork builds the fastchess command line tool and the GUI from the same engine and match code. The upstream
+test suite runs alongside the fork's regression tests. The GUI uses the following extensions.
 
 - `app/src/core/observer.hpp`: the `GameObserver` interface (game start, thinking, the lines read from and sent
   to the engines, moves, game end, statistics) and the pair aware `PauseGate`;
-- a worker index per thread in the thread pool, plus a fix for `ThreadPool::resize`, which created 2N entries
-  for N threads;
+- a worker index per thread in the thread pool;
 - a ChessBase comment style in `PgnBuilder`;
 - `Logger::setPrintSink`, which feeds the console window;
-- `UciEngine::pid()` and `setInputCallback()`, for the processor time and the engine logs;
+- `UciEngine::pid()`, `setInputCallback()` and `setErrorLineCallback()` for CPU time and engine logs;
+- shared UCI compliance steps for the engine card and the command line checker;
 - on Windows, `CREATE_NO_WINDOW` when the parent has no console, so engines do not open console windows.
 - `BaseTournament::saveJson()` does nothing without a configuration file name, so a tournament run by the GUI
   leaves no `config.json` next to its own files.

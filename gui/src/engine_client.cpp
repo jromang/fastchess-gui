@@ -68,8 +68,7 @@ std::string lowerPromotions(std::string line) {
 struct EngineProcess::Impl {
     fastchess::engine::process::Process process;
     bool as_written = false;  // EngineLaunch's, set before the reading thread starts
-    // Writes, and the checks of whether the process lives (which reap it), from one thread at a time: the reading
-    // thread checks too, on Windows.
+    // Serialize writes and shutdown with the reader's check of whether the process is still alive.
     std::mutex io;
 };
 

@@ -366,11 +366,11 @@ torneos* y *Cambiar la carpeta de torneos…*.
 La página **Motores** es la biblioteca de motores: la lista a la izquierda, la ficha del motor elegido a la derecha.
 
 ### Añadir y comprobar motores
-<!-- en: adding-and-checking-engines c390113a -->
+<!-- en: adding-and-checking-engines ab788a8b -->
 
 **Añadir…** registra un ejecutable UCI. El motor se arranca una vez para leer su nombre, su autor y sus opciones.
 Las opciones se editan en una tabla: los valores modificados se resaltan, y solo los valores que difieren del valor
-por defecto del motor se envían con `setoption` al inicio de cada partida. `Threads` y `Hash` van primero.
+por defecto del motor se envían con `setoption` una sola vez por proceso del motor. `Threads` y `Hash` van primero.
 
 - **Duplicar** crea una segunda entrada para el mismo binario, con otras opciones (otro `Hash`, un nivel de juego,
   otro archivo de red…). Las entradas reciben el nombre del `id name` UCI al añadirse por primera vez y pueden

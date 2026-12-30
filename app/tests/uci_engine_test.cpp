@@ -16,6 +16,8 @@
 #    include <windows.h>
 #else
 #    include <signal.h>
+#    include <sys/resource.h>
+#    include <unistd.h>
 #endif
 
 #include <doctest/doctest.hpp>
@@ -28,7 +30,7 @@ namespace {
 TEST_CASE("Ignoring SIGPIPE allows broken engine pipes to be handled") {
     setCtrlCHandler();
 
-    struct sigaction action {};
+    struct sigaction action{};
     REQUIRE(sigaction(SIGPIPE, nullptr, &action) == 0);
     CHECK(action.sa_handler == SIG_IGN);
 }
@@ -519,6 +521,45 @@ TEST_SUITE("Uci Engine Communication Tests") {
         CHECK(uci_engine->getStdoutLines()[7]->line == "command: dump_commands");
     }
 
+    TEST_CASE("Options are only sent once per engine process") {
+        EngineConfiguration config;
+        config.cmd     = path;
+        config.args    = "--button-option";
+        config.variant = VariantType::FRC;
+        config.options = {{"Hash", "1600"}, {"Clear Hash", "true"}};
+
+        const std::vector<std::string> expected = {
+            "command: uci",
+            "command: setoption name Hash value 1600",
+            "command: setoption name Clear Hash",
+            "command: setoption name UCI_Chess960 value true",
+            "command: ucinewgame",
+            "command: isready",
+            "command: ucinewgame",
+            "command: isready",
+            "command: dump_commands",
+            "commands done",
+        };
+
+        // a new engine process has to receive the options again
+        for (int i = 0; i < 2; ++i) {
+            MockUciEngine uci_engine(config, false);
+
+            CHECK(uci_engine.start(/*cpus*/ std::nullopt));
+            CHECK(uci_engine.refreshUci());
+            CHECK(uci_engine.refreshUci());
+            CHECK(uci_engine.writeEngine("dump_commands"));
+
+            const auto res = uci_engine.readEngine("commands done");
+            CHECK(res.code == engine::process::Status::OK);
+
+            std::vector<std::string> lines;
+            for (const auto* line : uci_engine.getStdoutLines()) lines.push_back(line->line);
+
+            CHECK(lines == expected);
+        }
+    }
+
     TEST_CASE("Sending a button option once without a value") {
         EngineConfiguration config;
         config.cmd     = path;
@@ -625,6 +666,38 @@ TEST_SUITE("Uci Engine Communication Tests") {
         CloseHandle(child);
     }
 
+    TEST_CASE("Writing to an engine that exits without reading it fails") {
+        engine::process::Process process;
+
+        process.setRealtimeLogging(false);
+
+        REQUIRE(process.init(".", std::string(path), "", "dummy").code == engine::process::Status::OK);
+        REQUIRE(process.writeInput("exit_unread\n").code == engine::process::Status::OK);
+
+        // more than fits in the pipe, the write waits until the engine is gone
+        CHECK(process.writeInput(std::string(100000, 'x') + "\n").code == engine::process::Status::ERR);
+    }
+
+    TEST_CASE("An engine that exits with STILL_ACTIVE has ended") {
+        const auto start = std::chrono::steady_clock::now();
+
+        {
+            engine::process::Process process;
+            std::vector<engine::process::Line> output;
+
+            process.setRealtimeLogging(false);
+
+            REQUIRE(process.init(".", std::string(path), "", "dummy").code == engine::process::Status::OK);
+            REQUIRE(process.writeInput("exit_still_active\n").code == engine::process::Status::OK);
+            CHECK(process.readOutput(output, "bestmove", std::chrono::milliseconds(5000)).code ==
+                  engine::process::Status::ERR);
+            CHECK(process.alive().code == engine::process::Status::ERR);
+        }
+
+        // it is not waited for either
+        CHECK(std::chrono::steady_clock::now() - start < std::chrono::seconds(5));
+    }
+
     TEST_CASE("Engines do not show system error dialogs") {
         const UINT error_mode = GetErrorMode();
 
@@ -683,6 +756,177 @@ TEST_SUITE("Uci Engine Communication Tests") {
         CHECK(contains("last line without newline"));
         CHECK(contains("error output before exit"));
     }
+
+    TEST_CASE("An engine can be read by another thread after the one that read it has exited") {
+        engine::process::Process process;
+        std::vector<engine::process::Line> output;
+
+        process.setRealtimeLogging(false);
+
+        REQUIRE(process.init(".", std::string(path), "", "dummy").code == engine::process::Status::OK);
+
+        auto code = engine::process::Status::NONE;
+        std::thread([&] { code = process.readOutput(output, "readyok", std::chrono::milliseconds(50)).code; }).join();
+        CHECK(code == engine::process::Status::TIMEOUT);
+
+        REQUIRE(process.writeInput("isready\n").code == engine::process::Status::OK);
+        CHECK(process.readOutput(output, "readyok", std::chrono::milliseconds(5000)).code ==
+              engine::process::Status::OK);
+
+        CHECK(process.writeInput("quit\n").code == engine::process::Status::OK);
+    }
+
+    TEST_CASE("Interrupting the readers does not wait for an engine whose output is not read") {
+        engine::process::Process process;
+
+        process.setRealtimeLogging(false);
+
+        REQUIRE(process.init(".", std::string(path), "", "dummy").code == engine::process::Status::OK);
+        REQUIRE(process.writeInput("flood\n").code == engine::process::Status::OK);
+
+        // the engine fills its pipe
+        std::this_thread::sleep_for(std::chrono::milliseconds(300));
+
+        const auto start = std::chrono::steady_clock::now();
+        interruptReaders();
+        CHECK(std::chrono::steady_clock::now() - start < std::chrono::seconds(1));
+    }
+
+    TEST_CASE("Output on stderr does not end up in a line of stdout") {
+        const bool should_log = Logger::should_log_;
+
+        for (const bool log : {false, true}) {
+            Logger::should_log_ = log;
+
+            engine::process::Process process;
+            std::vector<engine::process::Line> output;
+
+            process.setRealtimeLogging(false);
+
+            CHECK(process.init(".", std::string(path), "", "dummy").code == engine::process::Status::OK);
+            CHECK(process.writeInput("stderr_within_line\n").code == engine::process::Status::OK);
+            CHECK(process.readOutput(output, "bestmove", std::chrono::milliseconds(5000)).code ==
+                  engine::process::Status::OK);
+
+            CHECK(std::any_of(output.begin(), output.end(), [](const auto& l) {
+                return l.line == "bestmove e2e4" && l.std == engine::process::Standard::OUTPUT;
+            }));
+
+            // when it is not logged, stderr is not read at all
+            for (const auto& line : output) {
+                if (line.line == "error output") CHECK((log && line.std == engine::process::Standard::ERR));
+            }
+
+            CHECK(process.writeInput("quit\n").code == engine::process::Status::OK);
+        }
+
+        Logger::should_log_ = should_log;
+    }
+
+#ifndef _WIN64
+    TEST_CASE("An engine may close its stderr") {
+        // stderr is only read when logging is enabled
+        const bool should_log = Logger::should_log_;
+        Logger::should_log_   = true;
+
+        {
+            engine::process::Process process;
+            std::vector<engine::process::Line> output;
+
+            process.setRealtimeLogging(false);
+
+            CHECK(
+                process
+                    .init(".", "/bin/sh", "-c \"exec 2>&-; sleep 0.2; echo readyok; read x; echo uciok; read x\"", "sh")
+                    .code == engine::process::Status::OK);
+            CHECK(process.readOutput(output, "readyok", std::chrono::milliseconds(5000)).code ==
+                  engine::process::Status::OK);
+
+            // also on the next read
+            CHECK(process.writeInput("uci\n").code == engine::process::Status::OK);
+            CHECK(process.readOutput(output, "uciok", std::chrono::milliseconds(5000)).code ==
+                  engine::process::Status::OK);
+
+            CHECK(process.writeInput("quit\n").code == engine::process::Status::OK);
+        }
+
+        Logger::should_log_ = should_log;
+    }
+
+    TEST_CASE("Running out of file descriptors is a startup error") {
+        engine::process::Process process;
+
+        rlimit limit;
+        REQUIRE(getrlimit(RLIMIT_NOFILE, &limit) == 0);
+
+        // no descriptor is left for the pipes of the engine
+        const int next_fd = dup(STDIN_FILENO);
+        REQUIRE(next_fd != -1);
+        close(next_fd);
+
+        rlimit lowered   = limit;
+        lowered.rlim_cur = static_cast<rlim_t>(next_fd);
+        REQUIRE(setrlimit(RLIMIT_NOFILE, &lowered) == 0);
+
+        auto code = engine::process::Status::NONE;
+        CHECK_NOTHROW(code = process.init(".", std::string(path), "", "dummy").code);
+
+        REQUIRE(setrlimit(RLIMIT_NOFILE, &limit) == 0);
+        CHECK(code == engine::process::Status::ERR);
+    }
+
+    TEST_CASE("Engines do not inherit the ignored SIGPIPE") {
+        setCtrlCHandler();
+
+        engine::process::Process process;
+        std::vector<engine::process::Line> output;
+
+        process.setRealtimeLogging(false);
+
+        // the shell only gets to the echo if it ignores the signal
+        REQUIRE(process.init(".", "/bin/sh", "-c \"kill -PIPE $$; echo readyok\"", "sh").code ==
+                engine::process::Status::OK);
+        CHECK(process.readOutput(output, "readyok", std::chrono::milliseconds(5000)).code ==
+              engine::process::Status::ERR);
+        CHECK(output.empty());
+    }
+
+    TEST_CASE("The last info line is the one of the first pv with ten or more pvs") {
+        EngineConfiguration config;
+        config.cmd  = path;
+        config.name = "engine";
+
+        MockUciEngine uci_engine(config, false);
+        REQUIRE(startTestEngine(uci_engine));
+
+        REQUIRE(uci_engine.writeEngine("multipv_info"));
+        REQUIRE(uci_engine.readEngine("multipv done").code == engine::process::Status::OK);
+
+        CHECK(uci_engine.lastInfoLine() == "info depth 5 multipv 1 score cp 99 nodes 10 time 1 pv e2e4");
+
+        const auto score = uci_engine.lastScore();
+        REQUIRE(score.has_value());
+        CHECK(score->value == 99);
+    }
+
+    TEST_CASE("Lines may end with CRLF") {
+        engine::process::Process process;
+        std::vector<engine::process::Line> output;
+
+        process.setRealtimeLogging(false);
+
+        REQUIRE(
+            process.init(".", "/bin/sh", "-c \"printf 'info depth 1\\r\\nbestmove e2e4\\r\\n'; read x\"", "sh").code ==
+            engine::process::Status::OK);
+        REQUIRE(process.readOutput(output, "bestmove", std::chrono::milliseconds(5000)).code ==
+                engine::process::Status::OK);
+        REQUIRE(output.size() == 2);
+        CHECK(output[0].line == "info depth 1");
+        CHECK(output[1].line == "bestmove e2e4");
+
+        CHECK(process.writeInput("quit\n").code == engine::process::Status::OK);
+    }
+#endif
 
     TEST_CASE("Lines written after the searchword in the same write are kept for the next read") {
         engine::process::Process process;

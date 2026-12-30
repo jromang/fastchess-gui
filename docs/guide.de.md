@@ -370,11 +370,11 @@ und *Turnierordner ändern…*.
 Die Seite **Engines** ist die Engine-Bibliothek: die Liste links, die Karte der gewählten Engine rechts.
 
 ### Engines hinzufügen und prüfen
-<!-- en: adding-and-checking-engines c390113a -->
+<!-- en: adding-and-checking-engines ab788a8b -->
 
 **Hinzufügen…** nimmt eine ausführbare UCI-Datei auf. Die Engine wird einmal gestartet, um ihren Namen, ihren Autor und
 ihre Optionen zu lesen. Die Optionen werden in einer Tabelle bearbeitet: Geänderte Werte sind hervorgehoben, und nur
-Werte, die vom Standard der Engine abweichen, werden zu Beginn jeder Partie mit `setoption` gesendet. `Threads` und
+Werte, die vom Standard der Engine abweichen, werden einmal pro Engine-Prozess mit `setoption` gesendet. `Threads` und
 `Hash` stehen oben.
 
 - **Duplizieren** legt einen zweiten Eintrag für dasselbe Programm an, mit anderen Optionen (ein anderer `Hash`, eine

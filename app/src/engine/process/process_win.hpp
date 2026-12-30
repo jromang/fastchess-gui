@@ -8,6 +8,7 @@
 #    include <array>
 #    include <cassert>
 #    include <chrono>
+#    include <mutex>
 #    include <string>
 #    include <thread>
 #    include <vector>
@@ -17,29 +18,24 @@
 #    include <affinity/affinity.hpp>
 #    include <core/globals/globals.hpp>
 #    include <core/logger/logger.hpp>
-#    include <core/threading/thread_vector.hpp>
 #    include <engine/process/anon_pipe.hpp>
-#    include <engine/process/line_buffer.hpp>
+#    include <engine/process/job_win.hpp>
+#    include <engine/process/line_reader.hpp>
+#    include <engine/process/stream_win.hpp>
 
-namespace fastchess {
-
-extern util::ThreadVector<ProcessInformation> process_list;
-
-namespace engine::process {
+namespace fastchess::engine::process {
 
 class Process : public IProcess {
-    constexpr static int buffer_size = 4096;
-
-    HANDLE hChildStdoutRead  = NULL;
     HANDLE hChildStdoutWrite = NULL;
     HANDLE hChildStdinRead   = NULL;
-    HANDLE hChildStdinWrite  = NULL;
-    // fastchess-gui: the error output's own pipe, when it is read (see capture_stderr); otherwise it goes to
-    // stdout's pipe.
-    HANDLE hChildStderrRead  = NULL;
     HANDLE hChildStderrWrite = NULL;
-    std::array<char, buffer_size> buffer;
-    std::array<char, buffer_size> err_buffer_;
+    HANDLE hChildStdinWrite  = NULL;
+    // signaled by interruptReaders()
+    HANDLE stop_event_ = NULL;
+
+    Stream stdout_;
+    // Open for logging or for the GUI observer.
+    Stream stderr_;
 
    public:
     ~Process() override {
@@ -54,65 +50,32 @@ class Process : public IProcess {
         args_     = args;
         log_name_ = log_name;
 
-        out_lines_.clear();
-        err_lines_.clear();
         pi_ = PROCESS_INFORMATION{};
 
-        SECURITY_ATTRIBUTES saAttr;
-        saAttr.nLength              = sizeof(SECURITY_ATTRIBUTES);
-        saAttr.bInheritHandle       = TRUE;
-        saAttr.lpSecurityDescriptor = NULL;
-
-        if (!CreatePipeEx(&hChildStdoutRead, &hChildStdoutWrite, &saAttr, ChildEnd::Write)) {
-            return Result::Error("failed to create stdout pipe");
-        }
-
-        if (!CreatePipeEx(&hChildStdinRead, &hChildStdinWrite, &saAttr, ChildEnd::Read)) {
-            CloseHandle(hChildStdoutRead);
-            CloseHandle(hChildStdoutWrite);
-            return Result::Error("failed to create stdin pipe");
-        }
-
-        if (!SetHandleInformation(hChildStdoutRead, HANDLE_FLAG_INHERIT, 0)) {
-            closesHandles();
-            return Result::Error("failed to set stdout handle information");
-        }
-
-        if (!SetHandleInformation(hChildStdinWrite, HANDLE_FLAG_INHERIT, 0)) {
-            closesHandles();
-            return Result::Error("failed to set stdin handle information");
-        }
-
-        err_open_ = Logger::should_log_ || capture_stderr;
-        if (err_open_) {
-            if (!CreatePipeEx(&hChildStderrRead, &hChildStderrWrite, &saAttr, ChildEnd::Write)) {
-                closesHandles();
-                return Result::Error("failed to create stderr pipe");
-            }
-            if (!SetHandleInformation(hChildStderrRead, HANDLE_FLAG_INHERIT, 0)) {
-                closesHandles();
-                return Result::Error("failed to set stderr handle information");
-            }
+        if (const auto result = createPipes(); !result) {
+            closeHandles();
+            return result;
         }
 
         try {
-            STARTUPINFOA si = {};
-            si.cb           = sizeof(STARTUPINFOA);
-            si.hStdOutput   = hChildStdoutWrite;
-            si.hStdInput    = hChildStdinRead;
-            si.hStdError    = err_open_ ? hChildStderrWrite : hChildStdoutWrite;
+            STARTUPINFOEXA si_ex = {};
+            STARTUPINFOA& si     = si_ex.StartupInfo;
+            si.cb                = sizeof(STARTUPINFOEXA);
+            si.hStdOutput        = hChildStdoutWrite;
+            si.hStdInput         = hChildStdinRead;
+            si.hStdError         = hChildStderrWrite;
             si.dwFlags |= STARTF_USESTDHANDLES;
 
-            const bool created = createProcess(si);
+            const bool started = createProcess(si_ex);
 
-            // Only the engine writes there: its end is then seen when the engine ends.
-            if (hChildStderrWrite) {
-                CloseHandle(hChildStderrWrite);
-                hChildStderrWrite = NULL;
-            }
+            // Only the engine holds its ends of the pipes from now on: once it has ended, reading its output reports
+            // the end, and writing to it fails instead of waiting for someone to read.
+            closeHandle(hChildStdoutWrite);
+            closeHandle(hChildStderrWrite);
+            closeHandle(hChildStdinRead);
 
-            if (created) {
-                process_list.push(ProcessInformation{pi_.hProcess, hChildStdoutWrite});
+            if (started) {
+                process_list.push(ProcessInformation{pi_.hProcess, stop_event_});
                 return Result::OK();
             }
         } catch (const std::exception& e) {
@@ -122,33 +85,29 @@ class Process : public IProcess {
         return Result::Error("process creation failed");
     }
 
-    void closesHandles() {
-        if (hChildStdoutRead) CloseHandle(hChildStdoutRead);
-        if (hChildStdoutWrite) CloseHandle(hChildStdoutWrite);
-        if (hChildStdinRead) CloseHandle(hChildStdinRead);
-        if (hChildStdinWrite) CloseHandle(hChildStdinWrite);
-        if (hChildStderrRead) CloseHandle(hChildStderrRead);
-        if (hChildStderrWrite) CloseHandle(hChildStderrWrite);
-        hChildStdoutRead = hChildStdoutWrite = hChildStdinRead = hChildStdinWrite = NULL;
-        hChildStderrRead = hChildStderrWrite = NULL;
+    void closeHandles() {
+        stdout_.close();
+        stderr_.close();
+        closeHandle(hChildStdoutWrite);
+        closeHandle(hChildStderrWrite);
+        closeHandle(hChildStdinRead);
+        closeHandle(hChildStdinWrite);
+        closeHandle(stop_event_);
     }
 
-    // Ends the process at once, if it still runs.
+    [[nodiscard]] int64_t pid() const noexcept { return is_initialized_ ? pi_.dwProcessId : 0; }
+
+    // Stop the engine alone. Closing its job in terminate() ends any remaining children.
     void forceKill() noexcept {
         if (is_initialized_ && alive()) TerminateProcess(pi_.hProcess, 1);
     }
 
-    // The operating system's id of the process, 0 before it started.
-    [[nodiscard]] int64_t pid() const noexcept { return is_initialized_ ? pi_.dwProcessId : 0; }
-
     [[nodiscard]] Result alive() noexcept override {
         assert(is_initialized_);
 
-        DWORD exitCode = 0;
-
-        return GetExitCodeProcess(pi_.hProcess, &exitCode) && exitCode == STILL_ACTIVE
-                   ? Result::OK()
-                   : Result::Error("process terminated");
+        // not GetExitCodeProcess(): an engine may exit with STILL_ACTIVE (259)
+        return WaitForSingleObject(pi_.hProcess, 0) == WAIT_TIMEOUT ? Result::OK()
+                                                                    : Result::Error("process terminated");
     }
 
     bool setAffinity(const std::vector<int>& cpus) noexcept override {
@@ -157,45 +116,31 @@ class Process : public IProcess {
     }
 
     void terminate() {
-        closesHandles();
+        // before the handles are closed, interruptReaders() uses them
+        if (is_initialized_) {
+            process_list.remove_if([this](const auto& pi) { return pi.identifier == pi_.hProcess; });
+        }
+
+        closeHandles();
 
         if (!is_initialized_) {
             return;
         }
 
-        process_list.remove_if([this](const auto& pi) { return pi.identifier == pi_.hProcess; });
-
-        DWORD exitCode        = 0;
-        const auto start_time = std::chrono::steady_clock::now();
-
         // give the process time to die gracefully
-        while (std::chrono::steady_clock::now() - start_time < IProcess::kill_timeout) {
-            GetExitCodeProcess(pi_.hProcess, &exitCode);
+        constexpr auto kill_timeout_ms = std::chrono::duration_cast<std::chrono::milliseconds>(kill_timeout).count();
 
-            if (exitCode != STILL_ACTIVE) {
-                // Process has terminated
-                break;
-            }
-
-            std::this_thread::sleep_for(std::chrono::milliseconds(100));
-        }
-
-        if (exitCode == STILL_ACTIVE) {
+        if (WaitForSingleObject(pi_.hProcess, static_cast<DWORD>(kill_timeout_ms)) == WAIT_TIMEOUT) {
             LOG_TRACE_THREAD("Force terminating process with pid: {}", pi_.hProcess);
-            // the job takes the processes the engine started with it
-            if (!job_ || !TerminateJobObject(job_, 1)) TerminateProcess(pi_.hProcess, 1);
-            std::this_thread::sleep_for(std::chrono::milliseconds(100));
-            GetExitCodeProcess(pi_.hProcess, &exitCode);
+            kill();
         } else {
+            DWORD exitCode = 0;
+            GetExitCodeProcess(pi_.hProcess, &exitCode);
             LOG_TRACE_THREAD("Process with pid: {} terminated with status: {}", pi_.hProcess, exitCode);
         }
 
-        // fastchess-gui: closing the job ends what the engine started and left running (the engine of a .bat or a
-        // wrapper).
-        if (job_) {
-            CloseHandle(job_);
-            job_ = NULL;
-        }
+        // ends the processes the engine started and left running
+        job_.close();
 
         if (pi_.hProcess) CloseHandle(pi_.hProcess);
         pi_ = PROCESS_INFORMATION{};
@@ -203,152 +148,80 @@ class Process : public IProcess {
         is_initialized_ = false;
     }
 
-    // fastchess-gui: the error output's line being read is kept: it is not an answer to what is read next, and a
-    // read often ends (on the line awaited) before the error output's line is complete.
-    // An incomplete line is dropped, complete lines read after the last searchword are kept.
-    void setupRead() override { out_lines_.dropPartial(); }
+    void setupRead() override {
+        stdout_.lines().dropPartial();
+        // stderr is independent of request boundaries. Keep a split line for the next read.
+    }
 
     // Read stdout until the line matches last_word or timeout is reached
     // 0 means no timeout
-    //
-    // fastchess-gui: the error output, when it has a pipe of its own (see capture_stderr), is read in the same
-    // waits: an engine blocked on a full error pipe would otherwise never write the line waited for.
     Result readOutput(std::vector<Line>& lines, std::string_view last_word,
                       std::chrono::milliseconds threshold) override {
         assert(is_initialized_);
 
         lines.clear();
 
-        const auto startTime = std::chrono::steady_clock::now();
-        const bool infinite  = threshold.count() <= 0;
-
-        PipeRead out(hChildStdoutRead, buffer);
-        PipeRead err(hChildStderrRead, err_buffer_);
-
-        if (!out.ready() || (err_open_ && !err.ready())) {
-            LOG_FATAL_THREAD("Failed to create event for overlapped I/O");
-            return Result::Error("failed to create event for overlapped I/O");
-        }
-
-        // Lines read after the searchword of the previous read come first.
-        if (takeLines(out_lines_, lines, last_word, false)) return Result::OK();
-
-        // Every return goes through here: the reads still pending are cancelled, and what they read meanwhile kept.
-        // What waits on the error output is read too: it was written before the line awaited (which may be the last
-        // of a game), or before the engine ended (its last words: an assertion, a crash report).
-        const auto finish = [&](Result result) {
-            DWORD bytes = 0;
-            // After the line awaited, what follows it stays for the next read.
-            if (out.cancel(bytes) && bytes > 0) out_lines_.append({buffer.data(), static_cast<size_t>(bytes)});
-            if (result.code != Status::OK) {
-                (void)takeLines(out_lines_, lines, "", false);
-                // The engine ended: a last line without a newline is still part of its output.
-                if (result.code == Status::ERR && !alive() && out_lines_.takePartial(line_)) {
-                    addLine(lines, line_, false);
-                }
+        const auto answered = [&] {
+            // Include diagnostics written before the response, even on the last move.
+            for (int i = 0; i < 16 && stderr_.isOpen(); ++i) {
+                if (readErr(lines) != Stream::Status::DATA) break;
             }
-            if (err.cancel(bytes) && bytes > 0) (void)readBytes(err_buffer_, bytes, lines, "", err_lines_, true);
-            if (result.code != Status::TIMEOUT) drainErr(err, lines, result.code != Status::OK && !alive());
-            return result;
+            return Result::OK();
         };
 
-        const auto terminatedOr = [&](const char* message) {
-            if (!alive()) return finish(Result::Error("process terminated"));
-            LOG_FATAL_THREAD("{}", message);
-            return finish(Result::Error(message));
-        };
+        // lines a previous call read after its searchword
+        if (stdout_.lines().takeLines(lines, last_word, line_callback_)) return answered();
+
+        const auto startTime = std::chrono::steady_clock::now();
+        // WaitForMultipleObjects takes a DWORD, INFINITE being its largest value: a longer wait is capped rather
+        // than truncated (2^32 ms + 1 would be 1 ms).
+        constexpr auto max_wait = static_cast<std::chrono::milliseconds::rep>(INFINITE - 1);
+        const auto timeout =
+            threshold.count() == 0 ? INFINITE : static_cast<DWORD>((std::min)(threshold.count(), max_wait));
+
+        const HANDLE wait_handles[] = {stdout_.event(), pi_.hProcess, stop_event_, stderr_.event()};
 
         while (true) {
-            const auto elapsed =
-                std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - startTime);
+            auto currentTime = std::chrono::steady_clock::now();
+            auto elapsedMs   = std::chrono::duration_cast<std::chrono::milliseconds>(currentTime - startTime).count();
 
-            if (!infinite && elapsed >= threshold) {
-                return finish(Result{Status::TIMEOUT, "timeout"});
+            if (elapsedMs >= timeout) {
+                return Result{Status::TIMEOUT, "timeout"};
             }
 
             if (atomic::stop) {
-                return finish(Result::Error("stop requested"));
+                return Result::Error("stop requested");
             }
 
-            DWORD bytesRead = 0;
+            auto status = stdout_.read();
 
-            if (!out.pending) {
-                const auto started = out.start(bytesRead);
-                if (started == PipeRead::Started::Failed) return terminatedOr("Failed to read from pipe");
-                if (started == PipeRead::Started::Done) {
-                    if (bytesRead == 0) {
-                        if (!alive()) return finish(Result::Error("process terminated"));
-                        continue;
-                    }
-                    if (readBytes(buffer, bytesRead, lines, last_word, out_lines_, false)) {
-                        return finish(Result::OK());
-                    }
-                    continue;
-                }
+            if (status == Stream::Status::END) return outputEnded(lines);
+            if (status == Stream::Status::ERR) return Result::Error("failed to read from pipe");
+            if (status == Stream::Status::DATA && stdout_.lines().takeLines(lines, last_word, line_callback_)) {
+                return answered();
             }
 
-            if (err_open_ && !err.pending) {
-                const auto started = err.start(bytesRead);
-                if (started == PipeRead::Started::Failed) {
-                    // Closed by the engine, or the engine ended: its output tells which.
-                    endErr(lines);
-                } else if (started == PipeRead::Started::Done) {
-                    (void)readBytes(err_buffer_, bytesRead, lines, "", err_lines_, true);
-                    continue;
-                }
+            if (status == Stream::Status::PENDING && stderr_.isOpen()) {
+                status = readErr(lines);
             }
 
-            // The pipes first: what an engine wrote before it ended is read before its end is seen.
-            HANDLE wait_handles[3];
-            DWORD count           = 0;
-            const DWORD out_index = count;
-            wait_handles[count++] = out.event();
-            const DWORD err_index = err.pending ? count : MAXDWORD;
-            if (err.pending) wait_handles[count++] = err.event();
-            const DWORD proc_index = count;
-            wait_handles[count++]  = pi_.hProcess;
+            // there may be more
+            if (status == Stream::Status::DATA) continue;
 
-            const auto remaining =
-                infinite ? INFINITE
-                         : static_cast<DWORD>(std::clamp<int64_t>((threshold - elapsed).count(), 0, INFINITE - 1));
-            const DWORD waitResult = WaitForMultipleObjects(count, wait_handles, FALSE, remaining);
-
-            if (waitResult == WAIT_TIMEOUT) {
-                return finish(Result{Status::TIMEOUT, "timeout"});
+            switch (WaitForMultipleObjects(stderr_.isOpen() ? 4 : 3, wait_handles, FALSE, timeout)) {
+                case WAIT_OBJECT_0:      // there is output
+                case WAIT_OBJECT_0 + 3:  // there is output on stderr
+                case WAIT_OBJECT_0 + 2:  // interrupted, atomic::stop tells whether to stop
+                    break;
+                case WAIT_OBJECT_0 + 1:
+                    // a process started by the engine may keep the pipe open, so this is not always seen as its end
+                    return processTerminated(lines);
+                case WAIT_TIMEOUT:
+                    return Result{Status::TIMEOUT, "timeout"};
+                default:
+                    LOG_FATAL_THREAD("Wait failed (error {})", GetLastError());
+                    return Result::Error("wait failed");
             }
-
-            if (waitResult == WAIT_OBJECT_0 + out_index) {
-                if (!out.complete(bytesRead)) return terminatedOr("Failed to get overlapped result");
-                if (bytesRead == 0) {
-                    if (!alive()) return finish(Result::Error("process terminated"));
-                    continue;
-                }
-                if (readBytes(buffer, bytesRead, lines, last_word, out_lines_, false)) {
-                    return finish(Result::OK());
-                }
-                continue;
-            }
-
-            if (err_index != MAXDWORD && waitResult == WAIT_OBJECT_0 + err_index) {
-                if (err.complete(bytesRead)) {
-                    (void)readBytes(err_buffer_, bytesRead, lines, "", err_lines_, true);
-                } else {
-                    endErr(lines);
-                }
-                continue;
-            }
-
-            if (waitResult == WAIT_OBJECT_0 + proc_index) {
-                if (!alive()) {
-                    return finish(Result::Error("process terminated"));
-                }
-
-                LOG_FATAL_THREAD("Process handle signaled but process is still alive");
-                return finish(Result::Error("wait failed"));
-            }
-
-            LOG_FATAL_THREAD("Wait failed");
-            return finish(Result::Error("wait failed"));
         }
     }
 
@@ -366,140 +239,138 @@ class Process : public IProcess {
     }
 
    private:
-    // fastchess-gui: an overlapped read of a pipe, which may stay pending through several waits of readOutput().
-    // The read must be over before its buffer and its OVERLAPPED go away: cancel() waits for it.
-    class PipeRead {
-       public:
-        enum class Started { Done, Pending, Failed };
+    // On failure, what was created so far is left to closeHandles().
+    [[nodiscard]] Result createPipes() {
+        stop_event_ = CreateEvent(NULL, FALSE, FALSE, NULL);
+        if (!stop_event_) return Result::Error("failed to create stop event");
 
-        PipeRead(HANDLE pipe, std::array<char, buffer_size>& data) : pipe_(pipe), data_(data) {
-            if (pipe_) overlapped_.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+        SECURITY_ATTRIBUTES inheritable;
+        inheritable.nLength              = sizeof(SECURITY_ATTRIBUTES);
+        inheritable.bInheritHandle       = TRUE;
+        inheritable.lpSecurityDescriptor = NULL;
+
+        if (auto res = createOutputPipe(stdout_, hChildStdoutWrite, Standard::OUTPUT, inheritable); !res) return res;
+
+        // Keep the diagnostic stream separate from the protocol.
+        if (Logger::should_log_ || capture_stderr) {
+            if (auto res = createOutputPipe(stderr_, hChildStderrWrite, Standard::ERR, inheritable); !res) return res;
+        } else {
+            const HANDLE nul = CreateFileA("NUL", GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, &inheritable,
+                                           OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+            if (nul == INVALID_HANDLE_VALUE) return Result::Error("failed to open NUL");
+
+            hChildStderrWrite = nul;
         }
 
-        ~PipeRead() {
-            DWORD bytes = 0;
-            (void)cancel(bytes);
-            if (overlapped_.hEvent) CloseHandle(overlapped_.hEvent);
+        // Synchronous on both ends: writeInput() writes without an OVERLAPPED structure, which an overlapped handle
+        // does not allow.
+        if (!CreatePipe(&hChildStdinRead, &hChildStdinWrite, &inheritable, 0)) {
+            return Result::Error("failed to create stdin pipe");
         }
 
-        PipeRead(const PipeRead&)            = delete;
-        PipeRead& operator=(const PipeRead&) = delete;
-
-        [[nodiscard]] bool ready() const noexcept { return overlapped_.hEvent != NULL; }
-        [[nodiscard]] HANDLE event() const noexcept { return overlapped_.hEvent; }
-
-        // Done: `bytes` were read at once; Pending: event() is set once complete() can tell; Failed: the pipe is
-        // closed or broken.
-        Started start(DWORD& bytes) {
-            const HANDLE event = overlapped_.hEvent;
-            overlapped_        = OVERLAPPED{};
-            overlapped_.hEvent = event;
-            ResetEvent(event);
-
-            bytes = 0;
-            if (ReadFile(pipe_, data_.data(), static_cast<DWORD>(data_.size()), &bytes, &overlapped_)) {
-                return Started::Done;
-            }
-            if (GetLastError() != ERROR_IO_PENDING) return Started::Failed;
-            pending = true;
-            return Started::Pending;
+        if (!SetHandleInformation(hChildStdinWrite, HANDLE_FLAG_INHERIT, 0)) {
+            return Result::Error("failed to set stdin handle information");
         }
 
-        // The read is over (event() is set): false when it failed.
-        bool complete(DWORD& bytes) {
-            pending = false;
-            bytes   = 0;
-            return GetOverlappedResult(pipe_, &overlapped_, &bytes, FALSE);
-        }
-
-        // Ends a pending read and waits until it is over: true when it read `bytes` meanwhile.
-        bool cancel(DWORD& bytes) {
-            bytes = 0;
-            if (!pending) return false;
-            pending = false;
-            CancelIoEx(pipe_, &overlapped_);
-            return GetOverlappedResult(pipe_, &overlapped_, &bytes, TRUE);
-        }
-
-        bool pending = false;
-
-       private:
-        HANDLE pipe_;
-        std::array<char, buffer_size>& data_;
-        OVERLAPPED overlapped_{};
-    };
-
-    // fastchess-gui: how long the error output is read at most once the engine ended, should a process it started
-    // write on there.
-    static constexpr std::chrono::milliseconds ERR_END_READ{500};
-
-    // fastchess-gui: reads what waits on the error output, without waiting for more; `err` is not pending. Once the
-    // engine `ended`, until nothing is left (for ERR_END_READ at most); otherwise at most what a pipe holds, so that an
-    // engine writing there on and on cannot hold the read up.
-    void drainErr(PipeRead& err, std::vector<Line>& lines, bool ended) {
-        const auto deadline = std::chrono::steady_clock::now() + ERR_END_READ;
-        for (int reads = 0; err_open_; ++reads) {
-            if (ended ? std::chrono::steady_clock::now() >= deadline : reads >= 16) return;
-
-            DWORD available = 0;
-            if (!PeekNamedPipe(hChildStderrRead, NULL, 0, NULL, &available, NULL)) return endErr(lines);
-            if (available == 0) return;
-
-            DWORD bytes        = 0;
-            const auto started = err.start(bytes);
-            if (started == PipeRead::Started::Failed) return endErr(lines);
-            if (started == PipeRead::Started::Pending) {
-                // The bytes are there, the read ends at once.
-                if (WaitForSingleObject(err.event(), 100) != WAIT_OBJECT_0) {
-                    if (err.cancel(bytes) && bytes > 0)
-                        (void)readBytes(err_buffer_, bytes, lines, "", err_lines_, true);
-                    return;
-                }
-                if (!err.complete(bytes)) return endErr(lines);
-            }
-            (void)readBytes(err_buffer_, bytes, lines, "", err_lines_, true);
-        }
+        return Result::OK();
     }
 
-    // fastchess-gui: the error output ended; a last line without its end of line is what the engine wrote last.
-    void endErr(std::vector<Line>& lines) {
-        err_open_ = false;
-        if (err_lines_.takePartial(line_)) addLine(lines, line_, true);
-    }
+    // A pipe the engine writes to and stream reads from.
+    [[nodiscard]] Result createOutputPipe(Stream& stream, HANDLE& write_end, Standard type,
+                                          SECURITY_ATTRIBUTES& inheritable) const {
+        const auto name = type == Standard::ERR ? "stderr" : "stdout";
 
-    // Adds what was read to `pending`, the buffer of this pipe, and takes its complete lines out, up to the first one
-    // starting with searchword: true if it was found, the lines after it stay for the next read. `err`: whether it is
-    // the error output.
-    [[nodiscard]] bool readBytes(const std::array<char, buffer_size>& buffer, DWORD bytes_read,
-                                 std::vector<Line>& lines, std::string_view searchword, LineBuffer& pending, bool err) {
-        assert(bytes_read <= buffer.size());
-
-        pending.append({buffer.data(), static_cast<size_t>(bytes_read)});
-        return takeLines(pending, lines, searchword, err);
-    }
-
-    // Takes the complete lines of `pending` out, up to the first one starting with searchword: true if it was found.
-    [[nodiscard]] bool takeLines(LineBuffer& pending, std::vector<Line>& lines, std::string_view searchword, bool err) {
-        while (pending.next(line_)) {
-            addLine(lines, line_, err);
-
-            if (!searchword.empty() && line_.rfind(searchword, 0) == 0) return true;
+        HANDLE read_end = NULL;
+        if (!CreateOverlappedReadPipe(&read_end, &write_end, &inheritable)) {
+            return Result::Error(fmt::format("failed to create {} pipe", name));
         }
 
-        return false;
+        if (!stream.open(read_end, LineReader(type, log_name_, realtime_logging_, thread_id_))) {
+            return Result::Error("failed to create event for overlapped I/O");
+        }
+
+        if (!SetHandleInformation(read_end, HANDLE_FLAG_INHERIT, 0)) {
+            return Result::Error(fmt::format("failed to set {} handle information", name));
+        }
+
+        return Result::OK();
     }
 
-    [[nodiscard]] bool createProcess(STARTUPINFOA& si) {
-        // Unquoted, Windows splits the path at its spaces and starts the first program it finds: "C:\e\gaia 4.4.exe"
-        // runs C:\e\gaia.exe with the argument "4.4.exe" when that file exists. A path cannot contain '"', so one
-        // that starts with it was quoted by the user.
+    static void closeHandle(HANDLE& handle) {
+        if (handle) CloseHandle(handle);
+        handle = NULL;
+    }
+
+    // The engine closed its output, usually because it has ended.
+    Result outputEnded(std::vector<Line>& lines) {
+        // The handles of a process are closed shortly before it counts as ended, wait for alive() to agree. An engine
+        // that closed its output but still runs is of no use either.
+        WaitForSingleObject(pi_.hProcess, 1000);
+
+        return processTerminated(lines);
+    }
+
+    // The engine has exited, a last line without a newline is still part of its output.
+    Result processTerminated(std::vector<Line>& lines) {
+        // what it wrote before is already in the pipe, nothing is awaited
+        do {
+            (void)stdout_.lines().takeLines(lines, "", line_callback_);
+        } while (stdout_.read() == Stream::Status::DATA);
+
+        if (stdout_.lines().takePartial(lines) && line_callback_) line_callback_(lines.back().line);
+
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(500);
+        while (stderr_.isOpen() && std::chrono::steady_clock::now() < deadline) {
+            if (readErr(lines) != Stream::Status::DATA) break;
+        }
+        stderr_.lines().takePartial(lines, err_line_callback_);
+        return Result::Error("process terminated");
+    }
+
+    Stream::Status readErr(std::vector<Line>& lines) {
+        const auto status = stderr_.read();
+        if (status == Stream::Status::DATA) {
+            (void)stderr_.lines().takeLines(lines, "", err_line_callback_);
+        } else if (status != Stream::Status::PENDING) {
+            // An engine may close stderr and keep playing.
+            stderr_.lines().takePartial(lines, err_line_callback_);
+            stderr_.close();
+        }
+        return status;
+    }
+
+    [[nodiscard]] bool createProcess(STARTUPINFOEXA& si) {
+        // Without a list the engine inherits every inheritable handle, those of engines which other threads start at
+        // the same time included: their pipes would then stay open after they have ended.
+        std::array<HANDLE, 3> inherited = {si.StartupInfo.hStdInput, si.StartupInfo.hStdOutput,
+                                           si.StartupInfo.hStdError};
+
+        SIZE_T size = 0;
+        InitializeProcThreadAttributeList(nullptr, 1, 0, &size);
+        std::vector<char> attributes(size);
+
+        si.lpAttributeList = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(attributes.data());
+        if (!InitializeProcThreadAttributeList(si.lpAttributeList, 1, 0, &size)) return false;
+
+        const bool success = UpdateProcThreadAttribute(si.lpAttributeList, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
+                                                       inherited.data(), sizeof(inherited), nullptr, nullptr) &&
+                             launch(si);
+
+        DeleteProcThreadAttributeList(si.lpAttributeList);
+
+        return success;
+    }
+
+    [[nodiscard]] bool launch(STARTUPINFOEXA& si) {
+        // Unquoted, Windows splits the path at its spaces: "C:\My Engines\engine.exe" may start C:\My.exe, and the
+        // engine gets "C:\My" as argv[0]. A path cannot contain '"', so one that starts with it is already quoted.
         const bool quoted = !command_.empty() && command_.front() == '"';
         const auto cmd    = fmt::format("{} {}", quoted ? command_ : fmt::format("\"{}\"", command_), args_);
 
-        // A GUI parent has no console; without CREATE_NO_WINDOW every console engine would open its own window.
-        // Suspended until it is in its job, so that nothing it starts escapes the job.
-        const DWORD flags =
-            CREATE_NEW_PROCESS_GROUP | CREATE_SUSPENDED | (GetConsoleWindow() == nullptr ? CREATE_NO_WINDOW : 0);
+        // suspended until it is in its job, so that nothing it starts escapes the job
+        // A GUI parent has no console. Do not open a window for each engine.
+        const DWORD flags = CREATE_NEW_PROCESS_GROUP | CREATE_SUSPENDED | EXTENDED_STARTUPINFO_PRESENT |
+                            (GetConsoleWindow() == nullptr ? CREATE_NO_WINDOW : 0);
 
         // The engine inherits the error mode: with these flags, an engine that is missing a DLL or crashes exits at
         // once, instead of waiting for someone to close a system error dialog. The error mode of fastchess itself is
@@ -519,13 +390,11 @@ class Process : public IProcess {
             flags,                                //
             nullptr,                              //
             wd_.empty() ? nullptr : wd_.c_str(),  //
-            &si,                                  //
+            &si.StartupInfo,                      //
             &pi_                                  //
         );
 
         SetErrorMode(error_mode);
-
-        is_initialized_ = true;
 
         if (!success) return false;
 
@@ -539,11 +408,8 @@ class Process : public IProcess {
 
         if (!resumed) {
             // a process that never runs would only show up as a timeout later
-            if (!job_ || !TerminateJobObject(job_, 1)) TerminateProcess(pi_.hProcess, 1);
-            WaitForSingleObject(pi_.hProcess, 1000);
-
-            if (job_) CloseHandle(job_);
-            job_ = NULL;
+            kill();
+            job_.close();
 
             CloseHandle(pi_.hProcess);
             pi_.hProcess = NULL;
@@ -551,35 +417,23 @@ class Process : public IProcess {
             return false;
         }
 
+        is_initialized_ = true;
         return true;
     }
 
-    // fastchess-gui: the engine and every process it starts go in a job of their own, ended when the job's handle is
-    // closed: by terminate(), or by Windows when the GUI ends, even by a crash. TerminateProcess alone would leave the
-    // engine of a .bat or a wrapper running.
     void assignJob() {
-        job_ = CreateJobObjectA(nullptr, nullptr);
-        if (!job_) return;
-        JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits = {};
-        limits.BasicLimitInformation.LimitFlags     = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
-        if (!SetInformationJobObject(job_, JobObjectExtendedLimitInformation, &limits, sizeof(limits)) ||
-            !AssignProcessToJobObject(job_, pi_.hProcess)) {
-            CloseHandle(job_);
-            job_ = NULL;
-        }
+        const DWORD error = job_.assign(pi_.hProcess);
+        if (error == ERROR_SUCCESS) return;
+
+        // the engine still runs, only what it starts may outlive it
+        LOG_WARN_THREAD("Failed to put engine {} in a job object (error {}), processes it starts may keep running",
+                        log_name_, error);
     }
 
-    void addLine(std::vector<Line>& lines, const std::string& line, bool err) const {
-        const auto timestamp = Logger::should_log_ ? time::datetime_precise() : "";
-
-        lines.emplace_back(Line{line, timestamp, err ? Standard::ERR : Standard::OUTPUT});
-
-        if (realtime_logging_) {
-            Logger::readFromEngine(line, timestamp, log_name_, err, thread_id);
-        }
-
-        const auto& callback = err ? err_line_callback_ : line_callback_;
-        if (callback) callback(line);
+    // Kills the engine, and the processes it started if it is in a job.
+    void kill() {
+        if (!job_.terminate()) TerminateProcess(pi_.hProcess, 1);
+        WaitForSingleObject(pi_.hProcess, 1000);
     }
 
     // The working directory
@@ -590,24 +444,17 @@ class Process : public IProcess {
     std::string args_;
     // The name in the log file
     std::string log_name_;
-    // What was read from the engine and not taken out yet, its standard output and its error output
-    LineBuffer out_lines_{"\r\n"};
-    LineBuffer err_lines_{"\r\n"};
-    // the line taken out of a LineBuffer last, avoids reallocations
-    std::string line_;
-    // fastchess-gui: whether the error output is read and has not ended
-    bool err_open_ = false;
 
     // True if the process has been initialized
     bool is_initialized_ = false;
 
-    PROCESS_INFORMATION pi_;
-    HANDLE job_ = NULL;
+    PROCESS_INFORMATION pi_{};
+    Job job_;
 
-    const std::thread::id thread_id = std::this_thread::get_id();
+    // Lines are logged with the thread that created the process
+    const std::thread::id thread_id_ = std::this_thread::get_id();
 };
 
-}  // namespace engine::process
-}  // namespace fastchess
+}  // namespace fastchess::engine::process
 
 #endif

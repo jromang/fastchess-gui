@@ -28,6 +28,8 @@
 #include <matchmaking/output/output.hpp>
 #include <matchmaking/output/output_factory.hpp>
 #include <matchmaking/scoreboard.hpp>
+#include <matchmaking/tournament/gauntlet/scheduler.hpp>
+#include <matchmaking/tournament/roundrobin/scheduler.hpp>
 #include <matchmaking/tournament/schedule/scheduler.hpp>
 #include <types/tournament.hpp>
 
@@ -35,9 +37,110 @@ namespace fastchess {
 
 extern const char* version;
 
+namespace {
+
+// The events of the -events stream, nothing is emitted if it is disabled.
+// There is exactly one game_finished or game_aborted per game_started.
+
+void emitTournamentStarted(std::uint64_t total_games, std::uint64_t games_played) {
+    if (!events::EventWriter::enabled()) return;
+
+    const auto& config = *config::TournamentConfig;
+
+    std::vector<std::string> names;
+    for (const auto& engine : *config::EngineConfigs) names.push_back(engine.name);
+
+    std::string trimmed_version = version;
+    while (!trimmed_version.empty() && trimmed_version.back() == ' ') trimmed_version.pop_back();
+
+    events::json event;
+    event["event"]        = "tournament_started";
+    event["schema"]       = events::SCHEMA;
+    event["version"]      = trimmed_version;
+    event["engines"]      = names;
+    event["total_games"]  = total_games;
+    event["games_played"] = games_played;
+    event["resumed"]      = games_played > 0;
+    event["variant"]      = config.variant == VariantType::FRC ? "frc" : "standard";
+    event["type"]         = config.type == TournamentType::GAUNTLET ? "gauntlet" : "roundrobin";
+    event["concurrency"]  = config.concurrency;
+    event["sprt"]         = config.sprt.enabled;
+    event["thinking"]     = config.events.info;
+
+    if (!config.pgn.file.empty()) event["pgn"] = config.pgn.file;
+
+    events::EventWriter::emit(event);
+}
+
+void emitGameStarted(const GamePair<EngineConfiguration, EngineConfiguration>& configs, const MatchData& initial,
+                     std::size_t round_id, std::size_t game_id) {
+    if (!events::EventWriter::enabled()) return;
+
+    std::vector<std::string> book_moves;
+    for (const auto& move : initial.moves) book_moves.push_back(move.move);
+
+    const auto white_tc = TimeControl(configs.white.limit.tc);
+    const auto black_tc = TimeControl(configs.black.limit.tc);
+
+    events::json event;
+    event["event"]     = "game_started";
+    event["game"]      = game_id;
+    event["round"]     = round_id + 1;
+    event["white"]     = configs.white.name;
+    event["black"]     = configs.black.name;
+    event["start_fen"] = initial.fen;
+    event["opening"]   = book_moves;
+    event["wtime"]     = events::clockJson(white_tc);
+    event["btime"]     = events::clockJson(black_tc);
+
+    const auto white_tc_str = events::tcString(white_tc);
+    const auto black_tc_str = events::tcString(black_tc);
+
+    if (white_tc_str == black_tc_str) event["tc"] = white_tc_str;
+    event["white_tc"] = white_tc_str;
+    event["black_tc"] = black_tc_str;
+
+    events::EventWriter::emit(event);
+}
+
+void emitGameFinished(const MatchData& data, std::size_t game_id, bool in_pgn) {
+    if (!events::EventWriter::enabled()) return;
+
+    const auto plies = std::count_if(data.moves.begin(), data.moves.end(), [](const auto& m) { return m.legal; });
+
+    events::json event;
+    event["event"]       = "game_finished";
+    event["game"]        = game_id;
+    event["result"]      = pgn::PgnBuilder::getResultFromWhiteMatch(data.players.white);
+    event["termination"] = events::terminationName(data.termination);
+    event["reason"]      = data.reason;
+    event["plies"]       = plies;
+    if (in_pgn) event["pgn_game_id"] = game_id;
+
+    events::EventWriter::emit(event);
+}
+
+void emitGameAborted(const MatchData& data, std::size_t game_id) {
+    if (!events::EventWriter::enabled()) return;
+
+    events::json event;
+    event["event"]  = "game_aborted";
+    event["game"]   = game_id;
+    event["reason"] = data.reason.empty() ? std::string("Game interrupted") : data.reason;
+
+    events::EventWriter::emit(event);
+}
+
+}  // namespace
+
 BaseTournament::BaseTournament(const stats_map& results) {
     const auto& config = *config::TournamentConfig;
     const auto total   = setResults(results);
+    const auto players = config::EngineConfigs->size();
+
+    const auto pairings_per_round = config.type == TournamentType::GAUNTLET
+                                        ? GauntletScheduler::pairings(players, config.gauntlet_seeds)
+                                        : RoundRobinScheduler::pairings(players);
 
     initial_matchcount_ = total;
     match_count_        = total;
@@ -45,7 +148,7 @@ BaseTournament::BaseTournament(const stats_map& results) {
     output_ = OutputFactory::create(config.output, config.report_penta);
     cores_  = std::make_unique<affinity::AffinityManager>(config.affinity, config.affinity_cpus,
                                                           getMaxAffinity(*config::EngineConfigs));
-    book_   = std::make_unique<book::OpeningBook>(config, initial_matchcount_);
+    book_   = std::make_unique<book::OpeningBook>(config, initial_matchcount_, pairings_per_round);
 
     auto resolveAppendFlag = [total](bool appendFlag, const char* flagName) {
         if (appendFlag || !total) return appendFlag;
@@ -72,7 +175,7 @@ BaseTournament::~BaseTournament() {
 
     LOG_TRACE("Instructing engines to stop...");
 
-    writeToOpenPipes();
+    interruptReaders();
 
     pool_.kill();
 
@@ -181,33 +284,7 @@ void BaseTournament::create() {
 
     final_matchcount_ = generator_->total();
 
-    if (events::EventWriter::enabled()) {
-        const auto& config = *config::TournamentConfig;
-
-        std::vector<std::string> names;
-        for (const auto& engine : *config::EngineConfigs) names.push_back(engine.name);
-
-        events::json event;
-        event["event"]        = "tournament_started";
-        event["schema"]       = events::SCHEMA;
-        std::string ver = version;
-        while (!ver.empty() && ver.back() == ' ') ver.pop_back();
-
-        event["version"]      = ver;
-        event["engines"]      = names;
-        event["total_games"]  = final_matchcount_.load();
-        event["games_played"] = initial_matchcount_;
-        event["resumed"]      = initial_matchcount_ > 0;
-        event["variant"]      = config.variant == VariantType::FRC ? "frc" : "standard";
-        event["type"]         = config.type == TournamentType::GAUNTLET ? "gauntlet" : "roundrobin";
-        event["concurrency"]  = config.concurrency;
-        event["sprt"]         = config.sprt.enabled;
-        event["thinking"]     = config.events.info;
-
-        if (!config.pgn.file.empty()) event["pgn"] = config.pgn.file;
-
-        events::EventWriter::emit(event);
-    }
+    emitTournamentStarted(final_matchcount_, initial_matchcount_);
 
     for (int i = 0; i < pool_.getNumThreads(); i++) {
         startNext();
@@ -222,59 +299,34 @@ void BaseTournament::saveJson() {
     // An embedding front end that keeps its own files gives no name.
     if (config.config_name.empty()) return;
 
-    const auto merged_results = [this]() {
-        stats_map map;
+    const auto& engines = *config::EngineConfigs;
 
-        std::vector<PlayerPairKey> engine_names;
+    // the results of each pair of engines, regardless of who was the first one
+    stats_map merged_results;
 
-        for (const auto& engine : *config::EngineConfigs) {
-            const auto engine_name = engine.name;
-
-            for (const auto& opponent : *config::EngineConfigs) {
-                const auto opponent_name = opponent.name;
-
-                if (engine_name == opponent_name) continue;
-
-                const auto check = [&engine_name, &opponent_name](const auto& pair) {
-                    return PlayerPairKey(engine_name, opponent_name) == pair ||
-                           PlayerPairKey(opponent_name, engine_name) == pair;
-                };
-
-                if (std::find_if(engine_names.begin(), engine_names.end(), check) != engine_names.end()) {
-                    continue;
-                }
-
-                const auto stats                  = scoreboard_.getStats(engine_name, opponent_name);
-                map[{engine_name, opponent_name}] = stats;
-                engine_names.emplace_back(engine_name, opponent_name);
-            }
+    for (std::size_t i = 0; i < engines.size(); i++) {
+        for (std::size_t j = i + 1; j < engines.size(); j++) {
+            merged_results[{engines[i].name, engines[j].name}] = scoreboard_.getStats(engines[i].name, engines[j].name);
         }
-
-        return map;
-    };
+    }
 
     nlohmann::ordered_json jsonfile = config;
-    jsonfile["engines"]             = *config::EngineConfigs;
-    jsonfile["stats"]               = merged_results();
+    jsonfile["engines"]             = engines;
+    jsonfile["stats"]               = merged_results;
 
     std::ofstream file(config.config_name);
     // Names and paths that are not valid UTF-8 (a command line in a legacy code page) are written with U+FFFD
     // rather than throwing.
     file << jsonfile.dump(4, ' ', false, nlohmann::ordered_json::error_handler_t::replace) << std::endl;
 
-    LOG_TRACE("Saved results to.");
+    LOG_TRACE("Saved results to {}.", config.config_name);
 }
 
-void BaseTournament::playGame(const GamePair<EngineConfiguration, EngineConfiguration>& engine_configs,
-                              const start_fn& start, const finish_fn& finish, const book::Opening& opening,
-                              std::size_t round_id, std::size_t game_id) {
-    const auto& config = *config::TournamentConfig;
-    const auto rl      = config.log.realtime;
-
+std::optional<std::vector<int>>& BaseTournament::getThreadCpus() {
     // ideally this should be also tied to the lifetime of the tournament
     thread_local static std::optional<std::vector<int>> cpus;
 
-    if (cpus == std::nullopt && config.affinity) {
+    if (cpus == std::nullopt && config::TournamentConfig->affinity) {
         cpus = cores_->consume().cpus;
         /*
         CPU Affinity Implementation Strategy:
@@ -302,6 +354,17 @@ void BaseTournament::playGame(const GamePair<EngineConfiguration, EngineConfigur
         }
     }
 
+    return cpus;
+}
+
+void BaseTournament::playGame(const GamePair<EngineConfiguration, EngineConfiguration>& engine_configs,
+                              const start_fn& start, const finish_fn& finish, const book::Opening& opening,
+                              std::size_t round_id, std::size_t game_id) {
+    const auto& config = *config::TournamentConfig;
+    const auto rl      = config.log.realtime;
+
+    auto& cpus = getThreadCpus();
+
     const auto white_name = engine_configs.white.name;
     const auto black_name = engine_configs.black.name;
 
@@ -321,64 +384,7 @@ void BaseTournament::playGame(const GamePair<EngineConfiguration, EngineConfigur
 
     auto match = Match(opening, game_id);
 
-    const bool events_enabled = events::EventWriter::enabled();
-
-    if (events_enabled) {
-        const auto& initial = match.get();
-
-        std::vector<std::string> book_moves;
-        for (const auto& move : initial.moves) book_moves.push_back(move.move);
-
-        const auto white_tc = TimeControl(engine_configs.white.limit.tc);
-        const auto black_tc = TimeControl(engine_configs.black.limit.tc);
-
-        events::json event;
-        event["event"]     = "game_started";
-        event["game"]      = game_id;
-        event["round"]     = round_id + 1;
-        event["white"]     = white_name;
-        event["black"]     = black_name;
-        event["start_fen"] = initial.fen;
-        event["opening"]   = book_moves;
-        event["wtime"]     = events::clockJson(white_tc);
-        event["btime"]     = events::clockJson(black_tc);
-
-        const auto white_tc_str = events::tcString(white_tc);
-        const auto black_tc_str = events::tcString(black_tc);
-
-        if (white_tc_str == black_tc_str) event["tc"] = white_tc_str;
-        event["white_tc"] = white_tc_str;
-        event["black_tc"] = black_tc_str;
-
-        events::EventWriter::emit(event);
-    }
-
-    // -events: exactly one game_finished or game_aborted per game_started
-    const auto emitGameEnd = [&](const MatchData& data, bool recorded, bool in_pgn) {
-        if (!events_enabled) return;
-
-        events::json event;
-
-        if (!recorded) {
-            event["event"]  = "game_aborted";
-            event["game"]   = game_id;
-            event["reason"] = data.reason.empty() ? std::string("Game interrupted") : data.reason;
-            events::EventWriter::emit(event);
-            return;
-        }
-
-        const auto plies = std::count_if(data.moves.begin(), data.moves.end(), [](const auto& m) { return m.legal; });
-
-        event["event"]       = "game_finished";
-        event["game"]        = game_id;
-        event["result"]      = pgn::PgnBuilder::getResultFromWhiteMatch(data.players.white);
-        event["termination"] = events::terminationName(data.termination);
-        event["reason"]      = data.reason;
-        event["plies"]       = plies;
-        if (in_pgn) event["pgn_game_id"] = game_id;
-
-        events::EventWriter::emit(event);
-    };
+    emitGameStarted(engine_configs, match.get(), round_id, game_id);
 
     auto* const obs = observer::get();
 
@@ -443,7 +449,7 @@ void BaseTournament::playGame(const GamePair<EngineConfiguration, EngineConfigur
 
     if (given_up) {
         notify_end(false);
-        emitGameEnd(match.get(), false, false);
+        emitGameAborted(match.get(), game_id);
         return;
     }
 
@@ -461,14 +467,14 @@ void BaseTournament::playGame(const GamePair<EngineConfiguration, EngineConfigur
                 const auto match_data = match.get();
 
                 notify_end(true);
-                emitGameEnd(match_data, true, false);
+                emitGameFinished(match_data, game_id, false);
 
                 finish({match_data}, match_data.reason, {*white_engine->get(), *black_engine->get()});
 
                 atomic::abnormal_termination = true;
             } else {
                 notify_end(false);
-                emitGameEnd(match.get(), false, false);
+                emitGameAborted(match.get(), game_id);
             }
             return;
         }
@@ -491,7 +497,7 @@ void BaseTournament::playGame(const GamePair<EngineConfiguration, EngineConfigur
 
     if (scored) {
         if (!config.pgn.file.empty()) {
-            const auto pgn_game_id = events_enabled ? std::make_optional(game_id) : std::nullopt;
+            const auto pgn_game_id = events::EventWriter::enabled() ? std::make_optional(game_id) : std::nullopt;
             const auto pgn_str     = pgn::PgnBuilder(config.pgn, match_data, round_id + 1, pgn_game_id).get();
             file_writer_pgn_->write(pgn_str);
         }
@@ -500,7 +506,7 @@ void BaseTournament::playGame(const GamePair<EngineConfiguration, EngineConfigur
             file_writer_epd_->write(epd::EpdBuilder(config.variant, match_data).get());
         }
 
-        emitGameEnd(match_data, true, !config.pgn.file.empty());
+        emitGameFinished(match_data, game_id, !config.pgn.file.empty());
 
         const auto result = pgn::PgnBuilder::getResultFromWhiteMatch(match_data.players.white);
         LOG_TRACE_THREAD("Game {} finished with result {}", game_id, result);
@@ -509,13 +515,17 @@ void BaseTournament::playGame(const GamePair<EngineConfiguration, EngineConfigur
 
         startNext();
     } else {
-        emitGameEnd(match_data, false, false);
+        emitGameAborted(match_data, game_id);
     }
 
     // remove engines if restart is enabled, frees up memory
     if (white_engine->get()->getConfig().restart) engine_cache_.deleteFromCache(white_engine);
     if (black_engine->get()->getConfig().restart) engine_cache_.deleteFromCache(black_engine);
 
+    trackLoss(match_data);
+}
+
+void BaseTournament::trackLoss(const MatchData& match_data) {
     const auto losing_player = match_data.getLosingPlayer();
     if (!losing_player.has_value()) return;
 

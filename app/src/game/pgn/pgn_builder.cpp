@@ -109,18 +109,20 @@ PgnBuilder::PgnBuilder(const config::Pgn& pgn_config, const MatchData& match, st
     pgn_generator_.setStartMoveNumber(move_number);
 
     for (auto it = match_.moves.begin(); it != match_.moves.end(); ++it) {
-        // check if next move is illegal
-        const auto next_illegal = std::next(it) != match_.moves.end() && !std::next(it)->legal;
+        const auto next = std::next(it);
 
-        const auto last     = std::next(it) == match_.moves.end() || next_illegal;
+        // set if the next move exists and is illegal
+        const MoveData* illegal_move = next != match_.moves.end() && !next->legal ? &*next : nullptr;
+
+        const auto last     = next == match_.moves.end() || illegal_move;
         const auto move_str = moveNotation(board, it->move);
-        const auto cmt_str  = createComment(*it, *std::next(it), next_illegal, last, board.sideToMove());
+        const auto cmt_str  = createComment(*it, illegal_move, last, board.sideToMove());
 
         pgn_generator_.addMove(move_str, cmt_str);
 
         board.makeMove<true>(chess::uci::uciToMove(board, it->move));
 
-        if (next_illegal) {
+        if (illegal_move) {
             break;
         }
     }
@@ -211,55 +213,35 @@ std::string PgnBuilder::decision(const MoveData& move) const {
     return fmt::format("dt={}", formatTime(*move.decision_millis));
 }
 
-std::string PgnBuilder::createComment(const MoveData& move, const MoveData& next_move, bool illegal, bool last,
+std::string PgnBuilder::createComment(const MoveData& move, const MoveData* illegal_move, bool last,
                                       chess::Color mover) noexcept {
+    if (pgn_config_.min) return "";
+    if (move.book) return addComment("book");
+
     std::string info_lines;
 
-    if (!move.additional_lines.empty()) {
-        for (const auto& line : move.additional_lines) {
-            info_lines += info_lines.empty() ? "" : ", ";
-            fmt::format_to(std::back_inserter(info_lines), "line=\"{}\"", line);
-        }
+    for (const auto& line : move.additional_lines) {
+        info_lines += info_lines.empty() ? "" : ", ";
+        fmt::format_to(std::back_inserter(info_lines), "line=\"{}\"", line);
     }
 
-    if (!pgn_config_.min) {
-        if (move.book) {
-            return addComment("book");
-        }
+    const auto match_str = illegal_move ? fmt::format("{}: {}", match_.reason, illegal_move->move) : match_.reason;
+    const auto score     = move.score ? static_cast<std::string>(*move.score) : "";
 
-        const auto match_str = illegal ? fmt::format("{}: {}", match_.reason, next_move.move) : match_.reason;
-        const auto score     = move.score ? static_cast<std::string>(*move.score) : "";
-
-        if (style_ == CommentStyle::ChessBase) {
-            // The clock is already in [%clk], so tl= would only repeat it.
-            return addComment(chessBaseCommands(move, mover),
-                              pgn_config_.track_latency ? fmt::format("latency={}", formatTime(move.latency)) : "",
-                              pgn_config_.track_nodes ? fmt::format("n={}", move.nodes) : "",
-                              pgn_config_.track_seldepth ? fmt::format("sd={}", move.seldepth) : "",
-                              pgn_config_.track_nps ? fmt::format("nps={}", move.nps) : "",
-                              pgn_config_.track_hashfull ? fmt::format("hashfull={}", move.hashfull) : "",
-                              pgn_config_.track_tbhits ? fmt::format("tbhits={}", move.tbhits) : "",
-                              pgn_config_.track_pv ? fmt::format("pv=\"{}\"", move.pv) : "", wdl(move), decision(move),
-                              info_lines.empty() ? "" : info_lines,  //
-                              last ? match_str : ""                  //
-            );
-        }
-
-        return addComment(fmt::format("{}/{} {}", score, move.depth, formatTime(move.elapsed_millis)),
-                          pgn_config_.track_timeleft ? fmt::format("tl={}", formatTime(move.timeleft)) : "",
-                          pgn_config_.track_latency ? fmt::format("latency={}", formatTime(move.latency)) : "",
-                          pgn_config_.track_nodes ? fmt::format("n={}", move.nodes) : "",
-                          pgn_config_.track_seldepth ? fmt::format("sd={}", move.seldepth) : "",
-                          pgn_config_.track_nps ? fmt::format("nps={}", move.nps) : "",
-                          pgn_config_.track_hashfull ? fmt::format("hashfull={}", move.hashfull) : "",
-                          pgn_config_.track_tbhits ? fmt::format("tbhits={}", move.tbhits) : "",
-                          pgn_config_.track_pv ? fmt::format("pv=\"{}\"", move.pv) : "", wdl(move), decision(move),
-                          info_lines.empty() ? "" : info_lines,  //
-                          last ? match_str : ""                  //
-        );
-    }
-
-    return "";
+    const bool chessbase = style_ == CommentStyle::ChessBase;
+    return addComment(chessbase ? chessBaseCommands(move, mover)
+                                : fmt::format("{}/{} {}", score, move.depth, formatTime(move.elapsed_millis)),
+                      !chessbase && pgn_config_.track_timeleft ? fmt::format("tl={}", formatTime(move.timeleft)) : "",
+                      pgn_config_.track_latency ? fmt::format("latency={}", formatTime(move.latency)) : "",
+                      pgn_config_.track_nodes ? fmt::format("n={}", move.nodes) : "",
+                      pgn_config_.track_seldepth ? fmt::format("sd={}", move.seldepth) : "",
+                      pgn_config_.track_nps ? fmt::format("nps={}", move.nps) : "",
+                      pgn_config_.track_hashfull ? fmt::format("hashfull={}", move.hashfull) : "",
+                      pgn_config_.track_tbhits ? fmt::format("tbhits={}", move.tbhits) : "",
+                      pgn_config_.track_pv ? fmt::format("pv=\"{}\"", move.pv) : "", wdl(move), decision(move),
+                      info_lines,            //
+                      last ? match_str : ""  //
+    );
 }
 
 std::string PgnBuilder::getResultFromWhiteMatch(const MatchData::PlayerInfo& white) noexcept {

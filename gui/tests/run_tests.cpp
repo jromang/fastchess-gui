@@ -1240,8 +1240,7 @@ TEST_CASE("a process tree is ended only from a child of ours not reaped yet, nev
         MESSAGE("random mover not available on this platform, skipped");
         return;
     }
-    // fastchess reaps an engine that ended when it next looks at it (alive()), and takes it off the process list
-    // only later: meanwhile its pid may be given to another process, which must not be signalled.
+    // alive() now leaves the exit status for terminate() so the engine's process group keeps its id.
     fastchess::engine::process::Process process;
     REQUIRE(process.init("", randomMover(), "", "reaped"));
     const auto pid = static_cast<int>(process.pid());
@@ -1253,11 +1252,12 @@ TEST_CASE("a process tree is ended only from a child of ours not reaped yet, nev
         if (!ended) std::this_thread::sleep_for(50ms);
     }
     REQUIRE(ended);
-    CHECK(engineProcesses() == 1);  // reaped, still listed
-    CHECK_FALSE(killProcessTree(pid));
+    CHECK(engineProcesses() == 1);
+    CHECK(killProcessTree(pid));  // exited, still our child
     CHECK_FALSE(killProcessTree(getppid()));  // never a child of ours
     process.terminate();
     CHECK(engineProcesses() == 0);
+    CHECK_FALSE(killProcessTree(pid));  // reaped, the pid may be reused
 
     // A child of ours that runs: ended, with nothing it started left.
     fastchess::engine::process::Process running;

@@ -368,11 +368,11 @@ des tournois* et *Changer le dossier des tournois…*.
 La page **Moteurs** est la bibliothèque de moteurs : la liste à gauche, la fiche du moteur choisi à droite.
 
 ### Ajouter et vérifier des moteurs
-<!-- en: adding-and-checking-engines c390113a -->
+<!-- en: adding-and-checking-engines ab788a8b -->
 
 **Ajouter…** enregistre un exécutable UCI. Le moteur est lancé une fois pour lire son nom, son auteur et ses options.
 Les options se modifient dans un tableau : les valeurs modifiées sont mises en évidence, et seules les valeurs qui
-diffèrent du défaut du moteur sont envoyées avec `setoption` au début de chaque partie. `Threads` et `Hash` viennent
+diffèrent du défaut du moteur sont envoyées avec `setoption` une seule fois par processus moteur. `Threads` et `Hash` viennent
 en premier.
 
 - **Dupliquer** crée une seconde entrée pour le même binaire, avec d'autres options (un autre `Hash`, un niveau de

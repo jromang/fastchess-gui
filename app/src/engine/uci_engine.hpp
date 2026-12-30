@@ -12,15 +12,10 @@
 #include <chess.hpp>
 #include <expected.hpp>
 
-#ifdef _WIN64
-#    include <engine/process/process_win.hpp>
-#else
-#    include <engine/process/process_posix.hpp>
-#endif
-
 #include <core/config/config.hpp>
 #include <engine/option/option_factory.hpp>
 #include <engine/option/options.hpp>
+#include <engine/process/process.hpp>
 #include <types/engine_config.hpp>
 #include <types/score.hpp>
 
@@ -65,7 +60,8 @@ class UciEngine {
     // Returns false if the engine is not alive.
     [[nodiscard]] tl::expected<bool, std::string> start(const std::optional<std::vector<int>>& cpus);
 
-    // Restarts the engine, if necessary and reapplies the options.
+    // Prepares the engine for a new game. Sends the configured options on the first call,
+    // followed by ucinewgame and isready on every call.
     bool refreshUci();
 
     [[nodiscard]] std::optional<std::string> idName();
@@ -192,6 +188,13 @@ class UciEngine {
 
    private:
     void loadConfig(const EngineConfiguration& config);
+    void sendOptions();
+
+    // Asks the engine for its name and author if it was not started yet. Returns false in case of failure.
+    [[nodiscard]] bool requestId();
+
+    void writeLog(const std::vector<process::Line>& lines) const;
+
     void sendSetoption(const std::string& name, const std::string& value);
 
     std::vector<const process::Line*> getLines(process::Standard type) const {
@@ -217,6 +220,9 @@ class UciEngine {
 
     // init on first use
     bool initialized_ = false;
+
+    // the configured options were sent to the engine process
+    bool options_sent_ = false;
 
     const bool realtime_logging_;
 };

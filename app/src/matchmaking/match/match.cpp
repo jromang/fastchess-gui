@@ -54,49 +54,47 @@ bool isFen(const std::string& line) { return line.find(';') == std::string::npos
     return {reason, result};
 }
 
-std::string pvWarningFormat(PvWarning warning) {
+std::string_view pvWarningDescription(PvWarning warning) {
     switch (warning) {
         case PvWarning::IllegalMove:
-            return "Warning; Illegal PV move - move {} from {}";
+            return "Illegal PV move";
         case PvWarning::ContinuesAfterThreefoldRepetition:
-            return "Warning; PV continues after threefold repetition - move {} from {}";
+            return "PV continues after threefold repetition";
         case PvWarning::ContinuesAfterFiftyMoveRule:
-            return "Warning; PV continues after fifty-move rule - move {} from {}";
+            return "PV continues after fifty-move rule";
         case PvWarning::ContinuesAfterCheckmate:
-            return "Warning; PV continues after checkmate - move {} from {}";
+            return "PV continues after checkmate";
         case PvWarning::ContinuesAfterStalemate:
-            return "Warning; PV continues after stalemate - move {} from {}";
+            return "PV continues after stalemate";
         case PvWarning::IncompleteMatingPv:
-            return "Warning; Incomplete mating PV - from {}";
+            return "Incomplete mating PV";
         case PvWarning::TooLongMatingPv:
-            return "Warning; Too long mating PV - from {}";
+            return "Too long mating PV";
         case PvWarning::MatingPvDoesNotEndWithCheckmate:
-            return "Warning; Mating PV does not end with checkmate - from {}";
+            return "Mating PV does not end with checkmate";
         case PvWarning::BestmoveMismatch:
-            return "Warning; Bestmove does not match beginning of last PV - move {} from {}";
+            return "Bestmove does not match beginning of last PV";
     }
 
     assert(false);
     return {};
 }
 
-bool pvWarningHasMove(PvWarning warning) {
-    switch (warning) {
-        case PvWarning::IllegalMove:
-        case PvWarning::ContinuesAfterThreefoldRepetition:
-        case PvWarning::ContinuesAfterFiftyMoveRule:
-        case PvWarning::ContinuesAfterCheckmate:
-        case PvWarning::ContinuesAfterStalemate:
-        case PvWarning::BestmoveMismatch:
-            return true;
-        case PvWarning::IncompleteMatingPv:
-        case PvWarning::TooLongMatingPv:
-        case PvWarning::MatingPvDoesNotEndWithCheckmate:
-            return false;
-    }
+std::string formatPvWarning(const PvCheckResult& result, std::string_view engine_name) {
+    // not every warning is about a specific move
+    const auto move = result.move.empty() ? "" : fmt::format("move {} ", result.move);
 
-    assert(false);
-    return false;
+    return fmt::format("Warning; {} - {}from {}", pvWarningDescription(result.warning), move, engine_name);
+}
+
+// prints the warning together with the info line(s) it is about and the position they belong to
+void printPositionWarning(std::string_view warning, std::string_view info, std::string_view start_position,
+                          const MatchData& data) {
+    const auto separator = config::TournamentConfig->test_env ? " :: " : "\n";
+    const auto position  = fmt::format("Position; {}{}", start_position == "startpos" ? "" : "fen ", start_position);
+    const auto moves     = fmt::format("Moves; {}", str_utils::join(data.getMoves(), " "));
+
+    Logger::print<Logger::Level::WARN>("{1}{0}{2}{0}{3}{0}{4}", separator, warning, info, position, moves);
 }
 
 // emits a warning if both engines claim to have a proven win (same for loss)
@@ -131,20 +129,13 @@ void checkMateScoreSignMismatch(const Player& them, const Player& us, const Boar
     const auto themColor = whiteToMove ? "White" : "Black";
     const auto usColor   = whiteToMove ? "Black" : "White";
 
-    const auto startPos = start_position == "startpos" ? start_position : fmt::format("fen {}", start_position);
-
     const auto warning =
         fmt::format("Warning; Sign mismatch in mate scores {} and {} from {} ({}) and {} ({})", themMate, usMate,
                     them.engine.getConfig().name, themColor, us.engine.getConfig().name, usColor);
 
-    const auto uciInfo = fmt::format("Infos; {} ; {}", them.engine.lastInfoLine(), us.engine.lastInfoLine());
+    const auto info = fmt::format("Infos; {} ; {}", them.engine.lastInfoLine(), us.engine.lastInfoLine());
 
-    const auto position = fmt::format("Position; {}", startPos);
-    const auto moves    = fmt::format("Moves; {}", str_utils::join(data.getMoves(), " "));
-
-    const auto separator = config::TournamentConfig->test_env ? " :: " : "\n";
-
-    Logger::print<Logger::Level::WARN>("{1}{0}{2}{0}{3}{0}{4}", separator, warning, uciInfo, position, moves);
+    printPositionWarning(warning, info, start_position, data);
 }
 
 }  // namespace
@@ -393,17 +384,13 @@ void Match::start(engine::UciEngine& white, engine::UciEngine& black, std::optio
     // An engine that cannot start is the caller's to deal with (BaseTournament::playGame tries again, then stops
     // the tournament); nothing of the game has happened yet, so start() can be called again.
     startup_failure_.reset();
-    if (auto ret = white_player.engine.start(cpus); !ret) {
-        if (atomic::stop.load()) return;
-        startup_failure_ = std::make_pair(Color::WHITE, ret.error());
-        return;
-    }
-
-    if (auto ret = black_player.engine.start(cpus); !ret) {
-        if (atomic::stop.load()) return;
-        startup_failure_ = std::make_pair(Color::BLACK, ret.error());
-        return;
-    }
+    const auto startEngine = [&](engine::UciEngine& engine, Color side) {
+        const auto started = engine.start(cpus);
+        if (started) return true;
+        if (!atomic::stop.load()) startup_failure_ = std::make_pair(side, started.error());
+        return false;
+    };
+    if (!startEngine(white, Color::WHITE) || !startEngine(black, Color::BLACK)) return;
 
     if (atomic::stop.load()) {
         return;
@@ -458,11 +445,7 @@ void Match::gameLoop(Player& first, Player& second) {
         } catch (const std::exception& e) {
             Logger::print<Logger::Level::FATAL>("Match failed with exception: {}", e.what());
 
-            current.setLost();
-            opponent.setWon();
-
-            data_.termination = MatchTermination::INTERRUPT;
-            data_.reason      = Match::INTERRUPTED_MSG;
+            finishWithLoss(current, opponent, MatchTermination::INTERRUPT, Match::INTERRUPTED_MSG);
 
             return false;
         }
@@ -472,27 +455,24 @@ void Match::gameLoop(Player& first, Player& second) {
     }
 
     assert(data_.termination != MatchTermination::None);
-    assert(first.getResult() != GameResult::NONE);
-    assert(second.getResult() != GameResult::NONE);
+    // interrupted games end without a result
+    assert(data_.termination == MatchTermination::INTERRUPT || first.getResult() != GameResult::NONE);
+    assert(data_.termination == MatchTermination::INTERRUPT || second.getResult() != GameResult::NONE);
 }
 
 bool Match::playMove(Player& us, Player& them) {
     const auto gameover = isGameOver();
     const auto name     = us.engine.getConfig().name;
 
-    if (gameover.second == GameResult::DRAW) {
-        us.setDraw();
-        them.setDraw();
-    }
-
-    if (gameover.second == GameResult::LOSE) {
-        us.setLost();
-        them.setWon();
-    }
-
     if (gameover.first != GameResultReason::NONE) {
-        data_.termination = MatchTermination::NORMAL;
-        data_.reason      = convertChessReason((~board_.sideToMove()).longStr(), gameover.first);
+        const auto reason = convertChessReason((~board_.sideToMove()).longStr(), gameover.first);
+
+        if (gameover.second == GameResult::LOSE) {
+            finishWithLoss(us, them, MatchTermination::NORMAL, reason);
+        } else {
+            finishWithDraw(us, them, MatchTermination::NORMAL, reason);
+        }
+
         return false;
     }
 
@@ -775,53 +755,50 @@ bool Match::isLegal(Move move) const noexcept {
 
 std::pair<chess::GameResultReason, chess::GameResult> Match::isGameOver() const { return board_.isGameOver(); }
 
-void Match::setEngineCrashStatus(Player& loser, Player& winner) {
+void Match::finishWithLoss(Player& loser, Player& winner, MatchTermination termination, std::string reason) {
     loser.setLost();
     winner.setWon();
 
+    data_.termination = termination;
+    data_.reason      = std::move(reason);
+}
+
+void Match::finishWithDraw(Player& us, Player& them, MatchTermination termination, std::string reason) {
+    us.setDraw();
+    them.setDraw();
+
+    data_.termination = termination;
+    data_.reason      = std::move(reason);
+}
+
+void Match::setEngineCrashStatus(Player& loser, Player& winner) {
     stall_or_disconnect_ = true;
 
-    const auto name  = loser.engine.getConfig().name;
-    const auto color = board_.sideToMove().longStr();
-
     if (atomic::stop) {
-        data_.termination = MatchTermination::INTERRUPT;
-        data_.reason      = Match::INTERRUPTED_MSG;
+        finishWithLoss(loser, winner, MatchTermination::INTERRUPT, Match::INTERRUPTED_MSG);
     } else {
-        data_.termination = MatchTermination::DISCONNECT;
-        data_.reason      = fmt::format(Match::DISCONNECT_MSG, color);
+        finishWithLoss(loser, winner, MatchTermination::DISCONNECT,
+                       fmt::format(Match::DISCONNECT_MSG, board_.sideToMove().longStr()));
     }
 
-    LOG_WARN_THREAD("Engine {} disconnects", name);
+    LOG_WARN_THREAD("Engine {} disconnects", loser.engine.getConfig().name);
 }
 
 void Match::setEngineStallStatus(Player& loser, Player& winner) {
-    loser.setLost();
-    winner.setWon();
-
     stall_or_disconnect_ = true;
 
-    const auto name  = loser.engine.getConfig().name;
-    const auto color = board_.sideToMove().longStr();
+    finishWithLoss(loser, winner, MatchTermination::STALL,
+                   fmt::format(Match::STALL_MSG, board_.sideToMove().longStr()));
 
-    data_.termination = MatchTermination::STALL;
-    data_.reason      = fmt::format(Match::STALL_MSG, color);
-
-    LOG_WARN_THREAD("Engine {} stalls", name);
+    LOG_WARN_THREAD("Engine {} stalls", loser.engine.getConfig().name);
 }
 
 void Match::setEngineTimeoutStatus(Player& loser, Player& winner, const std::optional<std::string>& best_move,
                                    int64_t overrun_ms, bool engine_started) {
-    loser.setLost();
-    winner.setWon();
+    finishWithLoss(loser, winner, MatchTermination::TIMEOUT,
+                   formatTimeoutReason(board_.sideToMove().longStr(), overrun_ms));
 
-    const auto name  = loser.engine.getConfig().name;
-    const auto color = board_.sideToMove().longStr();
-
-    data_.termination = MatchTermination::TIMEOUT;
-    data_.reason      = formatTimeoutReason(color, overrun_ms);
-
-    LOG_WARN_THREAD("Engine {} loses on time by {}ms", name, overrun_ms);
+    LOG_WARN_THREAD("Engine {} loses on time by {}ms", loser.engine.getConfig().name, overrun_ms);
 
     // we send a stop command to the engine to prevent it from thinking
     // and wait for a bestmove to appear
@@ -837,14 +814,10 @@ void Match::setEngineTimeoutStatus(Player& loser, Player& winner, const std::opt
 }
 
 void Match::setEngineIllegalMoveStatus(Player& loser, Player& winner, const std::optional<std::string>& best_move) {
-    loser.setLost();
-    winner.setWon();
+    finishWithLoss(loser, winner, MatchTermination::ILLEGAL_MOVE,
+                   fmt::format(Match::ILLEGAL_MSG, board_.sideToMove().longStr()));
 
-    const auto name  = loser.engine.getConfig().name;
-    const auto color = board_.sideToMove().longStr();
-
-    data_.termination = MatchTermination::ILLEGAL_MOVE;
-    data_.reason      = fmt::format(Match::ILLEGAL_MSG, color);
+    const auto& name = loser.engine.getConfig().name;
 
     if (best_move && !uci::isUciMove(*best_move)) {
         Logger::print<Logger::Level::WARN>(
@@ -861,6 +834,7 @@ void Match::verifyPvLines(const Player& us, const std::string& best_move, MoveDa
         if (std::find(kept.begin(), kept.end(), warning) == kept.end()) kept.push_back(warning);
     };
 
+    const auto& name      = us.engine.getConfig().name;
     const auto info_lines = us.engine.getInfoLines();
     std::vector<std::pair<const std::string*, engine::UciInfo>> parsed_lines;
     parsed_lines.reserve(info_lines.size());
@@ -874,18 +848,9 @@ void Match::verifyPvLines(const Player& us, const std::string& best_move, MoveDa
             continue;
         }
 
-        const auto warning = pvWarningFormat(result->warning);
-        const auto out     = pvWarningHasMove(result->warning)
-                                 ? fmt::format(fmt::runtime(warning), result->move, us.engine.getConfig().name)
-                                 : fmt::format(fmt::runtime(warning), us.engine.getConfig().name);
-        auto uci_info      = fmt::format("Info; {}", *info);
-        auto position = fmt::format("Position; {}{}", start_position_ == "startpos" ? "" : "fen ", start_position_);
-        auto moves    = fmt::format("Moves; {}", str_utils::join(data_.getMoves(), " "));
-
-        auto separator = config::TournamentConfig->test_env ? " :: " : "\n";
-
-        Logger::print<Logger::Level::WARN>("{1}{0}{2}{0}{3}{0}{4}", separator, out, uci_info, position, moves);
-        keep(out);
+        const auto warning = formatPvWarning(*result, name);
+        keep(warning);
+        printPositionWarning(warning, fmt::format("Info; {}", *info), start_position_, data_);
     }
 
     // finally check if the final PV matches bestmove
@@ -902,20 +867,11 @@ void Match::verifyPvLines(const Player& us, const std::string& best_move, MoveDa
         return;
     }
 
-    const auto& info  = *it->first;
-    const auto result = checkParsedBestmovePv(it->second, best_move);
-    if (result.has_value()) {
-        const auto warning = pvWarningFormat(result->warning);
-        auto start_pos     = start_position_ == "startpos" ? start_position_ : fmt::format("fen {}", start_position_);
-        auto out           = fmt::format(fmt::runtime(warning), result->move, us.engine.getConfig().name);
-        auto uci_info      = fmt::format("Info; {}", info);
-        auto position      = fmt::format("Position; {}", start_pos);
-        auto ucimoves      = fmt::format("Moves; {}", str_utils::join(data_.getMoves(), " "));
-
-        auto separator = config::TournamentConfig->test_env ? " :: " : "\n";
-
-        Logger::print<Logger::Level::WARN>("{1}{0}{2}{0}{3}{0}{4}", separator, out, uci_info, position, ucimoves);
-        keep(out);
+    if (const auto result = checkParsedBestmovePv(it->second, best_move)) {
+        const auto warning = formatPvWarning(*result, name);
+        keep(warning);
+        printPositionWarning(warning, fmt::format("Info; {}", *it->first), start_position_,
+                             data_);
     }
 }
 
@@ -928,32 +884,18 @@ bool Match::adjudicate(Player& us, Player& them) noexcept {
 
         if ((result == GameResult::WIN || result == GameResult::LOSE) &&
             desired_adju & config::TbAdjudication::ResultType::WIN_LOSS) {
-            Color c = Color::NONE;
+            const bool stm_wins = result == GameResult::WIN;
+            const auto color    = stm_wins ? board_.sideToMove() : ~board_.sideToMove();
 
-            if (result == GameResult::WIN) {
-                us.setLost();
-                them.setWon();
-
-                c = board_.sideToMove();
-            } else {
-                us.setWon();
-                them.setLost();
-
-                c = (~board_.sideToMove());
-            }
-
-            data_.reason      = fmt::format(Match::ADJUDICATION_TB_WIN_MSG, c.longStr());
-            data_.termination = MatchTermination::ADJUDICATION;
+            // the opponent of us is to move
+            finishWithLoss(stm_wins ? us : them, stm_wins ? them : us, MatchTermination::ADJUDICATION,
+                           fmt::format(Match::ADJUDICATION_TB_WIN_MSG, color.longStr()));
 
             return true;
         }
 
         if (result == GameResult::DRAW && desired_adju & config::TbAdjudication::ResultType::DRAW) {
-            us.setDraw();
-            them.setDraw();
-
-            data_.reason      = Match::ADJUDICATION_TB_DRAW_MSG;
-            data_.termination = MatchTermination::ADJUDICATION;
+            finishWithDraw(us, them, MatchTermination::ADJUDICATION, Match::ADJUDICATION_TB_DRAW_MSG);
 
             return true;
         }
@@ -962,33 +904,20 @@ bool Match::adjudicate(Player& us, Player& them) noexcept {
     const auto score = us.engine.lastScore();
     if (config::TournamentConfig->resign.enabled && resign_tracker_.resignable() && score.has_value() &&
         score.value().value < 0) {
-        us.setLost();
-        them.setWon();
-
-        const auto color = board_.sideToMove().longStr();
-
-        data_.termination = MatchTermination::ADJUDICATION;
-        data_.reason      = fmt::format(Match::ADJUDICATION_WIN_MSG, color);
+        finishWithLoss(us, them, MatchTermination::ADJUDICATION,
+                       fmt::format(Match::ADJUDICATION_WIN_MSG, board_.sideToMove().longStr()));
 
         return true;
     }
 
     if (config::TournamentConfig->draw.enabled && draw_tracker_.adjudicatable(board_.fullMoveNumber() - 1)) {
-        us.setDraw();
-        them.setDraw();
-
-        data_.termination = MatchTermination::ADJUDICATION;
-        data_.reason      = Match::ADJUDICATION_MSG;
+        finishWithDraw(us, them, MatchTermination::ADJUDICATION, Match::ADJUDICATION_MSG);
 
         return true;
     }
 
     if (config::TournamentConfig->maxmoves.enabled && maxmoves_tracker_.maxmovesreached()) {
-        us.setDraw();
-        them.setDraw();
-
-        data_.termination = MatchTermination::ADJUDICATION;
-        data_.reason      = Match::ADJUDICATION_MSG;
+        finishWithDraw(us, them, MatchTermination::ADJUDICATION, Match::ADJUDICATION_MSG);
 
         return true;
     }
