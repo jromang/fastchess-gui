@@ -155,8 +155,8 @@ msgstr "1 coup illégal"
 msgid "1 loss on time"
 msgstr "1 perte au temps"
 
-msgid "10 games at 10+0.1 from 5 positions, to see before a long tournament whether it loses on time, crashes, plays an illegal move or uses its clock badly."
-msgstr "10 parties en 10+0.1 depuis 5 positions, pour voir avant un long tournoi s'il perd au temps, plante, joue un coup illégal ou gère mal sa pendule."
+msgid "10 games from 5 positions, to see before a long tournament whether it loses on time, crashes, plays an illegal move or uses its clock badly."
+msgstr "10 parties depuis 5 positions, pour voir avant un long tournoi s'il perd au temps, plante, joue un coup illégal ou gère mal sa pendule."
 
 msgid "200 cp: both engines think a side is two pawns ahead, or more."
 msgstr "200 cp : les deux moteurs pensent qu'un camp a deux pions d'avance, ou plus."
@@ -1359,6 +1359,9 @@ msgstr "Copier le PGN avec l'analyse"
 
 msgid "Copy as BBCode"
 msgstr "Copier en BBCode"
+
+msgid "Copy report"
+msgstr "Copier le rapport"
 
 msgid "Copy the variation"
 msgstr "Copier la variante"
@@ -4004,6 +4007,9 @@ msgstr "Revenir à {}"
 
 msgid "Review"
 msgstr "Bilan"
+
+msgid "Review: {}"
+msgstr "À vérifier : {}"
 
 msgid "Right click: change it, or take it back."
 msgstr "Clic droit : le changer, ou revenir en arrière."
@@ -6796,6 +6802,9 @@ msgstr "{:+.2f}  (DrawElo {:.0f})"
 msgid "{:+} games ({} → {})"
 msgstr "{:+} parties ({} → {})"
 
+msgid "{:.0f} % of its clock used"
+msgstr "{:.0f} % de sa pendule utilisés"
+
 msgid "{:.0f} % of the winning chances lost"
 msgstr "{:.0f} % des chances de gain perdues"
 
@@ -7175,8 +7184,8 @@ msgid_plural "{} games voided, to be played again: the connection to their engin
 msgstr[0] "{} partie annulée, à rejouer : la connexion à la machine de son moteur a été coupée."
 msgstr[1] "{} parties annulées, à rejouer : la connexion à la machine de leurs moteurs a été coupée."
 
-msgid "{} games +{} ={} -{} · {} lost on time, {} crashes, {} illegal moves · {:.0f} % of its clock used"
-msgstr "{} parties +{} ={} -{} · {} perdues au temps, {} crashs, {} coups illégaux · {:.0f} % de sa pendule utilisés"
+msgid "{} games +{} ={} -{} · {} lost on time, {} crashes, {} illegal moves"
+msgstr "{} parties +{} ={} -{} · {} perdues au temps, {} crashs, {} coups illégaux"
 
 msgid "{} games per engine of team A, {} of team B"
 msgstr "{} parties par moteur de l'équipe A, {} de l'équipe B"

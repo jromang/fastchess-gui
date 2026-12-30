@@ -870,7 +870,7 @@ int tablebasePieces(const fastchess::config::TbAdjudication& tb) {
 }
 
 MatchSetup quickTestSetup(const EngineEntry& engine, const std::string& opponent, const fs::path& book,
-                          std::vector<EngineEntry>& engines) {
+                          std::vector<EngineEntry>& engines, bool periodic) {
     // Five openings, one with an en passant capture available: every game sets a position with moves.
     static constexpr const char* POSITIONS[] = {
         "rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq -",
@@ -892,17 +892,22 @@ MatchSetup quickTestSetup(const EngineEntry& engine, const std::string& opponent
     s.engine_a = engine.name;
     if (opponent.empty() || opponent == engine.name) {
         auto copy = engine;
-        copy.name = engine.name + " (2)";
-        engines.push_back(copy);
+        // A saved duplicate can already have the name "Engine (2)" and different settings.
+        for (int n = 2;; ++n) {
+            copy.name = fmt::format("{} ({})", engine.name, n);
+            if (!findEngine(engines, copy.name)) break;
+        }
         s.engine_b = copy.name;
+        engines.push_back(std::move(copy));
     } else {
         s.engine_b = opponent;
     }
     s.mode             = MatchMode::Fixed;
     s.fixed_games      = static_cast<int>(2 * std::size(POSITIONS));
     s.limit            = LimitKind::Time;
-    s.tc_base_s        = 10;
-    s.tc_inc_s         = 0.1;
+    s.tc_base_s        = periodic ? 20 : 10;
+    s.tc_moves         = periodic ? 40 : 0;
+    s.tc_inc_s         = periodic ? 0 : 0.1;
     s.concurrency_auto = false;
     s.concurrency      = 2;
     s.book             = book.string();
@@ -918,34 +923,41 @@ MatchSetup quickTestSetup(const EngineEntry& engine, const std::string& opponent
     return s;
 }
 
-QuickTestReport quickTestReport(const tour::TournamentState& tournament, int id, uint64_t time_used_ms,
-                                uint64_t moves) {
+QuickTestReport quickTestReport(const tour::Participant& a, const std::vector<tour::GameResult>& results,
+                                const std::vector<EngineTotals>& totals, bool self) {
+    const auto id = a.id;
     int wins = 0, draws = 0, losses = 0, timeouts = 0, crashes = 0, illegal = 0, games = 0;
-    for (const auto& r : tournament.results()) {
+    for (const auto& r : results) {
         if (r.voided || (r.white != id && r.black != id)) continue;
         games++;
         const double score = r.scoreOf(id);
         (score == 1 ? wins : score == 0 ? losses : draws)++;
-        if (score != 0) continue;
+        if (!self && score != 0) continue;
         using T = fastchess::MatchTermination;
         if (r.termination == T::TIMEOUT) timeouts++;
         if (r.termination == T::DISCONNECT || r.termination == T::STALL) crashes++;
         if (r.termination == T::ILLEGAL_MOVE) illegal++;
     }
 
-    // The clock it had: the base time of every game, and the increment of every move it made.
-    const auto* p      = tournament.spec().participant(id);
-    const auto tc      = p ? p->engine.limit.tc : fastchess::TimeControl::Limits{};
-    const double clock = static_cast<double>(games) * static_cast<double>(tc.time) +
-                         static_cast<double>(moves) * static_cast<double>(tc.increment);
-    const double share = clock > 0 ? 100.0 * static_cast<double>(time_used_ms) / clock : 0;
-
+    uint64_t time = 0, moves = 0;
+    for (std::size_t i = 0; i < totals.size() && i < (self ? 2u : 1u); ++i) {
+        time += totals[i].time_ms;
+        moves += totals[i].moves;
+    }
+    const auto& tc = a.engine.limit.tc;
     QuickTestReport report;
-    report.ok = games > 0 && timeouts == 0 && crashes == 0 && illegal == 0;
-    report.message =
-        trf("{} games +{} ={} -{} · {} lost on time, {} crashes, {} illegal moves · {:.0f} % of its clock "
-            "used",
-            games, wins, draws, losses, timeouts, crashes, illegal, share);
+    report.ok      = games > 0 && timeouts == 0 && crashes == 0 && illegal == 0;
+    report.message = limitText(a.engine.limit) + " · " +
+                     trf("{} games +{} ={} -{} · {} lost on time, {} crashes, {} illegal moves", games, wins, draws,
+                         losses, timeouts, crashes, illegal);
+    // Repeating periods refill separately in each game. A total move count cannot tell how often.
+    if (tc.moves > 0) {
+        report.message += fmt::format(" · {} {:.1f} s", TR("Time used"), time / 1000.0);
+    } else {
+        const double clock =
+            games * (self ? 2 : 1) * static_cast<double>(tc.time) + moves * static_cast<double>(tc.increment);
+        report.message += " · " + trf("{:.0f} % of its clock used", clock > 0 ? 100.0 * time / clock : 0);
+    }
     return report;
 }
 

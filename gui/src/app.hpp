@@ -1074,8 +1074,10 @@ class App {
     bool drop_mirrored_    = false;  // the cleaned copy also leaves out mirrored positions
 
     // Engines view.
-    std::string quick_test_engine_;    // the engine of the quick test running, empty when none
-    std::string quick_test_opponent_;  // empty: the engine itself
+    bool quick_test_periodic_ = false;  // 40 moves in 20 seconds, repeating
+    bool quick_test_self_     = false;  // captured when started, independent of the picker
+    std::string quick_test_engine_;     // the engine of the quick test running, empty when none
+    std::string quick_test_opponent_;   // empty: the engine itself
     int selected_engine_ = -1;
     // engines.json is saved once typing in the detail panel pauses, not at every key.
     std::optional<std::chrono::steady_clock::time_point> engines_save_due_;

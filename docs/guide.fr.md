@@ -368,7 +368,7 @@ des tournois* et *Changer le dossier des tournois…*.
 La page **Moteurs** est la bibliothèque de moteurs : la liste à gauche, la fiche du moteur choisi à droite.
 
 ### Ajouter et vérifier des moteurs
-<!-- en: adding-and-checking-engines ebf41ee1 -->
+<!-- en: adding-and-checking-engines c390113a -->
 
 **Ajouter…** enregistre un exécutable UCI. Le moteur est lancé une fois pour lire son nom, son auteur et ses options.
 Les options se modifient dans un tableau : les valeurs modifiées sont mises en évidence, et seules les valeurs qui
@@ -385,6 +385,10 @@ en premier.
   Le résultat (✓ ou l'erreur) reste à côté du moteur avec sa date, et *Rapport de conformité UCI* liste les étapes,
   avec ce que le moteur a écrit après celle qui a échoué. Un moteur à qui l'on parle en xboard n'a que la première
   partie.
+- En UCI, la dernière étape demande un coup légal après 150 coups complets. Un `!` signale un point à vérifier
+  concernant les versions, le Hash (256 Mo), les valeurs par défaut ou les bornes des options. En local, le
+  rapport signale aussi les DLL supplémentaires à prévoir avec un exécutable Windows et les processus encore
+  actifs deux secondes après `quit`. Ces avertissements ne font pas échouer la vérification.
 - **Console…** dialogue avec le moteur, hors de tout tournoi : il est lancé avec le programme, les arguments et le
   dossier de travail de la bibliothèque, et un moteur UCI reçoit `uci` puis les valeurs d'options de la bibliothèque.
   Les lignes tapées sont envoyées telles quelles (Entrée ; Haut et Bas font revenir les précédentes), et le journal
@@ -395,13 +399,16 @@ en premier.
   réglages du moteur (*Réglages* y revient, la console restant ouverte) ; *Fermer* arrête le moteur. Pendant qu'un
   tournoi tourne, ce que le moteur calcule prend des cœurs à ses parties : la console le dit. Son moteur ne fait pas
   partie des processus du tournoi : la fin d'un tournoi ne l'arrête pas.
-- **Test rapide** joue un court match contre le moteur lui-même ou un autre : 10 parties en 10+0.1 depuis 5 positions
-  (dont une avec une prise en passant), par le même code qu'un tournoi, affiché dans son espace de travail pendant
-  qu'il joue. Le résultat reste à côté du moteur : son score, ses pertes au temps, plantages et coups illégaux, et la
-  part de sa pendule qu'il a utilisée, qui signale un moteur qui joue bien trop vite ou trop près de la chute du
-  drapeau. Ses PV de mat sont vérifiées (voir *Vérifier les PV de mat* dans [PGN et divers](#pgn-et-divers)). Seul le
-  dernier test rapide est gardé, dans `tests/` dans le profil (avec les journaux moteur de ses parties qui ont mal
-  fini).
+- **Test rapide** joue un court match contre le moteur lui-même ou un autre : 10 parties depuis 5 positions
+  (dont une avec une prise en passant), par le même code qu'un tournoi, affiché dans son espace de travail
+  pendant qu'il joue. Le résultat reste à côté du moteur : son score, ses pertes au temps, plantages et coups
+  illégaux, et le temps utilisé. Ses PV de mat sont vérifiées (voir *Vérifier les PV de mat* dans [PGN et
+  divers](#pgn-et-divers)). Seul le dernier test rapide est gardé, dans `tests/` dans le profil (avec les
+  journaux moteur de ses parties qui ont mal fini).
+- Choisis 10+0,1 (pourcentage du temps utilisé) ou 40 coups en 20 secondes, à répéter (total des secondes
+  utilisées). Contre lui-même, le bilan compte les incidents et le temps des deux copies et affiche le score
+  de la première. **Copier le rapport** copie les deux résultats datés et le détail de la vérification.
+  Vérifie les chemins privés dans la sortie du moteur avant de partager le rapport.
 
 ### Une grande bibliothèque
 <!-- en: a-large-library d118bc02 -->

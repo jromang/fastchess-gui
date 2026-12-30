@@ -155,7 +155,7 @@ msgstr ""
 msgid "1 loss on time"
 msgstr ""
 
-msgid "10 games at 10+0.1 from 5 positions, to see before a long tournament whether it loses on time, crashes, plays an illegal move or uses its clock badly."
+msgid "10 games from 5 positions, to see before a long tournament whether it loses on time, crashes, plays an illegal move or uses its clock badly."
 msgstr ""
 
 msgid "200 cp: both engines think a side is two pawns ahead, or more."
@@ -1358,6 +1358,9 @@ msgid "Copy PGN with the analysis"
 msgstr ""
 
 msgid "Copy as BBCode"
+msgstr ""
+
+msgid "Copy report"
 msgstr ""
 
 msgid "Copy the variation"
@@ -4003,6 +4006,9 @@ msgid "Revert to {}"
 msgstr ""
 
 msgid "Review"
+msgstr ""
+
+msgid "Review: {}"
 msgstr ""
 
 msgid "Right click: change it, or take it back."
@@ -6796,6 +6802,9 @@ msgstr ""
 msgid "{:+} games ({} → {})"
 msgstr ""
 
+msgid "{:.0f} % of its clock used"
+msgstr ""
+
 msgid "{:.0f} % of the winning chances lost"
 msgstr ""
 
@@ -7175,7 +7184,7 @@ msgid_plural "{} games voided, to be played again: the connection to their engin
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "{} games +{} ={} -{} · {} lost on time, {} crashes, {} illegal moves · {:.0f} % of its clock used"
+msgid "{} games +{} ={} -{} · {} lost on time, {} crashes, {} illegal moves"
 msgstr ""
 
 msgid "{} games per engine of team A, {} of team B"

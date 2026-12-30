@@ -1,6 +1,19 @@
 #include "proc_tree.hpp"
 
-#ifndef _WIN32
+#ifdef _WIN32
+#    include <windows.h>
+
+namespace fcg {
+bool processRunning(int64_t pid) {
+    HANDLE process = OpenProcess(SYNCHRONIZE, FALSE, static_cast<DWORD>(pid));
+    if (!process) return false;
+    const bool running = WaitForSingleObject(process, 0) == WAIT_TIMEOUT;
+    CloseHandle(process);
+    return running;
+}
+}  // namespace fcg
+
+#else
 
 #    include <cerrno>
 #    include <chrono>
@@ -125,6 +138,8 @@ class Child {
 };
 
 }  // namespace
+
+bool processRunning(int64_t pid) { return pid > 0 && state(static_cast<int>(pid)) != State::Ended; }
 
 std::vector<int> childProcesses(int pid) {
     std::vector<int> children;

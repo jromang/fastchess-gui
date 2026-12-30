@@ -13,9 +13,10 @@
 #include <tour/rating_import.hpp>
 
 #include "app.hpp"
-#include "program_format.hpp"
 #include "engine_changes.hpp"
+#include "engine_checks.hpp"
 #include "i18n.hpp"
+#include "program_format.hpp"
 #include "ui.hpp"
 
 namespace fcg {
@@ -1327,14 +1328,20 @@ void App::drawEngines() {
             auto end = e.check_report.find('\n', begin);
             if (end == std::string::npos) end = e.check_report.size();
             const std::string_view line(e.check_report.data() + begin, end - begin);
-            const bool failed = line.rfind("✗", 0) == 0;
+            const bool failed = line.starts_with("✗") || line.starts_with("! ");
             if (failed) ImGui::PushStyleColor(ImGuiCol_Text, ui::WARN);
+            ImGui::PushTextWrapPos(0);
             ImGui::TextUnformatted(line.data(), line.data() + line.size());
+            ImGui::PopTextWrapPos();
             if (failed) ImGui::PopStyleColor();
             begin = end + 1;
         }
         ImGui::EndChild();
         ImGui::TreePop();
+    }
+
+    if (e.check_ok >= 0 || e.test_ok >= 0) {
+        if (ImGui::SmallButton(TR("Copy report"))) ImGui::SetClipboardText(engineReport(e).c_str());
     }
 
     // Quick test: a short match, through the tournament code.
@@ -1345,11 +1352,20 @@ void App::drawEngines() {
     ImGui::EndDisabled();
     if (!test_waits && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
         ImGui::SetTooltip("%s", localPlaying() ? TR("After the running match.")
-                                               : TR("10 games at 10+0.1 from 5 positions, to see before a long "
+                                               : TR("10 games from 5 positions, to see before a long "
                                                     "tournament whether it loses on time, crashes, plays an illegal "
                                                     "move or uses its clock badly."));
     }
     if (!test_waits) ui::topic(guide::topics::EngineChecks);
+    ImGui::SameLine();
+    ImGui::SetNextItemWidth(px(110));
+    if (ImGui::BeginCombo("##quick_clock", quick_test_periodic_ ? "40/20 s" : "10+0.1 s")) {
+        if (ImGui::Selectable("10+0.1 s", !quick_test_periodic_)) quick_test_periodic_ = false;
+        if (ImGui::Selectable("40/20 s", quick_test_periodic_)) quick_test_periodic_ = true;
+        ImGui::EndCombo();
+    }
+    if (quick_test_periodic_ && ImGui::IsItemHovered())
+        ImGui::SetTooltip("%s", trf("{} moves in {}, repeated", 40, "20 s").c_str());
     ImGui::SameLine();
     ImGui::TextUnformatted(TR("against"));
     ImGui::SameLine();
@@ -1726,10 +1742,11 @@ void App::startQuickTest(int index) {
     }
     for (const auto& path : old) fs::remove_all(path, ec);
 
-    auto engines     = engines_;
-    const auto setup = quickTestSetup(engines_[index], quick_test_opponent_, dir / "quick-test.epd", engines);
-    auto test        = std::make_unique<RunController>();
-    start_error_     = test->start(setup, engines, topology_, dir);
+    auto engines = engines_;
+    const auto setup =
+        quickTestSetup(engines_[index], quick_test_opponent_, dir / "quick-test.epd", engines, quick_test_periodic_);
+    auto test    = std::make_unique<RunController>();
+    start_error_ = test->start(setup, engines, topology_, dir);
     if (!start_error_.empty()) {
         Console::instance().add(trf("Cannot start the quick test: {}", start_error_), true);
         return;
@@ -1745,6 +1762,7 @@ void App::startQuickTest(int index) {
     open.run        = std::move(test);
     open.quick_test = true;
     addRun(std::move(open));
+    quick_test_self_   = quick_test_opponent_.empty() || quick_test_opponent_ == name;
     quick_test_engine_ = engines_[index].name;
     tab_request_       = Tab::Live;
     Console::instance().add(trf("Quick test of {} started.", quick_test_engine_));
@@ -1769,8 +1787,9 @@ void App::finishQuickTest() {
     } else if (run_->stoppedByUser()) {
         report.message = TR("Stopped before the end.");
     } else {
-        const auto totals = totals_.empty() ? EngineTotals{} : totals_[0];  // [0]: the engine tested, A
-        report            = quickTestReport(*t, t->spec().participants.at(0).id, totals.time_ms, totals.moves);
+        report = quickTestReport(t->spec().participants.at(0), t->results(), totals_, quick_test_self_);
+        report.message += " · " + std::string(TR("against")) + " " +
+                          (quick_test_self_ ? TR("itself") : t->spec().participants.at(1).engine.name);
     }
     it->test_ok      = report.ok ? 1 : 0;
     it->test_message = report.message;

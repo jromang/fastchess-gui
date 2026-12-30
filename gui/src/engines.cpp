@@ -1,7 +1,10 @@
 #include "engines.hpp"
 
+#include "cpu_time.hpp"
+#include "engine_checks.hpp"
 #include "engine_relay.hpp"
 #include "i18n.hpp"
+#include "proc_tree.hpp"
 #include "wb2uci.hpp"
 
 #include <algorithm>
@@ -12,6 +15,7 @@
 #include <filesystem>
 #include <set>
 #include <sstream>
+#include <thread>
 
 #include <engine/compliance.hpp>
 #ifdef _WIN32
@@ -513,6 +517,43 @@ bool isWinboard(const EngineEntry& entry) {
 
 namespace {
 
+// Take the snapshot while descendants can still be attributed to this engine. Never signal a saved pid.
+std::string checkQuit(fastchess::engine::UciEngine& engine, const std::atomic_bool* interrupted) {
+    using namespace std::chrono;
+    auto pids = processTree(engine.pid());
+    engine.quit();
+    const auto until = steady_clock::now() + seconds(2);
+    for (;;) {
+        if (interrupted && *interrupted) return {};
+        std::erase_if(pids, [](auto pid) { return !processRunning(pid); });
+        if (pids.empty()) return {};
+        if (steady_clock::now() >= until) break;
+        std::this_thread::sleep_for(milliseconds(20));
+    }
+    std::string advice;
+    for (const auto pid : pids)
+        advice +=
+            fmt::format("! {} still running 2 s after quit (PID {})\n", pid == engine.pid() ? "Engine" : "Child", pid);
+    return advice;
+}
+
+bool longHistory(fastchess::engine::UciEngine& engine) {
+    using namespace std::chrono;
+    if (!engine.ucinewgame() || !engine.writeEngine(std::string("position startpos moves ") + LONG_HISTORY) ||
+        !engine.isready(seconds(10)) || !engine.writeEngine("go movetime 200") ||
+        !engine.readEngine("bestmove", seconds(10)))
+        return false;
+    const auto best = engine.bestmove(false);
+    if (!best) return false;
+    chess::Board board;
+    std::istringstream history(LONG_HISTORY);
+    for (std::string move; history >> move;) board.makeMove(chess::uci::uciToMove(board, move));
+    chess::Movelist legal;
+    chess::movegen::legalmoves(legal, board);
+    return std::any_of(legal.begin(), legal.end(),
+                       [&](const auto move) { return chess::uci::moveToUci(move) == *best; });
+}
+
 struct Compliance {
     bool passed = true;
     int steps   = 0;  // passed
@@ -525,6 +566,7 @@ Compliance compliance(const fastchess::EngineConfiguration& config) {
     fastchess::engine::UciEngine engine(config, false);
     Transcript transcript(engine);
     auto steps = fastchess::engine::complianceSteps(engine);
+    steps.emplace_back("Play a legal move after 150 full moves", [&engine] { return longHistory(engine); });
     // Its options, sent as a game sends them, once it started.
     if (!config.options.empty())
         steps.insert(steps.begin() + 1, {TR("Send its options"), [&engine] { return engine.refreshUci(); }});
@@ -568,19 +610,29 @@ CheckResult checkEngine(const EngineEntry& entry, const std::atomic_bool* interr
         return result;
     }
 
+    std::string advice;
     try {
+        if (entry.machine.empty()) advice = dllAdvice(entry.cmd);
         fastchess::engine::UciEngine engine(config, false);
         Transcript transcript(engine);
         // A failure comes with what the engine wrote last.
         const auto fail = [&](std::string message) {
             result.message = std::move(message);
-            result.report  = transcript.report();
+            result.report  = advice + transcript.report();
             return result;
         };
 
         const auto t0 = steady_clock::now();
         if (auto started = engine.start(std::nullopt); !started) return fail(toUtf8(started.error()));
         const auto start_ms = duration_cast<milliseconds>(steady_clock::now() - t0).count();
+
+        if (config.protocol != "xboard") {
+            std::vector<UciOptionInfo> options;
+            for (const auto* line : engine.getStdoutLines())
+                if (auto option = parseUciOption(toUtf8(line->line))) options.push_back(std::move(*option));
+            const auto file = entry.cmd.substr(entry.cmd.find_last_of("/\\") + 1);
+            advice += ratingListAdvice(file, toUtf8(engine.idName().value_or("")), options);
+        }
 
         // Its options, as games send them: fastchess only warns, then plays without, about an option the engine does
         // not have or a value it refuses. A wrong path (EvalFile, SyzygyPath) often makes it stop.
@@ -628,7 +680,10 @@ CheckResult checkEngine(const EngineEntry& entry, const std::atomic_bool* interr
         if (std::find(legal.begin(), legal.end(), move) == legal.end())
             return fail(trf("Illegal move from the initial position: {}", *best));
 
-        engine.quit();
+        if (entry.machine.empty())
+            advice += checkQuit(engine, interrupted);
+        else
+            engine.quit();
         result.ok      = true;
         result.message = trf("Starts in {} ms · isready {:.1f} ms · first move {}", start_ms, ready_ms, *best);
         if (result.round_trip_ms > 0) result.message += trf(" · round trip {:.1f} ms", result.round_trip_ms);
@@ -642,7 +697,14 @@ CheckResult checkEngine(const EngineEntry& entry, const std::atomic_bool* interr
                                         : trf("UCI compliance: step {} failed, see the report", uci.steps + 1);
         }
     } catch (const std::exception& e) {
+        result.ok      = false;
         result.message = toUtf8(e.what());
+    }
+    if (!advice.empty()) {
+        // Keep the advice visible on opening the report, just below the startup step.
+        const auto first = result.report.find('\n');
+        result.report.insert(first == std::string::npos ? 0 : first + 1, advice);
+        result.message += " · " + trf("Review: {}", std::count(advice.begin(), advice.end(), '\n'));
     }
     return result;
 }

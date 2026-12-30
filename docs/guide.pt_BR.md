@@ -361,7 +361,7 @@ matches concluídos, *Clonar …* para o torneio mostrado e os últimos concluí
 A página **Engines** é a biblioteca de engines: a lista à esquerda, a ficha do engine escolhido à direita.
 
 ### Adicionar e verificar engines
-<!-- en: adding-and-checking-engines ebf41ee1 -->
+<!-- en: adding-and-checking-engines c390113a -->
 
 **Adicionar…** registra um executável UCI. O engine é iniciado uma vez para ler o nome, o autor e as opções. As
 opções são editadas numa tabela: os valores alterados ficam destacados, e só os valores diferentes do padrão do
@@ -375,6 +375,9 @@ engine são enviados com `setoption` no início de cada partida. `Threads` e `Ha
   com lances, `go` com cada relógio, linhas info com uma pontuação inteira…), até a primeira que falhar. O resultado
   (✓ ou o erro) fica ao lado do engine com a data, e *Relatório de conformidade UCI* lista as etapas, com o que o
   engine escreveu depois da que falhou. Um engine com quem se fala em xboard só passa pela primeira parte.
+- Em UCI, a última etapa pede um lance legal depois de 150 lances completos. Um `!` sinaliza pontos a verificar
+  nas versões, no Hash (256 MB), nos valores padrão ou nos limites. Localmente, também são indicadas DLLs
+  extras para Windows e processos ainda ativos dois segundos após `quit`. Os avisos não reprovam o engine.
 - **Console…** conversa com o engine, fora de qualquer torneio: ele é iniciado com o programa, os argumentos e a
   pasta de trabalho da biblioteca, e um engine UCI recebe `uci` e depois os valores das opções da biblioteca. As
   linhas digitadas são enviadas como estão (Enter; as setas para cima e para baixo trazem de volta as anteriores), e o
@@ -385,12 +388,16 @@ engine são enviados com `setoption` no início de cada partida. `Threads` e `Ha
   (*Preferências* volta a elas, com o console continuando aberto); *Fechar* encerra o engine. Enquanto um torneio
   roda, o que o engine calcula tira núcleos das partidas dele: o console avisa. O engine do console não é um dos
   processos do torneio: o fim de um torneio não o encerra.
-- **Teste rápido** joga um match curto contra o próprio engine ou outro: 10 partidas em 10+0.1 a partir de 5
-  posições (uma com captura en passant), pelo mesmo código de um torneio, mostrado no seu espaço de trabalho enquanto
-  é jogado. O resultado fica ao lado do engine: o placar, as perdas por tempo, os crashes e os lances ilegais, e a
-  parcela do relógio que ele usou, que revela um engine que joga rápido demais ou perto demais da queda da bandeira.
-  As PVs de mate dele são verificadas (veja *Verificar as PVs de mate* em [PGN e outros](#pgn-e-outros)). Só o último
-  teste rápido é guardado, em `tests/` no perfil (com os logs dos engines das partidas dele que terminaram mal).
+- **Teste rápido** joga um match curto contra o próprio engine ou outro: 10 partidas a partir de 5 posições
+  (uma com captura en passant), pelo mesmo código de um torneio, mostrado no seu espaço de trabalho enquanto é
+  jogado. O resultado fica ao lado do engine: o placar, as perdas por tempo, os crashes e os lances ilegais, e
+  o tempo usado. As PVs de mate dele são verificadas (veja *Verificar as PVs de mate* em [PGN e
+  outros](#pgn-e-outros)). Só o último teste rápido é guardado, em `tests/` no perfil (com os logs dos engines
+  das partidas dele que terminaram mal).
+- Escolha 10+0.1 (porcentagem do tempo usado) ou 40 lances em 20 segundos por período (total de segundos).
+  Contra si mesmo, contam os erros e o tempo das duas cópias e aparece o placar da primeira. **Copiar
+  relatório** copia os dois resultados com data e os detalhes da verificação. Confira se há caminhos privados
+  antes de compartilhar.
 
 ### Uma biblioteca grande
 <!-- en: a-large-library d118bc02 -->

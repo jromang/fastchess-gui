@@ -118,19 +118,19 @@ using tour::fileNameOf;
 [[nodiscard]] int tablebasePieces(const fastchess::config::TbAdjudication& tb);
 
 // A quick test of `engine`: a short match against `opponent` (the engine itself when empty, under another name) at
-// 10+0.1, from a few positions written to `book`, every game played twice. `engines` receives the library to start
-// it with (a copy of the engine for a match against itself).
+// 10+0.1 or 40 moves per 20 seconds, from a few positions written to `book`, each played twice.
+// `engines` receives a copy of the engine for a match against itself.
 [[nodiscard]] MatchSetup quickTestSetup(const EngineEntry& engine, const std::string& opponent,
-                                        const std::filesystem::path& book, std::vector<EngineEntry>& engines);
+                                        const std::filesystem::path& book, std::vector<EngineEntry>& engines,
+                                        bool periodic = false);
 
-// What a quick test showed about the engine of participant `id`: its result, its losses on time, crashes and
-// illegal moves, and the share of its clock it used. `time_used_ms` and `moves` are its totals.
+// The score is A's. In self-play either copy can fail and both clocks count.
 struct QuickTestReport {
     bool ok = false;
     std::string message;
 };
-[[nodiscard]] QuickTestReport quickTestReport(const tour::TournamentState& tournament, int id, uint64_t time_used_ms,
-                                              uint64_t moves);
+[[nodiscard]] QuickTestReport quickTestReport(const tour::Participant& a, const std::vector<tour::GameResult>& results,
+                                              const std::vector<EngineTotals>& totals, bool self);
 
 // How deep the lines of a Polyglot book are followed when the setup does not say (book_plies -1).
 inline constexpr int POLYGLOT_PLIES = 8;

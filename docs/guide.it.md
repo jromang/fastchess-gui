@@ -365,7 +365,7 @@ ultimi match terminati, *Clona …* per il torneo mostrato e gli ultimi terminat
 La pagina **Motori** è la libreria dei motori: l'elenco a sinistra, la scheda del motore scelto a destra.
 
 ### Aggiungere e verificare i motori
-<!-- en: adding-and-checking-engines ebf41ee1 -->
+<!-- en: adding-and-checking-engines c390113a -->
 
 **Aggiungi…** registra un eseguibile UCI. Il motore viene avviato una volta per leggerne il nome, l'autore e le
 opzioni. Le opzioni si modificano in una tabella: i valori modificati sono evidenziati, e solo i valori diversi dal
@@ -380,6 +380,9 @@ primi.
   con ogni orologio, righe info con un punteggio intero…), fino al primo che fallisce. Il risultato (✓ o l'errore)
   resta accanto al motore con la sua data, e *Rapporto di conformità UCI* elenca i passi, con ciò che il motore ha
   scritto dopo quello fallito. Un motore a cui si parla in xboard riceve solo la prima parte.
+- Per UCI, l'ultimo passo richiede una mossa legale dopo 150 mosse complete. Un `!` segnala versioni, Hash (256
+  MB), valori predefiniti o limiti da verificare. In locale vengono segnalate anche le DLL aggiuntive per
+  Windows e i processi attivi due secondi dopo `quit`. Gli avvisi non fanno fallire la verifica.
 - **Console…** parla con il motore, fuori da qualsiasi torneo: viene avviato con il programma, gli argomenti e la
   cartella di lavoro della libreria, e un motore UCI riceve `uci` e poi i valori delle opzioni della libreria. Le righe
   digitate vengono inviate così come sono (Invio; Su e Giù richiamano quelle precedenti), e il log mostra ogni riga
@@ -390,13 +393,16 @@ primi.
   (*Impostazioni* vi torna, lasciando la console aperta); *Chiudi* termina il motore. Mentre un torneo è in corso, ciò
   che il motore cerca toglie core alle sue partite: la console lo dice. Il suo motore non è uno dei processi del
   torneo: la fine di un torneo non lo termina.
-- **Test rapido** gioca un breve match contro il motore stesso o un altro: 10 partite a 10+0.1 da 5 posizioni (una con
+- **Test rapido** gioca un breve match contro il motore stesso o un altro: 10 partite da 5 posizioni (una con
   una presa en passant), con lo stesso codice di un torneo, mostrato nel suo spazio di lavoro mentre gioca. Il
-  risultato resta accanto al motore: il suo punteggio, le sue sconfitte per tempo, i crash e le mosse illegali, e la
-  quota del suo orologio che ha usato, che rivela un motore che gioca troppo in fretta o troppo vicino alla caduta
-  della bandierina. Le sue PV di matto vengono verificate (vedi *Verifica le PV di matto* in [PGN e
-  varie](#pgn-e-varie)). Viene conservato solo l'ultimo test rapido, in `tests/` nel profilo (con i log del motore
-  delle sue partite finite male).
+  risultato resta accanto al motore: il suo punteggio, le sue sconfitte per tempo, i crash e le mosse
+  illegali, e il tempo usato. Le sue PV di matto vengono verificate (vedi *Verifica le PV di matto* in [PGN e
+  varie](#pgn-e-varie)). Viene conservato solo l'ultimo test rapido, in `tests/` nel profilo (con i log del
+  motore delle sue partite finite male).
+- Scegli 10+0.1 (percentuale di tempo usato) o 40 mosse in 20 secondi per periodo (secondi totali). Contro sé
+  stesso si contano gli errori e il tempo di entrambe le copie e si mostra il punteggio della prima. **Copia
+  rapporto** copia i due risultati datati e i dettagli della verifica. Controlla se ci sono percorsi privati
+  prima di condividerlo.
 
 ### Una libreria grande
 <!-- en: a-large-library d118bc02 -->

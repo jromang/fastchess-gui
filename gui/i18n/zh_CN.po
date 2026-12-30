@@ -152,8 +152,8 @@ msgstr "1 次非法着法"
 msgid "1 loss on time"
 msgstr "1 次超时判负"
 
-msgid "10 games at 10+0.1 from 5 positions, to see before a long tournament whether it loses on time, crashes, plays an illegal move or uses its clock badly."
-msgstr "以 10+0.1 从 5 个局面下 10 局，在长时间锦标赛之前检查它是否会超时判负、崩溃、走出非法着法或用时不当。"
+msgid "10 games from 5 positions, to see before a long tournament whether it loses on time, crashes, plays an illegal move or uses its clock badly."
+msgstr "从 5 个局面下 10 局，在长时间锦标赛之前检查它是否会超时判负、崩溃、走出非法着法或用时不当。"
 
 msgid "200 cp: both engines think a side is two pawns ahead, or more."
 msgstr "200 cp：两个引擎都认为一方领先两个兵或更多。"
@@ -1352,6 +1352,9 @@ msgstr "复制含分析的 PGN"
 
 msgid "Copy as BBCode"
 msgstr "复制为 BBCode"
+
+msgid "Copy report"
+msgstr "复制报告"
 
 msgid "Copy the variation"
 msgstr "复制此变化"
@@ -3987,6 +3990,9 @@ msgstr "恢复为 {}"
 
 msgid "Review"
 msgstr "复盘"
+
+msgid "Review: {}"
+msgstr "待检查：{}"
 
 msgid "Right click: change it, or take it back."
 msgstr "右键：修改或撤回。"
@@ -6756,6 +6762,9 @@ msgstr "{:+.2f}  (DrawElo {:.0f})"
 msgid "{:+} games ({} → {})"
 msgstr "{:+} 局（{} → {}）"
 
+msgid "{:.0f} % of its clock used"
+msgstr "用掉其时钟的 {:.0f} %"
+
 msgid "{:.0f} % of the winning chances lost"
 msgstr "失去 {:.0f} % 的胜率"
 
@@ -7100,8 +7109,8 @@ msgid "{} game voided, to be played again: the connection to its engine's machin
 msgid_plural "{} games voided, to be played again: the connection to their engines' machine broke."
 msgstr[0] "{} 局已作废，将重下：与其引擎所在机器的连接已断开。"
 
-msgid "{} games +{} ={} -{} · {} lost on time, {} crashes, {} illegal moves · {:.0f} % of its clock used"
-msgstr "{} 局 +{} ={} -{} · {} 次超时判负，{} 次崩溃，{} 次非法着法 · 用掉其时钟的 {:.0f} %"
+msgid "{} games +{} ={} -{} · {} lost on time, {} crashes, {} illegal moves"
+msgstr "{} 局 +{} ={} -{} · {} 次超时判负，{} 次崩溃，{} 次非法着法"
 
 msgid "{} games per engine of team A, {} of team B"
 msgstr "A 队每个引擎 {} 局，B 队每个 {} 局"

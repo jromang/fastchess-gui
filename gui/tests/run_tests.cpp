@@ -314,6 +314,7 @@ TEST_CASE("an engine that describes an option badly is read and checked, the opt
                              "while read line; do case \"$line\" in\n"
                              "uci) echo; cat \"$(dirname \"$0\")/uci.txt\";;\n"
                              "isready) echo readyok;;\n"
+                             "'go movetime 200') echo 'bestmove e8g7';;\n"
                              "go*) echo 'info depth 1 score cp 0 pv e2e4'; echo 'bestmove e2e4';;\n"
                              "quit) exit 0;;\n"
                              "esac; done\n";
@@ -356,6 +357,7 @@ TEST_CASE("the check takes a move from the engine's own book, without a search l
                              "'go wtime 100 btime 100') if [ $start = 1 ]; then\n"
                              "    echo 'info string  e2e4 70%,d2d4 30%'; echo 'bestmove d2d4'\n"
                              "  else echo 'info depth 1 score cp 0 pv e2e4'; echo 'bestmove e2e4'; fi;;\n"
+                             "'go movetime 200') echo 'bestmove e8g7';;\n"
                              "go*) echo 'info depth 1 score cp 0 pv e2e4'; echo 'bestmove e2e4';;\n"
                              "quit) exit 0;;\n"
                              "esac; done\n";
@@ -387,6 +389,7 @@ TEST_CASE("the check sends the engine's options, and a failed read or check show
            "'setoption name EvalFile value '*) eval=${line#setoption name EvalFile value };;\n"
            "isready) if [ \"$eval\" != nn.bin ]; then echo \"info string ERROR: cannot load $eval\";\n"
            "         exit 1; fi; echo readyok;;\n"
+           "'go movetime 200') echo 'bestmove e8g7';;\n"
            "go*) echo 'info depth 1 score cp 0 pv e2e4'; echo 'bestmove e2e4';;\n"
            "quit) exit 0;;\n"
            "esac; done\n";
@@ -1138,7 +1141,7 @@ TEST_CASE("quick test: ten games against the engine itself, then a report on its
 
     const auto* t     = h.run.tournament();
     const auto totals = h.run.observer()->totals();
-    const auto report = quickTestReport(*t, t->spec().participants.at(0).id, totals.at(0).time_ms, totals.at(0).moves);
+    const auto report = quickTestReport(t->spec().participants.at(0), t->results(), totals, true);
     CHECK(report.ok);
     CHECK(report.message.find("10 games") != std::string::npos);
     CHECK(report.message.find("0 lost on time, 0 crashes, 0 illegal moves") != std::string::npos);

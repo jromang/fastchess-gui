@@ -370,7 +370,7 @@ und *Turnierordner ändern…*.
 Die Seite **Engines** ist die Engine-Bibliothek: die Liste links, die Karte der gewählten Engine rechts.
 
 ### Engines hinzufügen und prüfen
-<!-- en: adding-and-checking-engines ebf41ee1 -->
+<!-- en: adding-and-checking-engines c390113a -->
 
 **Hinzufügen…** nimmt eine ausführbare UCI-Datei auf. Die Engine wird einmal gestartet, um ihren Namen, ihren Autor und
 ihre Optionen zu lesen. Die Optionen werden in einer Tabelle bearbeitet: Geänderte Werte sind hervorgehoben, und nur
@@ -386,6 +386,9 @@ Werte, die vom Standard der Engine abweichen, werden zu Beginn jeder Partie mit 
   scheitert. Das Ergebnis (✓ oder der Fehler) bleibt mit seinem Datum neben der Engine stehen, und
   *UCI-Konformitätsbericht* listet die Schritte auf, mit dem, was die Engine nach einem gescheiterten geschrieben hat.
   Eine Engine, mit der in xboard gesprochen wird, erhält nur den ersten Teil.
+- Bei UCI fordert der letzte Schritt nach 150 vollen Zügen einen legalen Zug an. Ein `!` weist auf Versionen,
+  Hash (256 MB), Standardwerte oder Grenzen hin. Lokal werden auch zusätzliche DLLs für Windows und Prozesse
+  gemeldet, die zwei Sekunden nach `quit` noch laufen. Hinweise lassen die Prüfung nicht scheitern.
 - **Konsole…** spricht mit der Engine, außerhalb jedes Turniers: Sie wird mit dem Programm, den Argumenten und dem
   Arbeitsverzeichnis der Bibliothek gestartet, und eine UCI-Engine erhält `uci` und dann die Optionswerte der
   Bibliothek. Eingetippte Zeilen werden so gesendet, wie sie sind (Enter; Hoch und Runter holen die früheren zurück),
@@ -397,13 +400,16 @@ Werte, die vom Standard der Engine abweichen, werden zu Beginn jeder Partie mit 
   *Schließen* beendet die Engine. Während ein Turnier läuft, nimmt das, was die Engine sucht, seinen Partien Kerne weg:
   Die Konsole weist darauf hin. Ihre Engine ist keiner der Prozesse des Turniers: Das Ende eines Turniers beendet sie
   nicht.
-- **Schnelltest** spielt ein kurzes Match gegen die Engine selbst oder eine andere: 10 Partien bei 10+0.1 aus 5
-  Stellungen (eine mit einem En-passant-Schlag), über denselben Code wie ein Turnier, in seinem Arbeitsbereich gezeigt,
-  während er läuft. Das Ergebnis bleibt neben der Engine stehen: ihre Punkte, ihre Zeitverluste, Abstürze und illegalen
-  Züge, und der Anteil ihrer Uhr, den sie verbraucht hat, woran sich eine Engine erkennen lässt, die viel zu schnell
-  oder zu nah am Zeitlimit spielt. Ihre Matt-PVs werden geprüft (siehe *Matt-PVs prüfen* in
-  [PGN und Sonstiges](#pgn-und-sonstiges)). Nur der letzte Schnelltest wird aufbewahrt, in `tests/` im Profil (mit den
-  Engine-Logs seiner Partien, die schlecht endeten).
+- **Schnelltest** spielt ein kurzes Match gegen die Engine selbst oder eine andere: 10 Partien aus 5
+  Stellungen (eine mit einem En-passant-Schlag), über denselben Code wie ein Turnier, in seinem Arbeitsbereich
+  gezeigt, während er läuft. Das Ergebnis bleibt neben der Engine stehen: ihre Punkte, ihre Zeitverluste,
+  Abstürze und illegalen Züge, und die verbrauchte Zeit. Ihre Matt-PVs werden geprüft (siehe *Matt-PVs prüfen*
+  in [PGN und Sonstiges](#pgn-und-sonstiges)). Nur der letzte Schnelltest wird aufbewahrt, in `tests/` im
+  Profil (mit den Engine-Logs seiner Partien, die schlecht endeten).
+- Wähle 10+0.1 (Zeitverbrauch in Prozent) oder wiederholt 40 Züge in 20 Sekunden (Gesamtzeit in Sekunden).
+  Beim Spiel gegen sich selbst zählen Fehler und Zeit beider Kopien, die Punkte gehören der ersten. **Bericht
+  kopieren** kopiert beide Ergebnisse mit Datum und Prüfdetails. Prüfe die Engine-Ausgabe vor der Weitergabe
+  auf private Pfade.
 
 ### Eine große Bibliothek
 <!-- en: a-large-library d118bc02 -->

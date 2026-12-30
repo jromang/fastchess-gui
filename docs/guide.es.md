@@ -366,7 +366,7 @@ torneos* y *Cambiar la carpeta de torneos…*.
 La página **Motores** es la biblioteca de motores: la lista a la izquierda, la ficha del motor elegido a la derecha.
 
 ### Añadir y comprobar motores
-<!-- en: adding-and-checking-engines ebf41ee1 -->
+<!-- en: adding-and-checking-engines c390113a -->
 
 **Añadir…** registra un ejecutable UCI. El motor se arranca una vez para leer su nombre, su autor y sus opciones.
 Las opciones se editan en una tabla: los valores modificados se resaltan, y solo los valores que difieren del valor
@@ -380,6 +380,10 @@ por defecto del motor se envían con `setoption` al inicio de cada partida. `Thr
   jugadas, `go` con cada reloj, líneas info con una puntuación entera…), hasta el primero que falle. El resultado (✓
   o el error) queda junto al motor con su fecha, e *Informe de conformidad UCI* lista los pasos, con lo que escribió
   el motor tras uno fallido. Un motor al que se habla en xboard solo pasa por la primera parte.
+- En UCI, el último paso pide una jugada legal tras 150 jugadas completas. El signo `!` indica avisos sobre
+  versiones, Hash (256 MB), valores predeterminados o límites. En local también se indican las DLL adicionales
+  para Windows y los procesos activos dos segundos después de `quit`. Los avisos no hacen fallar la
+  comprobación.
 - **Consola…** habla con el motor, fuera de cualquier torneo: se arranca con el programa, los argumentos y la
   carpeta de trabajo de la biblioteca, y un motor UCI recibe `uci` y luego los valores de opciones de la biblioteca.
   Las líneas escritas se envían tal cual (Intro; Arriba y Abajo recuperan las anteriores), y el registro muestra cada
@@ -390,13 +394,16 @@ por defecto del motor se envían con `setoption` al inicio de cada partida. `Thr
   (*Ajustes* vuelve a ellos, con la consola aún abierta); *Cerrar* detiene el motor. Mientras se juega un torneo, lo
   que el motor busca quita núcleos a sus partidas: la consola lo indica. Su motor no es uno de los procesos del
   torneo: el final de un torneo no lo detiene.
-- **Prueba rápida** juega un match corto contra el propio motor u otro: 10 partidas a 10+0.1 desde 5 posiciones
-  (una con una captura al paso), con el mismo código que un torneo, mostrado en su espacio de trabajo mientras se
-  juega. El resultado queda junto al motor: su puntuación, sus pérdidas por tiempo, cuelgues y jugadas ilegales, y la
-  parte de su reloj que usó, que delata a un motor que juega demasiado rápido o demasiado cerca de la caída de la
-  bandera. Sus PV de mate se comprueban (consulta *Comprobar las PV de mate* en [PGN y otros](#pgn-y-otros)). Solo se
-  guarda la última prueba rápida, en `tests/` en el perfil (con los registros del motor de sus partidas que
-  terminaron mal).
+- **Prueba rápida** juega un match corto contra el propio motor u otro: 10 partidas desde 5 posiciones (una
+  con una captura al paso), con el mismo código que un torneo, mostrado en su espacio de trabajo mientras se
+  juega. El resultado queda junto al motor: su puntuación, sus pérdidas por tiempo, cuelgues y jugadas
+  ilegales, y el tiempo usado. Sus PV de mate se comprueban (consulta *Comprobar las PV de mate* en [PGN y
+  otros](#pgn-y-otros)). Solo se guarda la última prueba rápida, en `tests/` en el perfil (con los registros
+  del motor de sus partidas que terminaron mal).
+- Elige 10+0.1 (porcentaje del tiempo usado) o 40 jugadas en 20 segundos por periodo (total en segundos).
+  Contra sí mismo se cuentan los fallos y el tiempo de ambas copias y se muestra la puntuación de la primera.
+  **Copiar informe** copia ambos resultados con fecha y los detalles de la comprobación. Revisa las rutas
+  privadas antes de compartirlo.
 
 ### Una biblioteca grande
 <!-- en: a-large-library d118bc02 -->

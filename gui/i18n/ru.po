@@ -158,8 +158,8 @@ msgstr "1 нелегальный ход"
 msgid "1 loss on time"
 msgstr "1 поражение по времени"
 
-msgid "10 games at 10+0.1 from 5 positions, to see before a long tournament whether it loses on time, crashes, plays an illegal move or uses its clock badly."
-msgstr "10 партий с контролем 10+0.1 из 5 позиций, чтобы перед долгим турниром проверить, не проигрывает ли движок по времени, не вылетает ли, не делает ли нелегальных ходов и хорошо ли распоряжается временем."
+msgid "10 games from 5 positions, to see before a long tournament whether it loses on time, crashes, plays an illegal move or uses its clock badly."
+msgstr "10 партий из 5 позиций, чтобы перед долгим турниром проверить, не проигрывает ли движок по времени, не вылетает ли, не делает ли нелегальных ходов и хорошо ли распоряжается временем."
 
 msgid "200 cp: both engines think a side is two pawns ahead, or more."
 msgstr "200 cp: оба движка считают, что одна сторона впереди на две пешки или больше."
@@ -1366,6 +1366,9 @@ msgstr "Копировать PGN с анализом"
 
 msgid "Copy as BBCode"
 msgstr "Копировать как BBCode"
+
+msgid "Copy report"
+msgstr "Копировать отчёт"
 
 msgid "Copy the variation"
 msgstr "Копировать вариант"
@@ -4021,6 +4024,9 @@ msgstr "Вернуться к {}"
 
 msgid "Review"
 msgstr "Разбор"
+
+msgid "Review: {}"
+msgstr "Проверить: {}"
 
 msgid "Right click: change it, or take it back."
 msgstr "Правый щелчок: изменить или вернуть."
@@ -6836,6 +6842,9 @@ msgstr "{:+.2f}  (DrawElo {:.0f})"
 msgid "{:+} games ({} → {})"
 msgstr "партий: {:+} ({} → {})"
 
+msgid "{:.0f} % of its clock used"
+msgstr "использовано времени: {:.0f} %"
+
 msgid "{:.0f} % of the winning chances lost"
 msgstr "потеряно {:.0f} % шансов на выигрыш"
 
@@ -7250,8 +7259,8 @@ msgstr[0] "{} партия аннулирована и будет переигр
 msgstr[1] "{} партии аннулированы и будут переиграны: соединение с машиной их движков прервалось."
 msgstr[2] "{} партий аннулировано и будет переиграно: соединение с машиной их движков прервалось."
 
-msgid "{} games +{} ={} -{} · {} lost on time, {} crashes, {} illegal moves · {:.0f} % of its clock used"
-msgstr "партий: {} +{} ={} -{} · поражений по времени: {}, вылетов: {}, нелегальных ходов: {} · использовано времени: {:.0f} %"
+msgid "{} games +{} ={} -{} · {} lost on time, {} crashes, {} illegal moves"
+msgstr "партий: {} +{} ={} -{} · поражений по времени: {}, вылетов: {}, нелегальных ходов: {}"
 
 msgid "{} games per engine of team A, {} of team B"
 msgstr "партий на движок команды A: {}, команды B: {}"
